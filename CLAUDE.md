@@ -1,0 +1,46 @@
+# Demet — çalışma notları
+
+Demet, çevrimdışı çalışan bir aviyonik architecture ve harness (kablaj) tasarım uygulamasıdır. Kullanıcıya tek dosya verilir: `Demet/Demet.html`. Bu repo 2.0.0 sürümünü taban alır; geliştirme bu formattan, tasarım dilinden ve terimlerden **sapmadan** yapılır.
+
+## Klasörler
+
+- `kaynak/` — kaynak kod (TypeScript + Preact, esbuild, pdf-lib). Ayrıntı: `kaynak/README.md`.
+- `Demet/` — dağıtılan paket (`Demet.html`, yerel başlatıcı `.cmd/.ps1`, talimat, lisanslar). Elle düzenlenmez; `npm run build` ile üretilir.
+- `ciktilar/` — uygulamanın kendi modülleriyle üretilmiş örnek çıktılar (PDF, SVG, XLSX, CSV, ZIP). `npm run outputs` ile yenilenir.
+- `ornekler/` — örnek proje dosyaları (`*.demet.json`), pin tablosu, katalog CSV, sentetik eski sürüm dosyası.
+- `KABUL-OZETI.md`, `ACILIS-TALIMATI.md` — kökte ve `kaynak/docs/` içinde aynı kopya bulunur; ikisi birlikte güncellenir.
+
+## Komutlar (`kaynak/` içinde, Node 22)
+
+`npm ci` · `npm run typecheck` · `npm test` · `npm run outputs` · `npm run build` · `npm run release` (hepsi sırayla) · `npm run perf`
+
+## Terimler
+
+- Arayüzdeki terimler **İngilizce**: Unit, Connector, Pin, Wire, Harness, Branch, Splice, Hub, Net, Mating part, Device, Wire list, BOM, ICD, Test procedure, Schematic, Harness map, Inspector, Publish.
+- Türkçe yalnız açıklama cümlelerinde, uyarı gerekçelerinde, kod yorumlarında ve dokümanlarda kullanılır. Örnek: “A/J1/2 haberleşme, C/J1/2 güç. Hat türleri uyuşmuyor.”
+- Kimlik biçimleri: harness `W1…`, splice `SP1…`, branch çağrısı `D1…`, wire `W1-23`, uç `Unit/Connector/Cavity` (ör. `TST/J1/16`).
+- Unit rolleri: `avionics`, `umbilical`, `test`. Sinyal türleri: `comm`, `power`, `ground`, `discrete`, `shield`, `analog`, `unknown`.
+
+## Arayüz ve tasarım dili
+
+- 4 adımlı akış: **1 Units → 2 Schematic → 3 Harness → 4 Publish** (klavyede 1–4). Solda unit/harness ağacı, sağda bağlama duyarlı Inspector. Paneller genişletilebilir.
+- Menüler, bağlam menüleri ve diyaloglar portal ile en üst katmanda açılır.
+- Renkler `kaynak/src/ui/app.css` `:root` değişkenlerinden gelir (`--primary`, `--ok/--warn/--err`, hat türleri `--comm/--power/--ground/--discrete/--shield`). Yeni sabit renk eklenmez; metin/zemin kontrastı ≥ 4,5:1.
+- Durum rozetleri: yeşil uyumlu, sarı eksik, kırmızı uyumsuz/engel.
+- Yazı tipi gömülü Noto Sans alt kümesi. Sheet metinlerinde ok ve geometrik simge glifleri kullanılmaz.
+- Çevrimdışı: CDN, uzak font ve telemetri kullanılmaz. CSP `connect-src 'none'` korunur.
+
+## Model ve kurallar
+
+- Bağlantılar daima kararlı `id` ile kurulur. Görünen adlar (`tag`, `label`, `code`) değiştirilebilir.
+- Her değişiklik `src/model/tx.ts` işlemi ile yapılır. Hata olursa model yarım kalmaz; her işlem geri alınabilir (Ctrl+Z).
+- Eksik sayı `null`, sıfır `0` olarak saklanır.
+- Proje dosyası `.demet.json` (`FORMAT = 'demet.project'`, sürümlü). `.orgu.json`, `.yada.json` ve `.ulgen.json` açılmaya devam etmelidir.
+- Kural kodları `R-*` biçimindedir (`src/rules/check.ts`): R-KIND, R-PROTO, R-POL, R-TERM, R-STATE, R-MATE, R-DIR, R-UNKNOWN, R-CURRENT, R-SAME, R-AWG, R-RS, R-REF. Sonuç düzeyleri: engel ve incele.
+- RS-422: TX+/TX−, RX+/RX−. Aynı bağ adı taşıyan uçlar otomatik çaprazlanır; belirsiz durumda bağlanmaz ve gerekçe yazılır.
+- Dürüstlük ilkesi: doğrulanmamış veri “doğrulanmadı” ya da “İncele” olarak işaretlenir ve çizim TASLAK statüsünde kalır. Tahmini parça numarası üretilmez.
+
+## Çalışma düzeni
+
+- Davranış değiştiren her iş `kaynak/tests/` altında test ile gelir.
+- Sürüm notları `KABUL-OZETI.md` içinde “X.Y.Z'de değişenler” başlığıyla yazılır. Ölçülenle ölçülmeyen ayrı yazılır ve doğrulanmayanlar açıkça belirtilir.
