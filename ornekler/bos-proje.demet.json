@@ -1,0 +1,77 @@
+{
+ "format": "demet.project",
+ "version": 1,
+ "id": "prj_mx4pbz4g0001mcwoxm",
+ "name": "Boş proje",
+ "number": "PRJ-2026-748",
+ "revision": "A",
+ "createdAt": "2026-11-27T09:00:00.000Z",
+ "modelRev": 0,
+ "subsystems": {},
+ "units": {},
+ "connectors": {},
+ "pins": {},
+ "harnesses": {},
+ "harnessEnds": {},
+ "splices": {},
+ "nets": {},
+ "wires": {},
+ "catalog": {},
+ "templates": {},
+ "requirements": {},
+ "files": {},
+ "rulePack": {
+  "id": "demet-temel",
+  "version": 1,
+  "name": "Demet temel bağlantı kuralları",
+  "references": [],
+  "maxTerminationsPerCavity": 1,
+  "ampacity": [],
+  "exceptions": [],
+  "wireDefaults": {
+   "comm": {
+    "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+    "gauge": "24",
+    "color": "BEYAZ",
+    "colorMinus": "MAVİ"
+   },
+   "power": {
+    "wireType": "M22759/16-20",
+    "gauge": "20",
+    "color": "KIRMIZI"
+   },
+   "ground": {
+    "wireType": "M22759/16-20",
+    "gauge": "20",
+    "color": "SİYAH"
+   },
+   "discrete": {
+    "wireType": "M22759/16-22",
+    "gauge": "22",
+    "color": "BEYAZ"
+   },
+   "shield": {
+    "wireType": "M22759/16-22",
+    "gauge": "22",
+    "color": "YEŞİL/SARI"
+   },
+   "analog": {
+    "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+    "gauge": "24",
+    "color": "BEYAZ",
+    "colorMinus": "TURUNCU"
+   },
+   "unknown": {
+    "wireType": "",
+    "gauge": "",
+    "color": ""
+   }
+  }
+ },
+ "layout": {
+  "units": {}
+ },
+ "settings": {
+  "importMappings": {}
+ }
+}

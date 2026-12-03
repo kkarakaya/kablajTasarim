@@ -1,0 +1,121 @@
+{
+  "ad": "Eski Yada projesi (sentetik örnek)",
+  "projeNo": "ULG-2024-17",
+  "surum": "0.9",
+  "notlar": "aktarılmayacak alan örneği",
+  "birimler": [
+    {
+      "kimlik": "A",
+      "ad": "Görev bilgisayarı",
+      "parcaNo": "GB-100",
+      "x": 80,
+      "y": 80,
+      "renk": "#fff",
+      "konnektorler": [
+        {
+          "etiket": "J1",
+          "pinler": [
+            {
+              "no": 1,
+              "sinyal": "TX+",
+              "tur": "haberlesme"
+            },
+            {
+              "no": 2,
+              "sinyal": "TX-",
+              "tur": "haberlesme"
+            },
+            {
+              "no": 3,
+              "sinyal": "28V",
+              "tur": "guc"
+            },
+            {
+              "no": 4,
+              "sinyal": "GND",
+              "tur": "toprak"
+            },
+            {
+              "no": 5,
+              "sinyal": "YEDEK",
+              "tur": "tanimsiz"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kimlik": "B",
+      "ad": "Ekran",
+      "x": 600,
+      "y": 80,
+      "konnektorler": [
+        {
+          "etiket": "J1",
+          "pinler": [
+            {
+              "no": 1,
+              "sinyal": "RX+",
+              "tur": "haberlesme"
+            },
+            {
+              "no": 2,
+              "sinyal": "RX-",
+              "tur": "haberlesme"
+            },
+            {
+              "no": 3,
+              "sinyal": "28V",
+              "tur": "guc"
+            },
+            {
+              "no": 4,
+              "sinyal": "GND",
+              "tur": "toprak"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "baglantilar": [
+    {
+      "kaynak": "A/J1/1",
+      "hedef": "B/J1/1",
+      "kablaj": "W1",
+      "awg": "24",
+      "renk": "BEYAZ"
+    },
+    {
+      "kaynak": "A/J1/2",
+      "hedef": "B/J1/2",
+      "kablaj": "W1",
+      "awg": "24",
+      "renk": "MAVİ"
+    },
+    {
+      "kaynak": "A/J1/3",
+      "hedef": "B/J1/3",
+      "kablaj": "W1",
+      "awg": "20",
+      "renk": "KIRMIZI"
+    },
+    {
+      "kaynak": "A/J1/4",
+      "hedef": "B/J1/4",
+      "kablaj": "W1",
+      "awg": "20",
+      "renk": "SİYAH"
+    },
+    {
+      "kaynak": "A/J1/1",
+      "hedef": "B/J1/3",
+      "kablaj": "W1"
+    },
+    {
+      "kaynak": "A/J1/9",
+      "hedef": "B/J1/4",
+      "kablaj": "W1"
+    }
+  ]
+}

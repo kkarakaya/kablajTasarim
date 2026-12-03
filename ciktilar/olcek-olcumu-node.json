@@ -1,0 +1,69 @@
+{
+  "node": "v22.11.0",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-1235U",
+  "cores": 12,
+  "memGB": 15.7,
+  "counts": {
+    "units": 300,
+    "connectors": 2000,
+    "pins": 40000,
+    "wires": 15000,
+    "harnesses": 750
+  },
+  "generateMs": 77,
+  "serializeMs": 61,
+  "fileMB": 14,
+  "openParseValidateIndexMs": {
+    "n": 3,
+    "med": 366.32,
+    "p95": 378.08,
+    "max": 378.08
+  },
+  "indexBuildMs": {
+    "n": 5,
+    "med": 247.27,
+    "p95": 252.86,
+    "max": 252.86
+  },
+  "searchIndexBuildMs": 120,
+  "searchMs": {
+    "n": 100,
+    "med": 59.43,
+    "p95": 125.6,
+    "max": 126.3
+  },
+  "counterpartMs": {
+    "n": 200,
+    "med": 0,
+    "p95": 0,
+    "max": 0.16
+  },
+  "pinViewMs": {
+    "n": 50,
+    "med": 0.01,
+    "p95": 0.02,
+    "max": 0.06
+  },
+  "sceneSubsystemMs": {
+    "n": 3,
+    "med": 24.91,
+    "p95": 40.42,
+    "max": 40.42
+  },
+  "sceneSubsystem0": {
+    "cards": 20,
+    "edges": 8,
+    "unrouted": 0,
+    "overlapPx": 0
+  },
+  "sheetBuildMs": {
+    "n": 3,
+    "med": 297.61,
+    "p95": 340.4,
+    "max": 340.4
+  },
+  "pdfMs": 401,
+  "pdfKB": 82,
+  "ruleCheckOneHarnessMs": 1.6,
+  "ruleFindings": 3
+}

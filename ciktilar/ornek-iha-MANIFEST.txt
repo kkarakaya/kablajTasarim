@@ -1,0 +1,201 @@
+DEMET DOKÜMAN PAKETİ
+Proje: Örnek İHA aviyonik sistemi (ORG-2026-014) rev A
+Kaynak model: B40E974534FC58B3 · model rev 252
+Kural paketi: demet-temel v1 · Üretildi: 2026-11-27 · Demet 1.2.0
+
+Unit 13 · harness 27 · wire 141 · splice 9
+
+HARNESS DURUMU
+  W1    TASLAK          5 wire  açık madde 11 (engel 0)  Hava Veri Bilgisayarı – Test Connector
+  W2    TASLAK          7 wire  açık madde 20 (engel 0)  Kontrol Tahrik Sistemi – Servo Eyleyici 1
+  W3    TASLAK          7 wire  açık madde 20 (engel 0)  Kontrol Tahrik Sistemi – Servo Eyleyici 2
+  W4    TASLAK          7 wire  açık madde 20 (engel 0)  Kontrol Tahrik Sistemi – Servo Eyleyici 3
+  W5    TASLAK          7 wire  açık madde 20 (engel 0)  Kontrol Tahrik Sistemi – Servo Eyleyici 4
+  W6    TASLAK          5 wire  açık madde 11 (engel 0)  Hava Veri Bilgisayarı – Uçuş Bilgisayarı
+  W7    TASLAK         13 wire  açık madde 22 (engel 0)  Kontrol Tahrik Sistemi – Uçuş Bilgisayarı
+  W8    TASLAK          5 wire  açık madde 11 (engel 0)  Uçuş Bilgisayarı – Küresel Konumlandırma Sistemi
+  W9    TASLAK          8 wire  açık madde 14 (engel 0)  Uçuş Bilgisayarı – Umbilical
+  W10   TASLAK          9 wire  açık madde 18 (engel 0)  Uçuş Bilgisayarı – Ataletsel Ölçüm Birimi
+  W11   TASLAK         10 wire  açık madde 23 (engel 0)  Uçuş Bilgisayarı – Güç Ünitesi
+  W12   TASLAK          5 wire  açık madde 11 (engel 0)  Uçuş Bilgisayarı – Telemetri
+  W13   TASLAK          5 wire  açık madde 11 (engel 0)  Küresel Konumlandırma Sistemi – Test Connector
+  W14   TASLAK          5 wire  açık madde 11 (engel 0)  Ataletsel Ölçüm Birimi – Test Connector
+  W15   TASLAK         10 wire  açık madde 25 (engel 0)  Hava Veri Bilgisayarı – Küresel Konumlandırma Sistemi
+  W16   TASLAK          5 wire  açık madde 11 (engel 0)  Telemetri – Umbilical
+  W17   TASLAK          6 wire  açık madde 16 (engel 0)  Güç Ünitesi – Umbilical
+  W18   TASLAK          4 wire  açık madde 16 (engel 0)  Kontrol Tahrik Sistemi – Umbilical
+  W19   TASLAK          2 wire  açık madde 9 (engel 0)  Hava Veri Bilgisayarı – Güç Ünitesi
+  W20   TASLAK          2 wire  açık madde 9 (engel 0)  Kontrol Tahrik Sistemi – Güç Ünitesi
+  W21   TASLAK          2 wire  açık madde 9 (engel 0)  Küresel Konumlandırma Sistemi – Güç Ünitesi
+  W22   TASLAK          2 wire  açık madde 9 (engel 0)  Ataletsel Ölçüm Birimi – Güç Ünitesi
+  W23   TASLAK          2 wire  açık madde 9 (engel 0)  Güç Ünitesi – Telemetri
+  W24   TASLAK          2 wire  açık madde 8 (engel 0)  Servo Eyleyici 1 – Test Connector
+  W25   TASLAK          2 wire  açık madde 8 (engel 0)  Servo Eyleyici 2 – Test Connector
+  W26   TASLAK          2 wire  açık madde 8 (engel 0)  Servo Eyleyici 3 – Test Connector
+  W27   TASLAK          2 wire  açık madde 8 (engel 0)  Servo Eyleyici 4 – Test Connector
+
+KATALOG DOĞRULAMA
+  D38999/26WB35SN: PN unverified, yüz none
+  D38999/20WB35PN: PN unverified, yüz none
+  D38999/24WB35PN: PN unverified, yüz none
+  D38999/26WD35SN: PN unverified, yüz none
+  D38999/20WD35PN: PN unverified, yüz none
+  M39029/56-348: PN unverified, yüz none
+  M39029/58-360: PN unverified, yüz none
+  D38999/26WA98SN: PN unverified, yüz none
+  D38999/20WA98PN: PN unverified, yüz none
+  D38999/26WB98SN: PN unverified, yüz none
+  D38999/20WB98PN: PN unverified, yüz none
+  D38999/26WB2SN: PN unverified, yüz none
+  D38999/20WB2PN: PN unverified, yüz none
+  D38999/26WC98SN: PN unverified, yüz none
+  D38999/20WC98PN: PN unverified, yüz none
+
+Tüm çıktılar aynı kaynak modelden üretilmiştir. TASLAK sheet’ler üretime esas değildir.
+
+İÇERİK
+  1-architecture/01-genel-aviyonik.svg
+  1-architecture/02-haberlesme.svg
+  1-architecture/03-guc.svg
+  1-architecture/04-toprak-donus.svg
+  1-architecture/05-fiziksel-harness.svg
+  1-architecture/06-harness-haritasi.svg
+  1-architecture/architecture-A3.pdf
+  2-harness/W1/W1-teknik-resim-A3-TASLAK.pdf
+  2-harness/W1/W1-wire-listesi.csv
+  2-harness/W1/W1-BOM.csv
+  2-harness/W1/W1-test-taslagi.pdf
+  2-harness/W1/W1-test-taslagi.csv
+  2-harness/W2/W2-teknik-resim-A3-TASLAK.pdf
+  2-harness/W2/W2-wire-listesi.csv
+  2-harness/W2/W2-BOM.csv
+  2-harness/W2/W2-test-taslagi.pdf
+  2-harness/W2/W2-test-taslagi.csv
+  2-harness/W3/W3-teknik-resim-A3-TASLAK.pdf
+  2-harness/W3/W3-wire-listesi.csv
+  2-harness/W3/W3-BOM.csv
+  2-harness/W3/W3-test-taslagi.pdf
+  2-harness/W3/W3-test-taslagi.csv
+  2-harness/W4/W4-teknik-resim-A3-TASLAK.pdf
+  2-harness/W4/W4-wire-listesi.csv
+  2-harness/W4/W4-BOM.csv
+  2-harness/W4/W4-test-taslagi.pdf
+  2-harness/W4/W4-test-taslagi.csv
+  2-harness/W5/W5-teknik-resim-A3-TASLAK.pdf
+  2-harness/W5/W5-wire-listesi.csv
+  2-harness/W5/W5-BOM.csv
+  2-harness/W5/W5-test-taslagi.pdf
+  2-harness/W5/W5-test-taslagi.csv
+  2-harness/W6/W6-teknik-resim-A3-TASLAK.pdf
+  2-harness/W6/W6-wire-listesi.csv
+  2-harness/W6/W6-BOM.csv
+  2-harness/W6/W6-test-taslagi.pdf
+  2-harness/W6/W6-test-taslagi.csv
+  2-harness/W7/W7-teknik-resim-A3-TASLAK.pdf
+  2-harness/W7/W7-wire-listesi.csv
+  2-harness/W7/W7-BOM.csv
+  2-harness/W7/W7-test-taslagi.pdf
+  2-harness/W7/W7-test-taslagi.csv
+  2-harness/W8/W8-teknik-resim-A3-TASLAK.pdf
+  2-harness/W8/W8-wire-listesi.csv
+  2-harness/W8/W8-BOM.csv
+  2-harness/W8/W8-test-taslagi.pdf
+  2-harness/W8/W8-test-taslagi.csv
+  2-harness/W9/W9-teknik-resim-A3-TASLAK.pdf
+  2-harness/W9/W9-wire-listesi.csv
+  2-harness/W9/W9-BOM.csv
+  2-harness/W9/W9-test-taslagi.pdf
+  2-harness/W9/W9-test-taslagi.csv
+  2-harness/W10/W10-teknik-resim-A3-TASLAK.pdf
+  2-harness/W10/W10-wire-listesi.csv
+  2-harness/W10/W10-BOM.csv
+  2-harness/W10/W10-test-taslagi.pdf
+  2-harness/W10/W10-test-taslagi.csv
+  2-harness/W11/W11-teknik-resim-A3-TASLAK.pdf
+  2-harness/W11/W11-wire-listesi.csv
+  2-harness/W11/W11-BOM.csv
+  2-harness/W11/W11-test-taslagi.pdf
+  2-harness/W11/W11-test-taslagi.csv
+  2-harness/W12/W12-teknik-resim-A3-TASLAK.pdf
+  2-harness/W12/W12-wire-listesi.csv
+  2-harness/W12/W12-BOM.csv
+  2-harness/W12/W12-test-taslagi.pdf
+  2-harness/W12/W12-test-taslagi.csv
+  2-harness/W13/W13-teknik-resim-A3-TASLAK.pdf
+  2-harness/W13/W13-wire-listesi.csv
+  2-harness/W13/W13-BOM.csv
+  2-harness/W13/W13-test-taslagi.pdf
+  2-harness/W13/W13-test-taslagi.csv
+  2-harness/W14/W14-teknik-resim-A3-TASLAK.pdf
+  2-harness/W14/W14-wire-listesi.csv
+  2-harness/W14/W14-BOM.csv
+  2-harness/W14/W14-test-taslagi.pdf
+  2-harness/W14/W14-test-taslagi.csv
+  2-harness/W15/W15-teknik-resim-A3-TASLAK.pdf
+  2-harness/W15/W15-wire-listesi.csv
+  2-harness/W15/W15-BOM.csv
+  2-harness/W15/W15-test-taslagi.pdf
+  2-harness/W15/W15-test-taslagi.csv
+  2-harness/W16/W16-teknik-resim-A3-TASLAK.pdf
+  2-harness/W16/W16-wire-listesi.csv
+  2-harness/W16/W16-BOM.csv
+  2-harness/W16/W16-test-taslagi.pdf
+  2-harness/W16/W16-test-taslagi.csv
+  2-harness/W17/W17-teknik-resim-A3-TASLAK.pdf
+  2-harness/W17/W17-wire-listesi.csv
+  2-harness/W17/W17-BOM.csv
+  2-harness/W17/W17-test-taslagi.pdf
+  2-harness/W17/W17-test-taslagi.csv
+  2-harness/W18/W18-teknik-resim-A3-TASLAK.pdf
+  2-harness/W18/W18-wire-listesi.csv
+  2-harness/W18/W18-BOM.csv
+  2-harness/W18/W18-test-taslagi.pdf
+  2-harness/W18/W18-test-taslagi.csv
+  2-harness/W19/W19-teknik-resim-A3-TASLAK.pdf
+  2-harness/W19/W19-wire-listesi.csv
+  2-harness/W19/W19-BOM.csv
+  2-harness/W19/W19-test-taslagi.pdf
+  2-harness/W19/W19-test-taslagi.csv
+  2-harness/W20/W20-teknik-resim-A3-TASLAK.pdf
+  2-harness/W20/W20-wire-listesi.csv
+  2-harness/W20/W20-BOM.csv
+  2-harness/W20/W20-test-taslagi.pdf
+  2-harness/W20/W20-test-taslagi.csv
+  2-harness/W21/W21-teknik-resim-A3-TASLAK.pdf
+  2-harness/W21/W21-wire-listesi.csv
+  2-harness/W21/W21-BOM.csv
+  2-harness/W21/W21-test-taslagi.pdf
+  2-harness/W21/W21-test-taslagi.csv
+  2-harness/W22/W22-teknik-resim-A3-TASLAK.pdf
+  2-harness/W22/W22-wire-listesi.csv
+  2-harness/W22/W22-BOM.csv
+  2-harness/W22/W22-test-taslagi.pdf
+  2-harness/W22/W22-test-taslagi.csv
+  2-harness/W23/W23-teknik-resim-A3-TASLAK.pdf
+  2-harness/W23/W23-wire-listesi.csv
+  2-harness/W23/W23-BOM.csv
+  2-harness/W23/W23-test-taslagi.pdf
+  2-harness/W23/W23-test-taslagi.csv
+  2-harness/W24/W24-teknik-resim-A3-TASLAK.pdf
+  2-harness/W24/W24-wire-listesi.csv
+  2-harness/W24/W24-BOM.csv
+  2-harness/W24/W24-test-taslagi.pdf
+  2-harness/W24/W24-test-taslagi.csv
+  2-harness/W25/W25-teknik-resim-A3-TASLAK.pdf
+  2-harness/W25/W25-wire-listesi.csv
+  2-harness/W25/W25-BOM.csv
+  2-harness/W25/W25-test-taslagi.pdf
+  2-harness/W25/W25-test-taslagi.csv
+  2-harness/W26/W26-teknik-resim-A3-TASLAK.pdf
+  2-harness/W26/W26-wire-listesi.csv
+  2-harness/W26/W26-BOM.csv
+  2-harness/W26/W26-test-taslagi.pdf
+  2-harness/W26/W26-test-taslagi.csv
+  2-harness/W27/W27-teknik-resim-A3-TASLAK.pdf
+  2-harness/W27/W27-wire-listesi.csv
+  2-harness/W27/W27-BOM.csv
+  2-harness/W27/W27-test-taslagi.pdf
+  2-harness/W27/W27-test-taslagi.csv
+  3-BOM-proje.xlsx
+  4-ICD-arayuz-tablosu.xlsx
+  0-kaynak/Örnek İHA aviyonik sistemi.demet.json

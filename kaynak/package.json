@@ -1,0 +1,25 @@
+{
+  "name": "demet",
+  "version": "2.0.0",
+  "scripts": {
+    "test": "node scripts/run-tests.mjs",
+    "build": "node scripts/build.mjs",
+    "outputs": "node scripts/build.mjs node scripts/make-outputs.ts .build/make-outputs.mjs && node .build/make-outputs.mjs",
+    "perf": "node scripts/build.mjs node scripts/perf.ts .build/perf.mjs && node --max-old-space-size=4096 .build/perf.mjs",
+    "typecheck": "tsc --noEmit -p .",
+    "release": "npm run typecheck && npm test && npm run outputs && npm run build"
+  },
+  "license": "UNLICENSED",
+  "description": "Demet - cevrimdisi aviyonik mimari ve harness tasarimi",
+  "dependencies": {
+    "@pdf-lib/fontkit": "1.1.1",
+    "pdf-lib": "1.17.1",
+    "preact": "10.24.3"
+  },
+  "devDependencies": {
+    "@types/node": "22.9.0",
+    "esbuild": "0.24.0",
+    "typescript": "5.6.3"
+  },
+  "private": "true"
+}

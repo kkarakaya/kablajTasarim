@@ -1,0 +1,7 @@
+Demet çalışma zamanı bağımlılıkları (pakete gömülü):
+preact 10.24.3 — MIT
+pdf-lib 1.17.1 — MIT
+@pdf-lib/fontkit 1.1.1 — MIT (pako: MIT/Zlib içerir)
+Noto Sans (Latin/Türkçe alt kümesi) — SIL Open Font License 1.1
+
+Derleme araçları (pakete girmez): esbuild — MIT, typescript — Apache-2.0

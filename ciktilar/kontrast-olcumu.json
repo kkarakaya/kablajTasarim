@@ -1,0 +1,62 @@
+[
+  {
+    "çift": "Ana metin / yüzey",
+    "oran": 16.03,
+    "sonuç": "geçer"
+  },
+  {
+    "çift": "Ana metin / uygulama zemini",
+    "oran": 15.06,
+    "sonuç": "geçer"
+  },
+  {
+    "çift": "İkincil metin / yüzey",
+    "oran": 6.76,
+    "sonuç": "geçer"
+  },
+  {
+    "çift": "İkincil metin / zemin",
+    "oran": 6.35,
+    "sonuç": "geçer"
+  },
+  {
+    "çift": "Birincil eylem metni (beyaz) / #2459D3",
+    "oran": 6.1,
+    "sonuç": "geçer"
+  },
+  {
+    "çift": "Seçili metin / seçili yüzey",
+    "oran": 5.34,
+    "sonuç": "geçer"
+  },
+  {
+    "çift": "Başarı / başarı zemini",
+    "oran": 6.23,
+    "sonuç": "geçer"
+  },
+  {
+    "çift": "Uyarı / uyarı zemini",
+    "oran": 5.86,
+    "sonuç": "geçer"
+  },
+  {
+    "çift": "Engel / engel zemini",
+    "oran": 6.48,
+    "sonuç": "geçer"
+  },
+  {
+    "çift": "Engel metni (beyaz) / #A61B2B bildirim",
+    "oran": 7.47,
+    "sonuç": "geçer"
+  },
+  {
+    "çift": "Tuval metni / tuval",
+    "oran": 15.61,
+    "sonuç": "geçer"
+  },
+  {
+    "çift": "Sheet gri (#555) / beyaz",
+    "oran": 7.46,
+    "sonuç": "geçer"
+  }
+]

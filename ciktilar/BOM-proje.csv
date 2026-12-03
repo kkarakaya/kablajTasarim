@@ -1,0 +1,12 @@
+﻿Kalem;Parça no;Rev;Parça adı;Miktar;Unit;Harness;Kaynak;Not;Model kayıtları
+1;AÇIK;;B Ataletsel ölçüm birimi;1;adet;(unit);;;B
+2;AÇIK;;C Hava veri bilgisayarı;1;adet;(unit);;;C
+3;AÇIK;;D Güç dağıtım birimi;1;adet;(unit);;;D
+4;ÖRN-GB-100;;A Görev bilgisayarı;1;adet;(unit);;;A
+5;AÇIK;;Splice;4;adet;W1;—;Splice parça no tanımlı değil;W1/SP1 W1/SP2 W1/SP3 W1/SP4
+6;D38999/26WB35SN;—;"Düz fiş, kabuk 11, 13× #22D soket, N anahtar";3;adet;W1;MIL-DTL-38999 /26 (DLA detay föyü) rev kurumca girilecek;PN doğrulanmadı;W1/D2 W1/D3 W1/D4
+7;D38999/26WD35SN;—;"Düz fiş, kabuk 15, 37× #22D soket, N anahtar";1;adet;W1;MIL-DTL-38999 /26 (DLA detay föyü) rev kurumca girilecek;PN doğrulanmadı;W1/D1
+8;M22759/16-20 (örnek);;Wire 22 KIRMIZI;;m;W1;;Boy açık (sıfır değil);W1-11 W1-13 W1-20 W1-21
+9;M22759/16-20 (örnek);;Wire 22 SİYAH;;m;W1;;Boy açık (sıfır değil);W1-12 W1-14
+10;M22759/16-22 (örnek);;Wire 24 BEYAZ;;m;W1;;Boy açık (sıfır değil);W1-15 W1-22 W1-23
+11;M27500-24SC2S23 (örnek);;Wire 24 BEYAZ;;m;W1;;Boy açık (sıfır değil);W1-1 W1-2 W1-3 W1-4 W1-5 W1-6 W1-7 W1-8 W1-9 W1-10 W1-16 W1-17 W1-18 W1-19

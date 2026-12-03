@@ -1,0 +1,20 @@
+﻿Adım;Test tipi;Uç 1;Uç 2;Net;Splice;Wire’lar;Branch’ler;Beklenen sonuç;Limit;Teçhizat;Uygulama koşulu
+1;Süreklilik;A/J1/1;B/J1/1;GB_TX+;—;W1-1;D1 D2;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+2;Süreklilik;A/J1/2;B/J1/2;GB_TX-;—;W1-2;D1 D2;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+3;Süreklilik;A/J1/3;B/J1/3;GB_RX+;—;W1-3;D1 D2;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+4;Süreklilik;A/J1/4;B/J1/4;GB_RX-;—;W1-4;D1 D2;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+5;Süreklilik;A/J1/5;C/J1/1;GB_TX+;—;W1-5;D1 D3;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+6;Süreklilik;A/J1/6;C/J1/2;GB_TX-;—;W1-6;D1 D3;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+7;Süreklilik;A/J1/7;C/J1/3;GB_RX+;—;W1-7;D1 D3;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+8;Süreklilik;A/J1/8;C/J1/4;GB_RX-;—;W1-8;D1 D3;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+9;Süreklilik;A/J1/9;B/J1/5;GB_A_3;W1/SP1;W1-9 W1-16 W1-17;D1 D2;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+10;Süreklilik;A/J1/9;C/J1/5;GB_A_3;W1/SP1;W1-9 W1-16 W1-17;D1 D3;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+11;Süreklilik;A/J1/10;B/J1/6;GB_B_3;W1/SP2;W1-10 W1-18 W1-19;D1 D2;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+12;Süreklilik;A/J1/10;C/J1/6;GB_B_3;W1/SP2;W1-10 W1-18 W1-19;D1 D3;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+13;Süreklilik;D/J1/1;A/J1/20;PDU_28V_OUT1;—;W1-11;D4 D1;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+14;Süreklilik;D/J1/2;A/J1/21;PDU_28V_RTN1;—;W1-12;D4 D1;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+15;Süreklilik;D/J1/3;B/J1/10;PDU_28V_OUT2;W1/SP3;W1-13 W1-20 W1-21;D4 D2;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+16;Süreklilik;D/J1/3;C/J1/10;PDU_28V_OUT2;W1/SP3;W1-13 W1-20 W1-21;D4 D3;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+17;Süreklilik;D/J1/4;B/J1/11;PDU_28V_RTN2;—;W1-14;D4 D2;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+18;Süreklilik;A/J1/30;B/J1/12;SHLD;W1/SP4;W1-15 W1-22 W1-23;D1 D2;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu
+19;Süreklilik;A/J1/30;D/J1/12;SHLD;W1/SP4;W1-15 W1-22 W1-23;D1 D4;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu;AÇIK — kurum şablonu

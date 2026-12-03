@@ -1,0 +1,2189 @@
+{
+ "format": "demet.project",
+ "version": 1,
+ "id": "prj_mx4pbz57005u16mbtuk",
+ "name": "Örnek yoğun fan-out",
+ "number": "PRJ-2026-882",
+ "revision": "A",
+ "createdAt": "2026-12-01T12:57:21.067Z",
+ "modelRev": 33,
+ "subsystems": {},
+ "units": {
+  "unit_mx4pbz57005vxwarnf": {
+   "name": "Ağ anahtarı",
+   "id": "unit_mx4pbz57005vxwarnf",
+   "tag": "A"
+  },
+  "unit_mx4pbz57007f1nkyul3": {
+   "name": "Uç birim 1",
+   "id": "unit_mx4pbz57007f1nkyul3",
+   "tag": "B"
+  },
+  "unit_mx4pbz59007v17f2r5d": {
+   "name": "Uç birim 2",
+   "id": "unit_mx4pbz59007v17f2r5d",
+   "tag": "C"
+  },
+  "unit_mx4pbz5a008bm4cx50": {
+   "name": "Uç birim 3",
+   "id": "unit_mx4pbz5a008bm4cx50",
+   "tag": "D"
+  },
+  "unit_mx4pbz5c008rstmky1": {
+   "name": "Uç birim 4",
+   "id": "unit_mx4pbz5c008rstmky1",
+   "tag": "E"
+  },
+  "unit_mx4pbz5e00971442fjb": {
+   "name": "Uç birim 5",
+   "id": "unit_mx4pbz5e00971442fjb",
+   "tag": "F"
+  },
+  "unit_mx4pbz5g009n147o13r": {
+   "name": "Uç birim 6",
+   "id": "unit_mx4pbz5g009n147o13r",
+   "tag": "G"
+  },
+  "unit_mx4pbz5j00a315pfixp": {
+   "name": "Uç birim 7",
+   "id": "unit_mx4pbz5j00a315pfixp",
+   "tag": "H"
+  },
+  "unit_mx4pbz5l00ai10um0ey": {
+   "name": "Uç birim 8",
+   "id": "unit_mx4pbz5l00ai10um0ey",
+   "tag": "I"
+  }
+ },
+ "connectors": {
+  "con_mx4pbz57005w1s565ja": {
+   "label": "J1",
+   "id": "con_mx4pbz57005w1s565ja",
+   "unitId": "unit_mx4pbz57005vxwarnf"
+  },
+  "con_mx4pbz57005xs1zilr": {
+   "label": "J2",
+   "id": "con_mx4pbz57005xs1zilr",
+   "unitId": "unit_mx4pbz57005vxwarnf"
+  },
+  "con_mx4pbz57005y1jinhxv": {
+   "label": "J3",
+   "id": "con_mx4pbz57005y1jinhxv",
+   "unitId": "unit_mx4pbz57005vxwarnf"
+  },
+  "con_mx4pbz57005z5jx2sx": {
+   "label": "J4",
+   "id": "con_mx4pbz57005z5jx2sx",
+   "unitId": "unit_mx4pbz57005vxwarnf"
+  },
+  "con_mx4pbz5700607suqv3": {
+   "label": "J5",
+   "id": "con_mx4pbz5700607suqv3",
+   "unitId": "unit_mx4pbz57005vxwarnf"
+  },
+  "con_mx4pbz5700611tt2eo9": {
+   "label": "J6",
+   "id": "con_mx4pbz5700611tt2eo9",
+   "unitId": "unit_mx4pbz57005vxwarnf"
+  },
+  "con_mx4pbz57007gcaa1fm": {
+   "label": "J1",
+   "id": "con_mx4pbz57007gcaa1fm",
+   "unitId": "unit_mx4pbz57007f1nkyul3"
+  },
+  "con_mx4pbz59007w1vya0pf": {
+   "label": "J1",
+   "id": "con_mx4pbz59007w1vya0pf",
+   "unitId": "unit_mx4pbz59007v17f2r5d"
+  },
+  "con_mx4pbz5a008cv8trxi": {
+   "label": "J1",
+   "id": "con_mx4pbz5a008cv8trxi",
+   "unitId": "unit_mx4pbz5a008bm4cx50"
+  },
+  "con_mx4pbz5c008s14gtndy": {
+   "label": "J1",
+   "id": "con_mx4pbz5c008s14gtndy",
+   "unitId": "unit_mx4pbz5c008rstmky1"
+  },
+  "con_mx4pbz5e0098xzur7j": {
+   "label": "J1",
+   "id": "con_mx4pbz5e0098xzur7j",
+   "unitId": "unit_mx4pbz5e00971442fjb"
+  },
+  "con_mx4pbz5g009ognvc64": {
+   "label": "J1",
+   "id": "con_mx4pbz5g009ognvc64",
+   "unitId": "unit_mx4pbz5g009n147o13r"
+  },
+  "con_mx4pbz5j00a417loc7e": {
+   "label": "J1",
+   "id": "con_mx4pbz5j00a417loc7e",
+   "unitId": "unit_mx4pbz5j00a315pfixp"
+  },
+  "con_mx4pbz5l00aj1vxisy3": {
+   "label": "J1",
+   "id": "con_mx4pbz5l00aj1vxisy3",
+   "unitId": "unit_mx4pbz5l00ai10um0ey"
+  }
+ },
+ "pins": {
+  "pin_mx4pbz570062riiujn": {
+   "signal": "SW_TD+_1",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "1",
+   "id": "pin_mx4pbz570062riiujn",
+   "connectorId": "con_mx4pbz57005w1s565ja",
+   "protocol": "Ethernet",
+   "channel": "1",
+   "pairGroup": "Ethernet-1",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz570063asex5d": {
+   "signal": "SW_TD-_1",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "2",
+   "id": "pin_mx4pbz570063asex5d",
+   "connectorId": "con_mx4pbz57005w1s565ja",
+   "protocol": "Ethernet",
+   "channel": "1",
+   "pairGroup": "Ethernet-1",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006411tjk4a": {
+   "signal": "SW_RD+_1",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "3",
+   "id": "pin_mx4pbz57006411tjk4a",
+   "connectorId": "con_mx4pbz57005w1s565ja",
+   "protocol": "Ethernet",
+   "channel": "1",
+   "pairGroup": "Ethernet-1",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006519d91qx": {
+   "signal": "SW_RD-_1",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "4",
+   "id": "pin_mx4pbz57006519d91qx",
+   "connectorId": "con_mx4pbz57005w1s565ja",
+   "protocol": "Ethernet",
+   "channel": "1",
+   "pairGroup": "Ethernet-1",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006610ley4v": {
+   "signal": "SW_TD+_7",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "5",
+   "id": "pin_mx4pbz57006610ley4v",
+   "connectorId": "con_mx4pbz57005w1s565ja",
+   "protocol": "Ethernet",
+   "channel": "7",
+   "pairGroup": "Ethernet-7",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz570067k6s78": {
+   "signal": "SW_TD-_7",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "6",
+   "id": "pin_mx4pbz570067k6s78",
+   "connectorId": "con_mx4pbz57005w1s565ja",
+   "protocol": "Ethernet",
+   "channel": "7",
+   "pairGroup": "Ethernet-7",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5700686rwenm": {
+   "signal": "SW_RD+_7",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "7",
+   "id": "pin_mx4pbz5700686rwenm",
+   "connectorId": "con_mx4pbz57005w1s565ja",
+   "protocol": "Ethernet",
+   "channel": "7",
+   "pairGroup": "Ethernet-7",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz570069lroqef": {
+   "signal": "SW_RD-_7",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "8",
+   "id": "pin_mx4pbz570069lroqef",
+   "connectorId": "con_mx4pbz57005w1s565ja",
+   "protocol": "Ethernet",
+   "channel": "7",
+   "pairGroup": "Ethernet-7",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006ak2k5do": {
+   "signal": "SW_TD+_2",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "1",
+   "id": "pin_mx4pbz57006ak2k5do",
+   "connectorId": "con_mx4pbz57005xs1zilr",
+   "protocol": "Ethernet",
+   "channel": "2",
+   "pairGroup": "Ethernet-2",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006b19qkq4l": {
+   "signal": "SW_TD-_2",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "2",
+   "id": "pin_mx4pbz57006b19qkq4l",
+   "connectorId": "con_mx4pbz57005xs1zilr",
+   "protocol": "Ethernet",
+   "channel": "2",
+   "pairGroup": "Ethernet-2",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006c1dmenjv": {
+   "signal": "SW_RD+_2",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "3",
+   "id": "pin_mx4pbz57006c1dmenjv",
+   "connectorId": "con_mx4pbz57005xs1zilr",
+   "protocol": "Ethernet",
+   "channel": "2",
+   "pairGroup": "Ethernet-2",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006d1vbdpzc": {
+   "signal": "SW_RD-_2",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "4",
+   "id": "pin_mx4pbz57006d1vbdpzc",
+   "connectorId": "con_mx4pbz57005xs1zilr",
+   "protocol": "Ethernet",
+   "channel": "2",
+   "pairGroup": "Ethernet-2",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006e1122n4b": {
+   "signal": "SW_TD+_8",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "5",
+   "id": "pin_mx4pbz57006e1122n4b",
+   "connectorId": "con_mx4pbz57005xs1zilr",
+   "protocol": "Ethernet",
+   "channel": "8",
+   "pairGroup": "Ethernet-8",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006fp3upne": {
+   "signal": "SW_TD-_8",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "6",
+   "id": "pin_mx4pbz57006fp3upne",
+   "connectorId": "con_mx4pbz57005xs1zilr",
+   "protocol": "Ethernet",
+   "channel": "8",
+   "pairGroup": "Ethernet-8",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006g1up17by": {
+   "signal": "SW_RD+_8",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "7",
+   "id": "pin_mx4pbz57006g1up17by",
+   "connectorId": "con_mx4pbz57005xs1zilr",
+   "protocol": "Ethernet",
+   "channel": "8",
+   "pairGroup": "Ethernet-8",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006h62tm67": {
+   "signal": "SW_RD-_8",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "8",
+   "id": "pin_mx4pbz57006h62tm67",
+   "connectorId": "con_mx4pbz57005xs1zilr",
+   "protocol": "Ethernet",
+   "channel": "8",
+   "pairGroup": "Ethernet-8",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006ifpj5x6": {
+   "signal": "SW_TD+_3",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "1",
+   "id": "pin_mx4pbz57006ifpj5x6",
+   "connectorId": "con_mx4pbz57005y1jinhxv",
+   "protocol": "Ethernet",
+   "channel": "3",
+   "pairGroup": "Ethernet-3",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006j1aeijgz": {
+   "signal": "SW_TD-_3",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "2",
+   "id": "pin_mx4pbz57006j1aeijgz",
+   "connectorId": "con_mx4pbz57005y1jinhxv",
+   "protocol": "Ethernet",
+   "channel": "3",
+   "pairGroup": "Ethernet-3",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006k1nz7xji": {
+   "signal": "SW_RD+_3",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "3",
+   "id": "pin_mx4pbz57006k1nz7xji",
+   "connectorId": "con_mx4pbz57005y1jinhxv",
+   "protocol": "Ethernet",
+   "channel": "3",
+   "pairGroup": "Ethernet-3",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006l1fb3c7j": {
+   "signal": "SW_RD-_3",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "4",
+   "id": "pin_mx4pbz57006l1fb3c7j",
+   "connectorId": "con_mx4pbz57005y1jinhxv",
+   "protocol": "Ethernet",
+   "channel": "3",
+   "pairGroup": "Ethernet-3",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006mnvm5il": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "5",
+   "id": "pin_mx4pbz57006mnvm5il",
+   "connectorId": "con_mx4pbz57005y1jinhxv"
+  },
+  "pin_mx4pbz57006nkvjvwr": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "6",
+   "id": "pin_mx4pbz57006nkvjvwr",
+   "connectorId": "con_mx4pbz57005y1jinhxv"
+  },
+  "pin_mx4pbz57006ovmxqzh": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "7",
+   "id": "pin_mx4pbz57006ovmxqzh",
+   "connectorId": "con_mx4pbz57005y1jinhxv"
+  },
+  "pin_mx4pbz57006p1iy0ikd": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "8",
+   "id": "pin_mx4pbz57006p1iy0ikd",
+   "connectorId": "con_mx4pbz57005y1jinhxv"
+  },
+  "pin_mx4pbz57006q11c2g6c": {
+   "signal": "SW_TD+_4",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "1",
+   "id": "pin_mx4pbz57006q11c2g6c",
+   "connectorId": "con_mx4pbz57005z5jx2sx",
+   "protocol": "Ethernet",
+   "channel": "4",
+   "pairGroup": "Ethernet-4",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006rjksavf": {
+   "signal": "SW_TD-_4",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "2",
+   "id": "pin_mx4pbz57006rjksavf",
+   "connectorId": "con_mx4pbz57005z5jx2sx",
+   "protocol": "Ethernet",
+   "channel": "4",
+   "pairGroup": "Ethernet-4",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006s1l8w1zv": {
+   "signal": "SW_RD+_4",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "3",
+   "id": "pin_mx4pbz57006s1l8w1zv",
+   "connectorId": "con_mx4pbz57005z5jx2sx",
+   "protocol": "Ethernet",
+   "channel": "4",
+   "pairGroup": "Ethernet-4",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006tcdvcco": {
+   "signal": "SW_RD-_4",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "4",
+   "id": "pin_mx4pbz57006tcdvcco",
+   "connectorId": "con_mx4pbz57005z5jx2sx",
+   "protocol": "Ethernet",
+   "channel": "4",
+   "pairGroup": "Ethernet-4",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006utp5c0j": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "5",
+   "id": "pin_mx4pbz57006utp5c0j",
+   "connectorId": "con_mx4pbz57005z5jx2sx"
+  },
+  "pin_mx4pbz57006v17jejzp": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "6",
+   "id": "pin_mx4pbz57006v17jejzp",
+   "connectorId": "con_mx4pbz57005z5jx2sx"
+  },
+  "pin_mx4pbz57006w3hqrcm": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "7",
+   "id": "pin_mx4pbz57006w3hqrcm",
+   "connectorId": "con_mx4pbz57005z5jx2sx"
+  },
+  "pin_mx4pbz57006x1jkdupb": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "8",
+   "id": "pin_mx4pbz57006x1jkdupb",
+   "connectorId": "con_mx4pbz57005z5jx2sx"
+  },
+  "pin_mx4pbz57006yr8mgy5": {
+   "signal": "SW_TD+_5",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "1",
+   "id": "pin_mx4pbz57006yr8mgy5",
+   "connectorId": "con_mx4pbz5700607suqv3",
+   "protocol": "Ethernet",
+   "channel": "5",
+   "pairGroup": "Ethernet-5",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57006z1qxc9zk": {
+   "signal": "SW_TD-_5",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "2",
+   "id": "pin_mx4pbz57006z1qxc9zk",
+   "connectorId": "con_mx4pbz5700607suqv3",
+   "protocol": "Ethernet",
+   "channel": "5",
+   "pairGroup": "Ethernet-5",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5700701jw7tsi": {
+   "signal": "SW_RD+_5",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "3",
+   "id": "pin_mx4pbz5700701jw7tsi",
+   "connectorId": "con_mx4pbz5700607suqv3",
+   "protocol": "Ethernet",
+   "channel": "5",
+   "pairGroup": "Ethernet-5",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5700711odju34": {
+   "signal": "SW_RD-_5",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "4",
+   "id": "pin_mx4pbz5700711odju34",
+   "connectorId": "con_mx4pbz5700607suqv3",
+   "protocol": "Ethernet",
+   "channel": "5",
+   "pairGroup": "Ethernet-5",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57007213p53ae": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "5",
+   "id": "pin_mx4pbz57007213p53ae",
+   "connectorId": "con_mx4pbz5700607suqv3"
+  },
+  "pin_mx4pbz5700731ksbs4z": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "6",
+   "id": "pin_mx4pbz5700731ksbs4z",
+   "connectorId": "con_mx4pbz5700607suqv3"
+  },
+  "pin_mx4pbz570074kr8l5e": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "7",
+   "id": "pin_mx4pbz570074kr8l5e",
+   "connectorId": "con_mx4pbz5700607suqv3"
+  },
+  "pin_mx4pbz5700751eh359i": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "8",
+   "id": "pin_mx4pbz5700751eh359i",
+   "connectorId": "con_mx4pbz5700607suqv3"
+  },
+  "pin_mx4pbz570076gqk4g6": {
+   "signal": "SW_TD+_6",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "1",
+   "id": "pin_mx4pbz570076gqk4g6",
+   "connectorId": "con_mx4pbz5700611tt2eo9",
+   "protocol": "Ethernet",
+   "channel": "6",
+   "pairGroup": "Ethernet-6",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5700771evtgn0": {
+   "signal": "SW_TD-_6",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "2",
+   "id": "pin_mx4pbz5700771evtgn0",
+   "connectorId": "con_mx4pbz5700611tt2eo9",
+   "protocol": "Ethernet",
+   "channel": "6",
+   "pairGroup": "Ethernet-6",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5700781skm5dy": {
+   "signal": "SW_RD+_6",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "3",
+   "id": "pin_mx4pbz5700781skm5dy",
+   "connectorId": "con_mx4pbz5700611tt2eo9",
+   "protocol": "Ethernet",
+   "channel": "6",
+   "pairGroup": "Ethernet-6",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz570079flopn3": {
+   "signal": "SW_RD-_6",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "4",
+   "id": "pin_mx4pbz570079flopn3",
+   "connectorId": "con_mx4pbz5700611tt2eo9",
+   "protocol": "Ethernet",
+   "channel": "6",
+   "pairGroup": "Ethernet-6",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57007a5m245l": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "5",
+   "id": "pin_mx4pbz57007a5m245l",
+   "connectorId": "con_mx4pbz5700611tt2eo9"
+  },
+  "pin_mx4pbz57007btw6p3j": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "6",
+   "id": "pin_mx4pbz57007btw6p3j",
+   "connectorId": "con_mx4pbz5700611tt2eo9"
+  },
+  "pin_mx4pbz57007cxqtkaz": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "7",
+   "id": "pin_mx4pbz57007cxqtkaz",
+   "connectorId": "con_mx4pbz5700611tt2eo9"
+  },
+  "pin_mx4pbz57007dqys1yd": {
+   "signal": "",
+   "kind": "unknown",
+   "state": "open",
+   "cavity": "8",
+   "id": "pin_mx4pbz57007dqys1yd",
+   "connectorId": "con_mx4pbz5700611tt2eo9"
+  },
+  "pin_mx4pbz57007hxjf1v": {
+   "signal": "U1_TD+_1",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "1",
+   "id": "pin_mx4pbz57007hxjf1v",
+   "connectorId": "con_mx4pbz57007gcaa1fm",
+   "protocol": "Ethernet",
+   "channel": "1",
+   "pairGroup": "Ethernet-1",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57007ih8z12a": {
+   "signal": "U1_TD-_1",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "2",
+   "id": "pin_mx4pbz57007ih8z12a",
+   "connectorId": "con_mx4pbz57007gcaa1fm",
+   "protocol": "Ethernet",
+   "channel": "1",
+   "pairGroup": "Ethernet-1",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57007jlbra3n": {
+   "signal": "U1_RD+_1",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "3",
+   "id": "pin_mx4pbz57007jlbra3n",
+   "connectorId": "con_mx4pbz57007gcaa1fm",
+   "protocol": "Ethernet",
+   "channel": "1",
+   "pairGroup": "Ethernet-1",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz57007kasvxrc": {
+   "signal": "U1_RD-_1",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "4",
+   "id": "pin_mx4pbz57007kasvxrc",
+   "connectorId": "con_mx4pbz57007gcaa1fm",
+   "protocol": "Ethernet",
+   "channel": "1",
+   "pairGroup": "Ethernet-1",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz59007xg09uw2": {
+   "signal": "U2_TD+_2",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "1",
+   "id": "pin_mx4pbz59007xg09uw2",
+   "connectorId": "con_mx4pbz59007w1vya0pf",
+   "protocol": "Ethernet",
+   "channel": "2",
+   "pairGroup": "Ethernet-2",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz59007ygqx09": {
+   "signal": "U2_TD-_2",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "2",
+   "id": "pin_mx4pbz59007ygqx09",
+   "connectorId": "con_mx4pbz59007w1vya0pf",
+   "protocol": "Ethernet",
+   "channel": "2",
+   "pairGroup": "Ethernet-2",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz59007zpcf3ra": {
+   "signal": "U2_RD+_2",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "3",
+   "id": "pin_mx4pbz59007zpcf3ra",
+   "connectorId": "con_mx4pbz59007w1vya0pf",
+   "protocol": "Ethernet",
+   "channel": "2",
+   "pairGroup": "Ethernet-2",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz59008055eqvk": {
+   "signal": "U2_RD-_2",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "4",
+   "id": "pin_mx4pbz59008055eqvk",
+   "connectorId": "con_mx4pbz59007w1vya0pf",
+   "protocol": "Ethernet",
+   "channel": "2",
+   "pairGroup": "Ethernet-2",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5a008d18umwqk": {
+   "signal": "U3_TD+_3",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "1",
+   "id": "pin_mx4pbz5a008d18umwqk",
+   "connectorId": "con_mx4pbz5a008cv8trxi",
+   "protocol": "Ethernet",
+   "channel": "3",
+   "pairGroup": "Ethernet-3",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5a008ejichta": {
+   "signal": "U3_TD-_3",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "2",
+   "id": "pin_mx4pbz5a008ejichta",
+   "connectorId": "con_mx4pbz5a008cv8trxi",
+   "protocol": "Ethernet",
+   "channel": "3",
+   "pairGroup": "Ethernet-3",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5a008fpxvs6s": {
+   "signal": "U3_RD+_3",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "3",
+   "id": "pin_mx4pbz5a008fpxvs6s",
+   "connectorId": "con_mx4pbz5a008cv8trxi",
+   "protocol": "Ethernet",
+   "channel": "3",
+   "pairGroup": "Ethernet-3",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5a008g158bnry": {
+   "signal": "U3_RD-_3",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "4",
+   "id": "pin_mx4pbz5a008g158bnry",
+   "connectorId": "con_mx4pbz5a008cv8trxi",
+   "protocol": "Ethernet",
+   "channel": "3",
+   "pairGroup": "Ethernet-3",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5c008t8ahpv7": {
+   "signal": "U4_TD+_4",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "1",
+   "id": "pin_mx4pbz5c008t8ahpv7",
+   "connectorId": "con_mx4pbz5c008s14gtndy",
+   "protocol": "Ethernet",
+   "channel": "4",
+   "pairGroup": "Ethernet-4",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5c008u7081yw": {
+   "signal": "U4_TD-_4",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "2",
+   "id": "pin_mx4pbz5c008u7081yw",
+   "connectorId": "con_mx4pbz5c008s14gtndy",
+   "protocol": "Ethernet",
+   "channel": "4",
+   "pairGroup": "Ethernet-4",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5c008v1d0ek4n": {
+   "signal": "U4_RD+_4",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "3",
+   "id": "pin_mx4pbz5c008v1d0ek4n",
+   "connectorId": "con_mx4pbz5c008s14gtndy",
+   "protocol": "Ethernet",
+   "channel": "4",
+   "pairGroup": "Ethernet-4",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5c008wjvgr18": {
+   "signal": "U4_RD-_4",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "4",
+   "id": "pin_mx4pbz5c008wjvgr18",
+   "connectorId": "con_mx4pbz5c008s14gtndy",
+   "protocol": "Ethernet",
+   "channel": "4",
+   "pairGroup": "Ethernet-4",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5e0099nyqhyw": {
+   "signal": "U5_TD+_5",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "1",
+   "id": "pin_mx4pbz5e0099nyqhyw",
+   "connectorId": "con_mx4pbz5e0098xzur7j",
+   "protocol": "Ethernet",
+   "channel": "5",
+   "pairGroup": "Ethernet-5",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5e009a1u5c32c": {
+   "signal": "U5_TD-_5",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "2",
+   "id": "pin_mx4pbz5e009a1u5c32c",
+   "connectorId": "con_mx4pbz5e0098xzur7j",
+   "protocol": "Ethernet",
+   "channel": "5",
+   "pairGroup": "Ethernet-5",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5e009b8isy18": {
+   "signal": "U5_RD+_5",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "3",
+   "id": "pin_mx4pbz5e009b8isy18",
+   "connectorId": "con_mx4pbz5e0098xzur7j",
+   "protocol": "Ethernet",
+   "channel": "5",
+   "pairGroup": "Ethernet-5",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5e009c95lti8": {
+   "signal": "U5_RD-_5",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "4",
+   "id": "pin_mx4pbz5e009c95lti8",
+   "connectorId": "con_mx4pbz5e0098xzur7j",
+   "protocol": "Ethernet",
+   "channel": "5",
+   "pairGroup": "Ethernet-5",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5g009p1q7eu1k": {
+   "signal": "U6_TD+_6",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "1",
+   "id": "pin_mx4pbz5g009p1q7eu1k",
+   "connectorId": "con_mx4pbz5g009ognvc64",
+   "protocol": "Ethernet",
+   "channel": "6",
+   "pairGroup": "Ethernet-6",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5g009q1yn0y84": {
+   "signal": "U6_TD-_6",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "2",
+   "id": "pin_mx4pbz5g009q1yn0y84",
+   "connectorId": "con_mx4pbz5g009ognvc64",
+   "protocol": "Ethernet",
+   "channel": "6",
+   "pairGroup": "Ethernet-6",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5g009rqd3sle": {
+   "signal": "U6_RD+_6",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "3",
+   "id": "pin_mx4pbz5g009rqd3sle",
+   "connectorId": "con_mx4pbz5g009ognvc64",
+   "protocol": "Ethernet",
+   "channel": "6",
+   "pairGroup": "Ethernet-6",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5g009s1wrbc17": {
+   "signal": "U6_RD-_6",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "4",
+   "id": "pin_mx4pbz5g009s1wrbc17",
+   "connectorId": "con_mx4pbz5g009ognvc64",
+   "protocol": "Ethernet",
+   "channel": "6",
+   "pairGroup": "Ethernet-6",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5j00a51pq32jt": {
+   "signal": "U7_TD+_7",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "1",
+   "id": "pin_mx4pbz5j00a51pq32jt",
+   "connectorId": "con_mx4pbz5j00a417loc7e",
+   "protocol": "Ethernet",
+   "channel": "7",
+   "pairGroup": "Ethernet-7",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5j00a6dodz38": {
+   "signal": "U7_TD-_7",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "2",
+   "id": "pin_mx4pbz5j00a6dodz38",
+   "connectorId": "con_mx4pbz5j00a417loc7e",
+   "protocol": "Ethernet",
+   "channel": "7",
+   "pairGroup": "Ethernet-7",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5j00a71w7zar8": {
+   "signal": "U7_RD+_7",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "3",
+   "id": "pin_mx4pbz5j00a71w7zar8",
+   "connectorId": "con_mx4pbz5j00a417loc7e",
+   "protocol": "Ethernet",
+   "channel": "7",
+   "pairGroup": "Ethernet-7",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5j00a8lu4kk3": {
+   "signal": "U7_RD-_7",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "4",
+   "id": "pin_mx4pbz5j00a8lu4kk3",
+   "connectorId": "con_mx4pbz5j00a417loc7e",
+   "protocol": "Ethernet",
+   "channel": "7",
+   "pairGroup": "Ethernet-7",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5l00akahdjfv": {
+   "signal": "U8_TD+_8",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "1",
+   "id": "pin_mx4pbz5l00akahdjfv",
+   "connectorId": "con_mx4pbz5l00aj1vxisy3",
+   "protocol": "Ethernet",
+   "channel": "8",
+   "pairGroup": "Ethernet-8",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5l00alek68f9": {
+   "signal": "U8_TD-_8",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "2",
+   "id": "pin_mx4pbz5l00alek68f9",
+   "connectorId": "con_mx4pbz5l00aj1vxisy3",
+   "protocol": "Ethernet",
+   "channel": "8",
+   "pairGroup": "Ethernet-8",
+   "polarity": "-",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5l00amu4gref": {
+   "signal": "U8_RD+_8",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "3",
+   "id": "pin_mx4pbz5l00amu4gref",
+   "connectorId": "con_mx4pbz5l00aj1vxisy3",
+   "protocol": "Ethernet",
+   "channel": "8",
+   "pairGroup": "Ethernet-8",
+   "polarity": "+",
+   "direction": "bidir"
+  },
+  "pin_mx4pbz5l00anzs246": {
+   "signal": "U8_RD-_8",
+   "kind": "comm",
+   "state": "open",
+   "cavity": "4",
+   "id": "pin_mx4pbz5l00anzs246",
+   "connectorId": "con_mx4pbz5l00aj1vxisy3",
+   "protocol": "Ethernet",
+   "channel": "8",
+   "pairGroup": "Ethernet-8",
+   "polarity": "-",
+   "direction": "bidir"
+  }
+ },
+ "harnesses": {
+  "har_mx4pbz57007e7pflza": {
+   "name": "Ethernet dağıtım",
+   "status": "draft",
+   "partNumber": "PRJ-2026-882-W10",
+   "drawingNo": "PRJ-2026-882-W10-TR",
+   "revision": "A",
+   "code": "W10",
+   "id": "har_mx4pbz57007e7pflza"
+  }
+ },
+ "harnessEnds": {
+  "hend_mx4pbz58007l1wg42ew": {
+   "id": "hend_mx4pbz58007l1wg42ew",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "connectorId": "con_mx4pbz57005w1s565ja",
+   "branchCode": "D1",
+   "harnessLabel": "P1",
+   "branchLengthMm": null
+  },
+  "hend_mx4pbz58007m104ntes": {
+   "id": "hend_mx4pbz58007m104ntes",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "connectorId": "con_mx4pbz57007gcaa1fm",
+   "branchCode": "D2",
+   "harnessLabel": "P1",
+   "branchLengthMm": null
+  },
+  "hend_mx4pbz5900815tue9l": {
+   "id": "hend_mx4pbz5900815tue9l",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "connectorId": "con_mx4pbz57005xs1zilr",
+   "branchCode": "D3",
+   "harnessLabel": "P2",
+   "branchLengthMm": null
+  },
+  "hend_mx4pbz5900821f0sb4w": {
+   "id": "hend_mx4pbz5900821f0sb4w",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "connectorId": "con_mx4pbz59007w1vya0pf",
+   "branchCode": "D4",
+   "harnessLabel": "P1",
+   "branchLengthMm": null
+  },
+  "hend_mx4pbz5b008h1d0ywvl": {
+   "id": "hend_mx4pbz5b008h1d0ywvl",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "connectorId": "con_mx4pbz57005y1jinhxv",
+   "branchCode": "D5",
+   "harnessLabel": "P3",
+   "branchLengthMm": null
+  },
+  "hend_mx4pbz5b008i1qrujyj": {
+   "id": "hend_mx4pbz5b008i1qrujyj",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "connectorId": "con_mx4pbz5a008cv8trxi",
+   "branchCode": "D6",
+   "harnessLabel": "P1",
+   "branchLengthMm": null
+  },
+  "hend_mx4pbz5c008x1e82a9v": {
+   "id": "hend_mx4pbz5c008x1e82a9v",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "connectorId": "con_mx4pbz57005z5jx2sx",
+   "branchCode": "D7",
+   "harnessLabel": "P4",
+   "branchLengthMm": null
+  },
+  "hend_mx4pbz5c008yue420t": {
+   "id": "hend_mx4pbz5c008yue420t",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "connectorId": "con_mx4pbz5c008s14gtndy",
+   "branchCode": "D8",
+   "harnessLabel": "P1",
+   "branchLengthMm": null
+  },
+  "hend_mx4pbz5e009d19v94qd": {
+   "id": "hend_mx4pbz5e009d19v94qd",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "connectorId": "con_mx4pbz5700607suqv3",
+   "branchCode": "D9",
+   "harnessLabel": "P5",
+   "branchLengthMm": null
+  },
+  "hend_mx4pbz5e009e14v62b1": {
+   "id": "hend_mx4pbz5e009e14v62b1",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "connectorId": "con_mx4pbz5e0098xzur7j",
+   "branchCode": "D10",
+   "harnessLabel": "P1",
+   "branchLengthMm": null
+  },
+  "hend_mx4pbz5g009tv1607h": {
+   "id": "hend_mx4pbz5g009tv1607h",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "connectorId": "con_mx4pbz5700611tt2eo9",
+   "branchCode": "D11",
+   "harnessLabel": "P6",
+   "branchLengthMm": null
+  },
+  "hend_mx4pbz5g009ue9wmza": {
+   "id": "hend_mx4pbz5g009ue9wmza",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "connectorId": "con_mx4pbz5g009ognvc64",
+   "branchCode": "D12",
+   "harnessLabel": "P1",
+   "branchLengthMm": null
+  },
+  "hend_mx4pbz5j00a97w1e1a": {
+   "id": "hend_mx4pbz5j00a97w1e1a",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "connectorId": "con_mx4pbz5j00a417loc7e",
+   "branchCode": "D13",
+   "harnessLabel": "P1",
+   "branchLengthMm": null
+  },
+  "hend_mx4pbz5l00ao1pg7kh0": {
+   "id": "hend_mx4pbz5l00ao1pg7kh0",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "connectorId": "con_mx4pbz5l00aj1vxisy3",
+   "branchCode": "D14",
+   "harnessLabel": "P1",
+   "branchLengthMm": null
+  }
+ },
+ "splices": {},
+ "nets": {
+  "net_mx4pbz58007ntt0ain": {
+   "id": "net_mx4pbz58007ntt0ain",
+   "label": "SW_TD+_1",
+   "kind": "comm"
+  },
+  "net_mx4pbz58007p16zhn9w": {
+   "id": "net_mx4pbz58007p16zhn9w",
+   "label": "SW_TD-_1",
+   "kind": "comm"
+  },
+  "net_mx4pbz58007r2dnfs4": {
+   "id": "net_mx4pbz58007r2dnfs4",
+   "label": "SW_RD+_1",
+   "kind": "comm"
+  },
+  "net_mx4pbz59007t11q5kso": {
+   "id": "net_mx4pbz59007t11q5kso",
+   "label": "SW_RD-_1",
+   "kind": "comm"
+  },
+  "net_mx4pbz59008332y7o3": {
+   "id": "net_mx4pbz59008332y7o3",
+   "label": "SW_TD+_2",
+   "kind": "comm"
+  },
+  "net_mx4pbz5a0085n82h0p": {
+   "id": "net_mx4pbz5a0085n82h0p",
+   "label": "SW_TD-_2",
+   "kind": "comm"
+  },
+  "net_mx4pbz5a00871dp2sn9": {
+   "id": "net_mx4pbz5a00871dp2sn9",
+   "label": "SW_RD+_2",
+   "kind": "comm"
+  },
+  "net_mx4pbz5a0089i3ygeg": {
+   "id": "net_mx4pbz5a0089i3ygeg",
+   "label": "SW_RD-_2",
+   "kind": "comm"
+  },
+  "net_mx4pbz5b008jo4efig": {
+   "id": "net_mx4pbz5b008jo4efig",
+   "label": "SW_TD+_3",
+   "kind": "comm"
+  },
+  "net_mx4pbz5b008l1b3qs23": {
+   "id": "net_mx4pbz5b008l1b3qs23",
+   "label": "SW_TD-_3",
+   "kind": "comm"
+  },
+  "net_mx4pbz5c008n1rkv4h0": {
+   "id": "net_mx4pbz5c008n1rkv4h0",
+   "label": "SW_RD+_3",
+   "kind": "comm"
+  },
+  "net_mx4pbz5c008p20jz0h": {
+   "id": "net_mx4pbz5c008p20jz0h",
+   "label": "SW_RD-_3",
+   "kind": "comm"
+  },
+  "net_mx4pbz5c008zr28bqp": {
+   "id": "net_mx4pbz5c008zr28bqp",
+   "label": "SW_TD+_4",
+   "kind": "comm"
+  },
+  "net_mx4pbz5d0091znno1e": {
+   "id": "net_mx4pbz5d0091znno1e",
+   "label": "SW_TD-_4",
+   "kind": "comm"
+  },
+  "net_mx4pbz5d00931w5t6ts": {
+   "id": "net_mx4pbz5d00931w5t6ts",
+   "label": "SW_RD+_4",
+   "kind": "comm"
+  },
+  "net_mx4pbz5e00951jwpnr7": {
+   "id": "net_mx4pbz5e00951jwpnr7",
+   "label": "SW_RD-_4",
+   "kind": "comm"
+  },
+  "net_mx4pbz5e009f1t069iv": {
+   "id": "net_mx4pbz5e009f1t069iv",
+   "label": "SW_TD+_5",
+   "kind": "comm"
+  },
+  "net_mx4pbz5f009ht2dl1w": {
+   "id": "net_mx4pbz5f009ht2dl1w",
+   "label": "SW_TD-_5",
+   "kind": "comm"
+  },
+  "net_mx4pbz5f009j5lrlli": {
+   "id": "net_mx4pbz5f009j5lrlli",
+   "label": "SW_RD+_5",
+   "kind": "comm"
+  },
+  "net_mx4pbz5g009lq8smxa": {
+   "id": "net_mx4pbz5g009lq8smxa",
+   "label": "SW_RD-_5",
+   "kind": "comm"
+  },
+  "net_mx4pbz5g009v1mf7zmj": {
+   "id": "net_mx4pbz5g009v1mf7zmj",
+   "label": "SW_TD+_6",
+   "kind": "comm"
+  },
+  "net_mx4pbz5h009x222sav": {
+   "id": "net_mx4pbz5h009x222sav",
+   "label": "SW_TD-_6",
+   "kind": "comm"
+  },
+  "net_mx4pbz5h009z9pselh": {
+   "id": "net_mx4pbz5h009z9pselh",
+   "label": "SW_RD+_6",
+   "kind": "comm"
+  },
+  "net_mx4pbz5j00a11eo8pfp": {
+   "id": "net_mx4pbz5j00a11eo8pfp",
+   "label": "SW_RD-_6",
+   "kind": "comm"
+  },
+  "net_mx4pbz5j00aa37x3ua": {
+   "id": "net_mx4pbz5j00aa37x3ua",
+   "label": "SW_TD+_7",
+   "kind": "comm"
+  },
+  "net_mx4pbz5k00ac1877x7u": {
+   "id": "net_mx4pbz5k00ac1877x7u",
+   "label": "SW_TD-_7",
+   "kind": "comm"
+  },
+  "net_mx4pbz5k00aed3k9yn": {
+   "id": "net_mx4pbz5k00aed3k9yn",
+   "label": "SW_RD+_7",
+   "kind": "comm"
+  },
+  "net_mx4pbz5l00aghm68ln": {
+   "id": "net_mx4pbz5l00aghm68ln",
+   "label": "SW_RD-_7",
+   "kind": "comm"
+  },
+  "net_mx4pbz5l00ap1p1j0uc": {
+   "id": "net_mx4pbz5l00ap1p1j0uc",
+   "label": "SW_TD+_8",
+   "kind": "comm"
+  },
+  "net_mx4pbz5m00ar31rb8r": {
+   "id": "net_mx4pbz5m00ar31rb8r",
+   "label": "SW_TD-_8",
+   "kind": "comm"
+  },
+  "net_mx4pbz5m00at18yed6h": {
+   "id": "net_mx4pbz5m00at18yed6h",
+   "label": "SW_RD+_8",
+   "kind": "comm"
+  },
+  "net_mx4pbz5n00avmcmlkj": {
+   "id": "net_mx4pbz5n00avmcmlkj",
+   "label": "SW_RD-_8",
+   "kind": "comm"
+  }
+ },
+ "wires": {
+  "wire_mx4pbz58007oye6r6s": {
+   "id": "wire_mx4pbz58007oye6r6s",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 1,
+   "netId": "net_mx4pbz58007ntt0ain",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005w1s565ja",
+    "pinId": "pin_mx4pbz570062riiujn"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57007f1nkyul3",
+    "connectorId": "con_mx4pbz57007gcaa1fm",
+    "pinId": "pin_mx4pbz57007hxjf1v"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz58007q1hcn801": {
+   "id": "wire_mx4pbz58007q1hcn801",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 2,
+   "netId": "net_mx4pbz58007p16zhn9w",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005w1s565ja",
+    "pinId": "pin_mx4pbz570063asex5d"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57007f1nkyul3",
+    "connectorId": "con_mx4pbz57007gcaa1fm",
+    "pinId": "pin_mx4pbz57007ih8z12a"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  },
+  "wire_mx4pbz58007s1kdgvt3": {
+   "id": "wire_mx4pbz58007s1kdgvt3",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 3,
+   "netId": "net_mx4pbz58007r2dnfs4",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005w1s565ja",
+    "pinId": "pin_mx4pbz57006411tjk4a"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57007f1nkyul3",
+    "connectorId": "con_mx4pbz57007gcaa1fm",
+    "pinId": "pin_mx4pbz57007jlbra3n"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz59007urcteu4": {
+   "id": "wire_mx4pbz59007urcteu4",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 4,
+   "netId": "net_mx4pbz59007t11q5kso",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005w1s565ja",
+    "pinId": "pin_mx4pbz57006519d91qx"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57007f1nkyul3",
+    "connectorId": "con_mx4pbz57007gcaa1fm",
+    "pinId": "pin_mx4pbz57007kasvxrc"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  },
+  "wire_mx4pbz5900843fr3hd": {
+   "id": "wire_mx4pbz5900843fr3hd",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 5,
+   "netId": "net_mx4pbz59008332y7o3",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005xs1zilr",
+    "pinId": "pin_mx4pbz57006ak2k5do"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz59007v17f2r5d",
+    "connectorId": "con_mx4pbz59007w1vya0pf",
+    "pinId": "pin_mx4pbz59007xg09uw2"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz5a0086192l9mi": {
+   "id": "wire_mx4pbz5a0086192l9mi",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 6,
+   "netId": "net_mx4pbz5a0085n82h0p",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005xs1zilr",
+    "pinId": "pin_mx4pbz57006b19qkq4l"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz59007v17f2r5d",
+    "connectorId": "con_mx4pbz59007w1vya0pf",
+    "pinId": "pin_mx4pbz59007ygqx09"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  },
+  "wire_mx4pbz5a00881eicgni": {
+   "id": "wire_mx4pbz5a00881eicgni",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 7,
+   "netId": "net_mx4pbz5a00871dp2sn9",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005xs1zilr",
+    "pinId": "pin_mx4pbz57006c1dmenjv"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz59007v17f2r5d",
+    "connectorId": "con_mx4pbz59007w1vya0pf",
+    "pinId": "pin_mx4pbz59007zpcf3ra"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz5a008au5x4qf": {
+   "id": "wire_mx4pbz5a008au5x4qf",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 8,
+   "netId": "net_mx4pbz5a0089i3ygeg",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005xs1zilr",
+    "pinId": "pin_mx4pbz57006d1vbdpzc"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz59007v17f2r5d",
+    "connectorId": "con_mx4pbz59007w1vya0pf",
+    "pinId": "pin_mx4pbz59008055eqvk"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  },
+  "wire_mx4pbz5b008kgb13iz": {
+   "id": "wire_mx4pbz5b008kgb13iz",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 9,
+   "netId": "net_mx4pbz5b008jo4efig",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005y1jinhxv",
+    "pinId": "pin_mx4pbz57006ifpj5x6"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5a008bm4cx50",
+    "connectorId": "con_mx4pbz5a008cv8trxi",
+    "pinId": "pin_mx4pbz5a008d18umwqk"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz5b008mz3if2y": {
+   "id": "wire_mx4pbz5b008mz3if2y",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 10,
+   "netId": "net_mx4pbz5b008l1b3qs23",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005y1jinhxv",
+    "pinId": "pin_mx4pbz57006j1aeijgz"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5a008bm4cx50",
+    "connectorId": "con_mx4pbz5a008cv8trxi",
+    "pinId": "pin_mx4pbz5a008ejichta"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  },
+  "wire_mx4pbz5c008o1qz0jqq": {
+   "id": "wire_mx4pbz5c008o1qz0jqq",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 11,
+   "netId": "net_mx4pbz5c008n1rkv4h0",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005y1jinhxv",
+    "pinId": "pin_mx4pbz57006k1nz7xji"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5a008bm4cx50",
+    "connectorId": "con_mx4pbz5a008cv8trxi",
+    "pinId": "pin_mx4pbz5a008fpxvs6s"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz5c008qafzmgw": {
+   "id": "wire_mx4pbz5c008qafzmgw",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 12,
+   "netId": "net_mx4pbz5c008p20jz0h",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005y1jinhxv",
+    "pinId": "pin_mx4pbz57006l1fb3c7j"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5a008bm4cx50",
+    "connectorId": "con_mx4pbz5a008cv8trxi",
+    "pinId": "pin_mx4pbz5a008g158bnry"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  },
+  "wire_mx4pbz5c00901o1v44o": {
+   "id": "wire_mx4pbz5c00901o1v44o",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 13,
+   "netId": "net_mx4pbz5c008zr28bqp",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005z5jx2sx",
+    "pinId": "pin_mx4pbz57006q11c2g6c"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5c008rstmky1",
+    "connectorId": "con_mx4pbz5c008s14gtndy",
+    "pinId": "pin_mx4pbz5c008t8ahpv7"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz5d009289qg0a": {
+   "id": "wire_mx4pbz5d009289qg0a",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 14,
+   "netId": "net_mx4pbz5d0091znno1e",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005z5jx2sx",
+    "pinId": "pin_mx4pbz57006rjksavf"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5c008rstmky1",
+    "connectorId": "con_mx4pbz5c008s14gtndy",
+    "pinId": "pin_mx4pbz5c008u7081yw"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  },
+  "wire_mx4pbz5d0094yqizoq": {
+   "id": "wire_mx4pbz5d0094yqizoq",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 15,
+   "netId": "net_mx4pbz5d00931w5t6ts",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005z5jx2sx",
+    "pinId": "pin_mx4pbz57006s1l8w1zv"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5c008rstmky1",
+    "connectorId": "con_mx4pbz5c008s14gtndy",
+    "pinId": "pin_mx4pbz5c008v1d0ek4n"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz5e00961k25hq3": {
+   "id": "wire_mx4pbz5e00961k25hq3",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 16,
+   "netId": "net_mx4pbz5e00951jwpnr7",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005z5jx2sx",
+    "pinId": "pin_mx4pbz57006tcdvcco"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5c008rstmky1",
+    "connectorId": "con_mx4pbz5c008s14gtndy",
+    "pinId": "pin_mx4pbz5c008wjvgr18"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  },
+  "wire_mx4pbz5e009gt2qt5v": {
+   "id": "wire_mx4pbz5e009gt2qt5v",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 17,
+   "netId": "net_mx4pbz5e009f1t069iv",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz5700607suqv3",
+    "pinId": "pin_mx4pbz57006yr8mgy5"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5e00971442fjb",
+    "connectorId": "con_mx4pbz5e0098xzur7j",
+    "pinId": "pin_mx4pbz5e0099nyqhyw"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz5f009i1wsf3la": {
+   "id": "wire_mx4pbz5f009i1wsf3la",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 18,
+   "netId": "net_mx4pbz5f009ht2dl1w",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz5700607suqv3",
+    "pinId": "pin_mx4pbz57006z1qxc9zk"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5e00971442fjb",
+    "connectorId": "con_mx4pbz5e0098xzur7j",
+    "pinId": "pin_mx4pbz5e009a1u5c32c"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  },
+  "wire_mx4pbz5f009k1kx8ehp": {
+   "id": "wire_mx4pbz5f009k1kx8ehp",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 19,
+   "netId": "net_mx4pbz5f009j5lrlli",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz5700607suqv3",
+    "pinId": "pin_mx4pbz5700701jw7tsi"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5e00971442fjb",
+    "connectorId": "con_mx4pbz5e0098xzur7j",
+    "pinId": "pin_mx4pbz5e009b8isy18"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz5g009m106hgyr": {
+   "id": "wire_mx4pbz5g009m106hgyr",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 20,
+   "netId": "net_mx4pbz5g009lq8smxa",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz5700607suqv3",
+    "pinId": "pin_mx4pbz5700711odju34"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5e00971442fjb",
+    "connectorId": "con_mx4pbz5e0098xzur7j",
+    "pinId": "pin_mx4pbz5e009c95lti8"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  },
+  "wire_mx4pbz5g009wezkjov": {
+   "id": "wire_mx4pbz5g009wezkjov",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 21,
+   "netId": "net_mx4pbz5g009v1mf7zmj",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz5700611tt2eo9",
+    "pinId": "pin_mx4pbz570076gqk4g6"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5g009n147o13r",
+    "connectorId": "con_mx4pbz5g009ognvc64",
+    "pinId": "pin_mx4pbz5g009p1q7eu1k"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz5h009y1nl6aj2": {
+   "id": "wire_mx4pbz5h009y1nl6aj2",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 22,
+   "netId": "net_mx4pbz5h009x222sav",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz5700611tt2eo9",
+    "pinId": "pin_mx4pbz5700771evtgn0"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5g009n147o13r",
+    "connectorId": "con_mx4pbz5g009ognvc64",
+    "pinId": "pin_mx4pbz5g009q1yn0y84"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  },
+  "wire_mx4pbz5i00a01wi55ad": {
+   "id": "wire_mx4pbz5i00a01wi55ad",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 23,
+   "netId": "net_mx4pbz5h009z9pselh",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz5700611tt2eo9",
+    "pinId": "pin_mx4pbz5700781skm5dy"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5g009n147o13r",
+    "connectorId": "con_mx4pbz5g009ognvc64",
+    "pinId": "pin_mx4pbz5g009rqd3sle"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz5j00a2uk8j18": {
+   "id": "wire_mx4pbz5j00a2uk8j18",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 24,
+   "netId": "net_mx4pbz5j00a11eo8pfp",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz5700611tt2eo9",
+    "pinId": "pin_mx4pbz570079flopn3"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5g009n147o13r",
+    "connectorId": "con_mx4pbz5g009ognvc64",
+    "pinId": "pin_mx4pbz5g009s1wrbc17"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  },
+  "wire_mx4pbz5j00ab1qlse7f": {
+   "id": "wire_mx4pbz5j00ab1qlse7f",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 25,
+   "netId": "net_mx4pbz5j00aa37x3ua",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005w1s565ja",
+    "pinId": "pin_mx4pbz57006610ley4v"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5j00a315pfixp",
+    "connectorId": "con_mx4pbz5j00a417loc7e",
+    "pinId": "pin_mx4pbz5j00a51pq32jt"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz5k00ad11lr7xu": {
+   "id": "wire_mx4pbz5k00ad11lr7xu",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 26,
+   "netId": "net_mx4pbz5k00ac1877x7u",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005w1s565ja",
+    "pinId": "pin_mx4pbz570067k6s78"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5j00a315pfixp",
+    "connectorId": "con_mx4pbz5j00a417loc7e",
+    "pinId": "pin_mx4pbz5j00a6dodz38"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  },
+  "wire_mx4pbz5k00af15hocjd": {
+   "id": "wire_mx4pbz5k00af15hocjd",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 27,
+   "netId": "net_mx4pbz5k00aed3k9yn",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005w1s565ja",
+    "pinId": "pin_mx4pbz5700686rwenm"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5j00a315pfixp",
+    "connectorId": "con_mx4pbz5j00a417loc7e",
+    "pinId": "pin_mx4pbz5j00a71w7zar8"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz5l00ahwrre7t": {
+   "id": "wire_mx4pbz5l00ahwrre7t",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 28,
+   "netId": "net_mx4pbz5l00aghm68ln",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005w1s565ja",
+    "pinId": "pin_mx4pbz570069lroqef"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5j00a315pfixp",
+    "connectorId": "con_mx4pbz5j00a417loc7e",
+    "pinId": "pin_mx4pbz5j00a8lu4kk3"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  },
+  "wire_mx4pbz5l00aq10fx1xf": {
+   "id": "wire_mx4pbz5l00aq10fx1xf",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 29,
+   "netId": "net_mx4pbz5l00ap1p1j0uc",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005xs1zilr",
+    "pinId": "pin_mx4pbz57006e1122n4b"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5l00ai10um0ey",
+    "connectorId": "con_mx4pbz5l00aj1vxisy3",
+    "pinId": "pin_mx4pbz5l00akahdjfv"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz5m00as1egf794": {
+   "id": "wire_mx4pbz5m00as1egf794",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 30,
+   "netId": "net_mx4pbz5m00ar31rb8r",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005xs1zilr",
+    "pinId": "pin_mx4pbz57006fp3upne"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5l00ai10um0ey",
+    "connectorId": "con_mx4pbz5l00aj1vxisy3",
+    "pinId": "pin_mx4pbz5l00alek68f9"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  },
+  "wire_mx4pbz5m00au1bkngxk": {
+   "id": "wire_mx4pbz5m00au1bkngxk",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 31,
+   "netId": "net_mx4pbz5m00at18yed6h",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005xs1zilr",
+    "pinId": "pin_mx4pbz57006g1up17by"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5l00ai10um0ey",
+    "connectorId": "con_mx4pbz5l00aj1vxisy3",
+    "pinId": "pin_mx4pbz5l00amu4gref"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "BEYAZ"
+  },
+  "wire_mx4pbz5n00aw1n832ak": {
+   "id": "wire_mx4pbz5n00aw1n832ak",
+   "harnessId": "har_mx4pbz57007e7pflza",
+   "number": 32,
+   "netId": "net_mx4pbz5n00avmcmlkj",
+   "a": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz57005vxwarnf",
+    "connectorId": "con_mx4pbz57005xs1zilr",
+    "pinId": "pin_mx4pbz57006h62tm67"
+   },
+   "b": {
+    "kind": "pin",
+    "unitId": "unit_mx4pbz5l00ai10um0ey",
+    "connectorId": "con_mx4pbz5l00aj1vxisy3",
+    "pinId": "pin_mx4pbz5l00anzs246"
+   },
+   "lengthMm": null,
+   "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+   "gauge": "24",
+   "color": "MAVİ"
+  }
+ },
+ "catalog": {},
+ "templates": {},
+ "requirements": {},
+ "files": {},
+ "rulePack": {
+  "id": "demet-temel",
+  "version": 1,
+  "name": "Demet temel bağlantı kuralları",
+  "references": [],
+  "maxTerminationsPerCavity": 1,
+  "ampacity": [],
+  "exceptions": [],
+  "wireDefaults": {
+   "comm": {
+    "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+    "gauge": "24",
+    "color": "BEYAZ",
+    "colorMinus": "MAVİ"
+   },
+   "power": {
+    "wireType": "M22759/16-20",
+    "gauge": "20",
+    "color": "KIRMIZI"
+   },
+   "ground": {
+    "wireType": "M22759/16-20",
+    "gauge": "20",
+    "color": "SİYAH"
+   },
+   "discrete": {
+    "wireType": "M22759/16-22",
+    "gauge": "22",
+    "color": "BEYAZ"
+   },
+   "shield": {
+    "wireType": "M22759/16-22",
+    "gauge": "22",
+    "color": "YEŞİL/SARI"
+   },
+   "analog": {
+    "wireType": "M27500-24SC2S23 (çift, ekranlı)",
+    "gauge": "24",
+    "color": "BEYAZ",
+    "colorMinus": "TURUNCU"
+   },
+   "unknown": {
+    "wireType": "",
+    "gauge": "",
+    "color": ""
+   }
+  }
+ },
+ "layout": {
+  "units": {
+   "unit_mx4pbz57005vxwarnf": {
+    "x": 520,
+    "y": 360
+   },
+   "unit_mx4pbz57007f1nkyul3": {
+    "x": 80,
+    "y": 40,
+    "pinned": true
+   },
+   "unit_mx4pbz59007v17f2r5d": {
+    "x": 80,
+    "y": 300,
+    "pinned": true
+   },
+   "unit_mx4pbz5a008bm4cx50": {
+    "x": 80,
+    "y": 620,
+    "pinned": true
+   },
+   "unit_mx4pbz5c008rstmky1": {
+    "x": 1000,
+    "y": 40,
+    "pinned": true
+   },
+   "unit_mx4pbz5e00971442fjb": {
+    "x": 1000,
+    "y": 300,
+    "pinned": true
+   },
+   "unit_mx4pbz5g009n147o13r": {
+    "x": 1000,
+    "y": 620,
+    "pinned": true
+   },
+   "unit_mx4pbz5j00a315pfixp": {
+    "x": 520,
+    "y": 40,
+    "pinned": true
+   },
+   "unit_mx4pbz5l00ai10um0ey": {
+    "x": 520,
+    "y": 760,
+    "pinned": true
+   }
+  }
+ },
+ "settings": {
+  "importMappings": {}
+ }
+}
