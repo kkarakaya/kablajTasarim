@@ -1,8 +1,48 @@
-# Demet 2.0.0 — Kabul özeti
+# Demet 2.1.0 — Kabul özeti
 
 Tarih: 01.12.2026 (2.0 bölümü) · 27.11.2026 (önceki bölümler) · Donanım: 12th Gen Intel Core i5-1235U, 12 iş parçacığı, 15,7 GB RAM, Windows 11 Enterprise · Tarayıcı: Claude masaüstü uygulamasının gömülü Chromium motoru, 1024×768 ve 1366×768 görüntü alanı · Node 22.11.0 (yalnız derleme ve çekirdek ölçümü).
 
 Tüm ölçümler **otomasyonla** alınmıştır. İnsan kullanıcı testi, fiziksel baskı ve Microsoft Edge üzerinde deneme **yapılmamıştır**.
+
+## 2.1.0'da değişenler — Schematic düzenleme
+
+Tarih: 05.12.2026 · Ölçüm ortamı: Linux, Node 22.23 (rota ölçümleri ve testler), başsız Google Chrome + puppeteer (arayüz otomasyonu), 1600×1000 görüntü alanı.
+
+- **Her şey sürüklenir, hatlar yeniden rotalanır.** Unit kartları, splice/hub düğümleri, hat etiketleri ve hat segmentleri sürüklenir. Bir hattın segmenti tutulup aşağı/yukarı (dikeyse sağa/sola) kaydırılır; güzergâh projeye kaydedilir (`layout.routes`, görünüme özgü). Kart taşınınca elle verilen güzergâhın ara parçaları yerinde kalır, uçlar portun yeni yüksekliğine kayar. Güzergâh bir kartın içinden geçecek hale gelirse o hat otomatik rotaya döner ve üst çubukta yazılır. Sağ tık → “Güzergâhı otomatiğe döndür”, “Etiketi yerine koy”, boş tuvalde “Tüm elle güzergâhları sıfırla”. Küçük projelerde (sahne < 90 ms) kart sürüklenirken hatlar canlı yeniden çizilir; büyüklerde bırakınca.
+- **Snap aç/kapat (üst çubuk, kısayol G).** Açıkken 16 px ızgara görünür; kartlar, düğümler, etiketler, elle kaydırılan segmentler ve otomatik rotalanan hatların köşeleri ızgaraya oturur. Bayrak projeye kaydedilir (`layout.flags.snap`), böylece dışa aktarım ve PDF ekrandakiyle aynı ızgarayı kullanır. Izgaraya sığmayan sıkışık geçitlerde hat ikinci denemede 8 px adımla çizilir.
+- **Rotalama: önce kesişmeme, sonra az dönüş.** Kesişim cezası artırıldı, port çıkışları iki doğrultuda sahibine ayrıldı (başka hat port çıkışının üzerinden geçemez), connector içindeki port sırası karşı ucun gerçek satır yüksekliğine göre (yukarı giden üstten, aşağı giden alttan). Ardından kesişimi olan hatlar diğerleri yerindeyken sökülüp yeniden çizilir (en çok 48 yeniden arama, süreye değil sayıya bağlı, sonuç deterministik). Aynı harness'ın paralel hatları ortak koridorda 16 px aralıkla yan yana toplanır (demetleme).
+- **Port tarafı:** connector sağ tık → “Portları sola al / sağa al / otomatik”; unit sağ tık → “Yatay çevir”. Hat karşı uca kartın etrafından dolanmadan gider.
+- **Kesişimleri azalt (üst çubuk) ve canlı kalite göstergesi.** Üst çubukta “Kesişim N · Dönüş M” sürekli görünür; kart sürüklenirken “Kesişim 12 → 9” biçiminde canlı değişir. “Kesişimleri azalt” sabitlenmemiş kartlar için kaydırma ve yer değiştirme dener, en iyi adayı gerçek rotalamayla doğrular; yalnız gerçekten iyileşirse uygular (tek adımda geri alınır), aksi halde “daha iyi yerleşim bulunamadı” der.
+- **Çoklu seçim:** Shift+sürükle kutu seçimi, Shift+tık ile ekle/çıkar, Ctrl+A tümü. Seçili kartlar birlikte sürüklenir, ok tuşlarıyla birlikte taşınır, birlikte silinir (onaylı). Üstte çıkan çubukta sola/sağa/üste/alta hizala, yatay/dikey ortala, yatay/dikey eşit dağıt.
+- **Üzerine gelince:** hattın tüm neti vurgulanır, ipucunda wire kodu, net adı ve A → B uçları (en çok 6 wire, kalanı sayı olarak).
+- **Lejant ve filtre:** sol altta görünümdeki hat türleri (Harness map'te harness'lar) renk ve çizgi biçimiyle; birine tıklayınca o öne çıkar, diğerleri soluklaşır. Gizlenebilir, tercih hatırlanır.
+- **Mini harita ve Geri al / Yinele düğmeleri:** sağ altta tüm şemanın küçük görünümü ve görünür alan çerçevesi; tıklayınca/sürükleyince oraya gidilir. Alt araç çubuğunda Geri al ve Yinele.
+- **Inspector:** sağ üstte belirgin X (Esc ile de kapanır), başlık kaydırınca sabit kalır. Wire'ın A ve B ucu Inspector'dan değiştirilir: connector ve cavity seçilir, her aday karşı uçla kural denetiminden geçer; engelli adaylar seçilemez (gerekçesi yazılır), “incele” adaylar işaretlenir. Segment (birden çok wire) ve architecture hattında “Bağlantılar” listesi: her wire'ın iki ucu, tıklayınca o wire'ın düzenleyicisi.
+- **Hata önleme:**
+  - Connector'dan sürüklerken tüm hedefler renklenir: yeşil uygun öneri var, sarı incele, kesikli çerçeve otomatik öneri yok (elle eşlenebilir), kırmızı hiçbir pin çifti kurulamaz (aynı connector, boş pin yok, tüm hat türleri uyuşmuyor). Kırmızı hedefe bırakılınca eşleme açılmaz, gerekçe gösterilir. “Bağla…” penceresindeki liste de aynı rozetleri taşır.
+  - Kart başka kartın üzerine bırakılamaz: grup birlikte en yakın boş yere kayar ve bildirilir. Ok tuşuyla başka karta çarpılmaz. Hizalama sonrası çakışan kart en yakın boş yere kayar.
+  - Elle kaydırılan segment bir kartın ya da splice'ın içinden geçecekse önizleme kırmızı olur ve güzergâh değişmez.
+  - Wire etkileyen silmeler önce onay ister: kaç unit/connector/pin/wire, hangi harness'lar etkilenecek. Her taşıma, hizalama, segment/etiket/port tarafı değişikliği ve silme sonrası bildirimde “Geri al” düğmesi.
+- Yardım penceresine yeni kısayollar eklendi (G, Shift+sürükle, Ctrl+A, hat/etiket sürükleme).
+
+**Ölçülen (Node, `scripts/route-bench.ts`, 6 örnek proje × 6 görünüm, 765 hat):**
+
+| | 2.0.0 | 2.1.0 (Snap kapalı) | 2.1.0 (Snap açık, 16 px) |
+|---|---|---|---|
+| Toplam kesişim | 1975 | 1368 (−%31) | 1751 (−%11) |
+| Toplam dönüş (bend) | 1866 | 2086 (+%12) | 2475 (+%33) |
+| Rotasız hat | 2 | 2 | 2 |
+| Eş-doğrusal çakışma | 0 px | 0 px | 0 px |
+
+Örnek İHA projesi: physical kesişim 294 → 188, harness map 182 → 129, Avionics 50 → 35. Büyük proje ölçümü (`npm run perf`, alt sistem sahnesi 20 kart, üst üste binen kartlarla): bu makinede medyan 38 ms, rotasız 0 (2.0.0 ölçümü başka donanımda alındığından süre karşılaştırılmadı). Örnek İHA physical sahnesi Node'da ~0,4–0,7 s (2.0.0'da ~0,15 s); Snap aç/kapat arayüzde ~0,5 s.
+
+**Dürüst notlar:** Kesişim azaltılırken dönüş sayısı arttı (kesişimden kaçmak için dolanma). Snap açıkken ızgara kabalaştığı için hem kesişim hem dönüş Snap kapalıya göre daha yüksek. “Kesişimleri azalt” örnek İHA physical görünümünde 1,2 s içinde gerçek rotalamayla daha iyi aday bulamadı (harness map'te 129 → 119 ölçüldü, Node). Rotalama 2.0.0'a göre yavaş; çok büyük sahnede (yüzlerce hat) sürükleme sonrası bekleme hissedilebilir.
+
+**Arayüzde otomasyonla denenen (başsız Chrome, örnek İHA, konsol hatası 0):** Snap aç/kapat, unit sürükleme ve geri al bildirimi, segment sürükleme (geçersizde uyarı, geçerlide kayıt), hover ipucu ve net vurgusu, Shift+kutu seçimi ve “Üste hizala”, connector'dan sürüklemede hedef renkleri ve engelli hedefe bırakınca gerekçe, Inspector X ile kapanma, wire A ucunu Inspector'dan değiştirme, sağ tık “Portları sola al”, “Kesişimleri azalt”, lejant odağı, silme onayı ve Vazgeç, Geri al düğmesi, mini haritaya tıklayarak gezinme.
+
+**2.1'de doğrulanmayanlar:** insan kullanıcı testi yapılmadı; Microsoft Edge ve Windows'ta denenmedi; dokunmatik ekran ve 1366 px altı genişlik denenmedi; `ciktilar/` örnek çıktıları yeniden üretilmedi (2.0.0 rotalamasıyla kalır).
+
+- Testler: **52/52** (yeni `tests/schematic-ux.test.ts`: segment kaydırma, elle güzergâhın kaydı/undo/dosya gidiş-dönüşü ve kart taşınınca uyumu, Snap ızgarası, port tarafı, etiket kayması, sök-yeniden-çiz, determinizm, demetleme, wire ucu değiştirme ve engelde modelin değişmemesi, connector uyumluluğu, çakışma koruması, Kesişimleri azalt).
 
 ## 2.0.0'da değişenler
 

@@ -5,7 +5,7 @@ import { createProject } from '../model/project';
 import { History, Writer } from '../model/tx';
 import { Id, Project, UnitTemplate } from '../model/types';
 import { parseProjectText, serialize, suggestFileName } from '../io/projectFile';
-import { ViewKind } from '../route/schematic';
+import { Scene, ViewKind } from '../route/schematic';
 import { idbDel, idbGetAll, idbPut } from './idb';
 import { checkProject, ProjectFinding } from '../rules/check';
 
@@ -28,7 +28,9 @@ export type Dialog =
   | { kind: 'viewer'; fileId: Id }
   | { kind: 'catalogEdit'; partId?: Id }
   | { kind: 'rules' }
-  | { kind: 'help' };
+  | { kind: 'help' }
+  /** Etkisi olan işlem öncesi onay (ör. silme): neyin etkileneceği maddeler halinde gösterilir */
+  | { kind: 'confirm'; title: string; text: string; items: string[]; okLabel: string; danger?: boolean; run: () => void };
 export type View = 'units' | 'schema' | 'harness' | 'publish';
 export interface MenuItem { label?: string; hint?: string; run?: () => void; danger?: boolean; disabled?: boolean; sep?: boolean; head?: string }
 export interface MenuState { x: number; y: number; items: MenuItem[]; minW?: number }
@@ -67,7 +69,18 @@ export interface State {
   paper: 'A3' | 'A4';
   fitRequest: number;
   focusRequest: { id: Id; n: number } | null;
+  /** Schematic: çoklu seçili unit'ler (kutu seçimi / Shift+tık) */
+  multi: Id[];
+  /** Schematic: lejantta öne çıkarılan hat türü ya da harness (diğerleri soluk) */
+  focusKind: string | null;
+  /** Schematic: mini harita açık mı */
+  minimap: boolean;
 }
+
+/** Son çizilen şema sahnesi (bağlam menüsü komutları geometriye bakabilsin diye) */
+export const sceneRef: { current: Scene | null } = { current: null };
+/** Şema ızgarası: Snap açıkken 16 px, kapalıyken rotalayıcının ince ızgarası 8 px (proje bayrağı) */
+export const schemaGrid = () => (S.project?.layout.flags?.snap ? 16 : 8);
 
 const PAPER_KEY = 'demet.paper';
 const lsGet = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -81,11 +94,17 @@ export const S: State = {
   sideW: Number(lsGet('demet.sideW')) || 248, inspW: Number(lsGet('demet.inspW')) || 340,
   camera: { x: 0, y: 0, k: 1 }, prevCamera: null,
   paper: (lsGet(PAPER_KEY) as 'A3' | 'A4') || 'A3', fitRequest: 0, focusRequest: null,
+  multi: [], focusKind: null, minimap: lsGet('demet.minimap') !== '0',
 };
 
 const subs = new Set<() => void>();
 export function emit() { S.version++; for (const f of subs) f(); }
-export function set(patch: Partial<State>) { Object.assign(S, patch); if (patch.paper) lsSet(PAPER_KEY, patch.paper); emit(); }
+export function set(patch: Partial<State>) {
+  Object.assign(S, patch);
+  if (patch.paper) lsSet(PAPER_KEY, patch.paper);
+  if (patch.minimap !== undefined) lsSet('demet.minimap', patch.minimap ? '1' : '0');
+  emit();
+}
 export function useStore(): State {
   const [, force] = useState(0);
   useEffect(() => { const f = () => force((n) => n + 1); subs.add(f); return () => { subs.delete(f); }; }, []);
@@ -122,6 +141,7 @@ export function redo() { const r = S.history?.redo(); if (r) { S.dirty = true; v
 
 function validateSel() {
   const p = S.project; const s = S.sel;
+  if (p) S.multi = S.multi.filter((id) => p.units[id]);
   if (p && s) {
     const coll: Record<string, keyof Project> = { unit: 'units', connector: 'connectors', pin: 'pins', wire: 'wires', harness: 'harnesses', splice: 'splices', branch: 'harnessEnds', net: 'nets', part: 'catalog' };
     const c = coll[s.type];
@@ -141,7 +161,7 @@ export function select(sel: Sel | null, opts: { focus?: boolean } = {}) {
 export function openProject(p: Project, fileName = '', handle: any = null, status?: State['saveStatus']) {
   Object.assign(S, {
     project: p, history: new History(p), fileName: fileName || suggestFileName(p), fileHandle: handle, dirty: false,
-    saveStatus: status ?? { kind: 'none', text: 'Henüz dosyaya kaydedilmedi' }, sel: null, preview: null, dialog: null,
+    saveStatus: status ?? { kind: 'none', text: 'Henüz dosyaya kaydedilmedi' }, sel: null, multi: [], focusKind: null, preview: null, dialog: null,
     view: Object.keys(p.units).length ? 'schema' : 'units', camera: { x: 0, y: 0, k: 1 }, prevCamera: null, fitRequest: S.fitRequest + 1,
   });
   emit();

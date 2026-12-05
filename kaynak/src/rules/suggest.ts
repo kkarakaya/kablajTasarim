@@ -109,3 +109,36 @@ export function evaluateRow(p: Project, left: Id, right: Id | null): Pick<Mappin
   const r = checkPair(p, left, right);
   return { verdict: r.verdict, findings: r.findings };
 }
+
+export interface ConnectorCompat { verdict: Verdict | 'none'; text: string; suggested: number }
+
+/**
+ * Connector'dan connector'a sürüklerken hedef önizlemesi.
+ *  ok     : en az bir açıklanabilir ve kuralca uygun pin önerisi var
+ *  review : öneriler belirsiz ya da incele düzeyinde
+ *  none   : otomatik öneri yok ama elle eşleme mümkün
+ *  block  : hiçbir pin çifti kurulamaz (aynı connector, boş pin yok, tüm hat türleri uyuşmuyor)
+ */
+export function connectorCompat(p: Project, fromConn: Id, toConn: Id): ConnectorCompat {
+  const idx = indexOf(p);
+  if (fromConn === toConn) return { verdict: 'block', text: 'Aynı connector kendisine bağlanamaz.', suggested: 0 };
+  const freeOf = (c: Id) => idx.pins(c).filter((x) => x.state !== 'nc' && idx.wiresOfPin(x.id).length < p.rulePack.maxTerminationsPerCavity);
+  const L = freeOf(fromConn), R = freeOf(toConn);
+  if (!L.length) return { verdict: 'block', text: `${idx.connectorPath(fromConn)} üzerinde boş pin yok.`, suggested: 0 };
+  if (!R.length) return { verdict: 'block', text: `${idx.connectorPath(toConn)} üzerinde boş pin yok.`, suggested: 0 };
+  const rows = suggestMapping(p, fromConn, toConn).filter((r) => !r.existing);
+  const ok = rows.filter((r) => r.right && r.verdict === 'ok').length;
+  const rev = rows.filter((r) => r.verdict === 'review');
+  const sameUnit = p.connectors[fromConn]?.unitId === p.connectors[toConn]?.unitId;
+  if (ok) return { verdict: sameUnit ? 'review' : 'ok', text: `${ok} pin için uygun öneri${rev.length ? `, ${rev.length} satır incelenecek` : ''}.${sameUnit ? ' Aynı unit içinde bağlantı.' : ''}`, suggested: ok };
+  if (rev.length) return { verdict: 'review', text: rev[0].reason || 'Öneriler belirsiz; eşlemede incele.', suggested: 0 };
+  // Öneri yoksa: tür başına bir temsilci çiftle en az bir kurulabilir çift var mı?
+  const byKind = (xs: Pin[]) => { const m = new Map<string, Pin>(); for (const x of xs) if (!m.has(x.kind)) m.set(x.kind, x); return [...m.values()]; };
+  let firstBlock = '';
+  for (const a of byKind(L)) for (const b of byKind(R)) {
+    const r = checkPair(p, a.id, b.id);
+    if (r.verdict !== 'block') return { verdict: 'none', text: 'Otomatik öneri yok; pin eşlemesini elle yapabilirsiniz.', suggested: 0 };
+    if (!firstBlock) firstBlock = r.findings.find((f) => f.verdict === 'block')?.message ?? '';
+  }
+  return { verdict: 'block', text: firstBlock || 'Bu iki connector arasında kurulabilir pin çifti yok.', suggested: 0 };
+}

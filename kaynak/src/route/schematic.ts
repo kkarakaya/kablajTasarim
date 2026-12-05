@@ -1,7 +1,7 @@
 import { indexOf, natCmp } from '../model/index';
 import { Id, Project, SignalKind } from '../model/types';
 import { connectorMate, MateState } from '../rules/mating';
-import { crossings, GRID, intersects, overlapReport, Pt, Rect, RouteRequest, Router } from './router';
+import { crossings, GRID, intersects, overlapReport, Pt, Rect, RouteCost, RouteRequest, Router, segmentHitsRect, simplify } from './router';
 
 export type ViewKind = 'physical' | 'harness' | 'general' | 'comm' | 'power' | 'ground';
 /** Harness kimlik renkleri (beyaz zeminde ≥3:1, gri tonda ayrışan parlaklık) */
@@ -29,8 +29,10 @@ export interface Edge {
   width?: number;
   points: Pt[];
   ok: boolean;
+  /** Güzergâh kullanıcı tarafından elle verildi (çizim katmanında saklı) */
+  manual?: boolean;
 }
-export interface Label { edgeId: string; x: number; y: number; w: number; h: number; text: string; marker?: number }
+export interface Label { edgeId: string; x: number; y: number; w: number; h: number; text: string; marker?: number; moved?: boolean }
 export interface Scene {
   view: ViewKind;
   cards: Card[];
@@ -42,6 +44,68 @@ export interface Scene {
   bounds: Rect;
   unrouted: { edgeId: string; from: string; to: string }[];
   overlapPx: number;
+  /** Sahnenin kurulduğu ızgara (px) */
+  grid: number;
+  /** Elle güzergâhı artık geçersiz olan (kart içinden geçen / uçları ters düşen) ve otomatik rotalanan kenarlar */
+  manualDropped: string[];
+}
+
+export interface SceneOpts {
+  /** Izgara adımı; verilmezse projenin Snap bayrağından: açık 16, kapalı 8 */
+  grid?: number;
+  /** Sürükleme önizlemesi: model değişmeden geçici konumlar */
+  override?: { units?: Record<Id, Pt>; nodes?: Record<Id, Pt> };
+  /** Sök-yeniden-çiz iyileştirmesi (varsayılan açık) */
+  improve?: boolean;
+  cost?: RouteCost;
+}
+
+/** Elle güzergâh ve etiket kaydı görünüme özgüdür: aynı connector çifti başka görünümde farklı kenardır. */
+export const routeKey = (view: ViewKind, edgeId: string) => `${view}:${edgeId}`;
+
+/** Port çıkışında düz kalan kısa parça (px) */
+export const stubPx = (grid: number) => (grid >= 16 ? 32 : 24);
+
+/**
+ * Dik açılı bir güzergâhın i. segmentini kendi doğrultusuna dik kaydırır (yatay segment → yeni y, dikey → yeni x).
+ * Port'a değen ilk/son segment taşınırken port çıkışında kısa yatay parça bırakılır; hat karttan daima yatay çıkar.
+ */
+export function moveSegment(points: Pt[], i: number, v: number, stub = 24): Pt[] {
+  let pts = points.map((q) => ({ x: q.x, y: q.y }));
+  if (pts.length < 2 || i < 0 || i > pts.length - 2) return pts;
+  const horiz = pts[i].y === pts[i + 1].y;
+  if (i === 0 && horiz) {
+    const a = pts[0], b = pts[1]; const dir = Math.sign(b.x - a.x) || 1;
+    pts.splice(1, 0, { x: a.x + dir * Math.min(stub, Math.abs(b.x - a.x) / 2 || stub), y: a.y }); i = 1;
+  }
+  if (i === pts.length - 2 && horiz) {
+    const a = pts[pts.length - 1], b = pts[pts.length - 2]; const dir = Math.sign(b.x - a.x) || 1;
+    pts.splice(pts.length - 1, 0, { x: a.x + dir * Math.min(stub, Math.abs(b.x - a.x) / 2 || stub), y: a.y });
+  }
+  // segment uçlarını çoğalt: komşu segmentler dik bağlantı olarak kalır, doğrusal olanlar sadeleşir
+  const a2 = { ...pts[i] }, b2 = { ...pts[i + 1] };
+  if (horiz) { a2.y = v; b2.y = v; } else { a2.x = v; b2.x = v; }
+  pts = [...pts.slice(0, i + 1), a2, b2, ...pts.slice(i + 1)];
+  return simplify(pts);
+}
+
+/**
+ * Saklanan elle güzergâhı güncel port konumlarına uydurur: ara dikey parçalar yerinde kalır, uçtaki yatay parçalar
+ * portun yeni yüksekliğine kayar. Port çıkış yönü bozulursa null (otomatik rotaya dönülür).
+ */
+export function adaptRoute(stored: Pt[], from: Pt, fromDir: 1 | -1, to: Pt, toDir: 1 | -1, stub = 16): Pt[] | null {
+  if (!stored || stored.length < 4) return null;
+  let pts = stored.map((q) => ({ x: q.x, y: q.y }));
+  const d = (a: Pt, b: Pt) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+  if (d(pts[0], to) + d(pts[pts.length - 1], from) < d(pts[0], from) + d(pts[pts.length - 1], to)) pts.reverse();
+  const inner = pts.slice(1, -1);
+  if (pts[0].y !== inner[0].y || pts[pts.length - 1].y !== inner[inner.length - 1].y) return null;
+  if (inner.length < 2) return null;
+  inner[0].y = from.y; inner[inner.length - 1].y = to.y;
+  if ((inner[0].x - from.x) * fromDir < stub || (inner[inner.length - 1].x - to.x) * toDir < stub) return null;
+  const out = simplify([from, ...inner, to]);
+  for (let k = 1; k < out.length; k++) if (out[k].x !== out[k - 1].x && out[k].y !== out[k - 1].y) return null;
+  return out;
 }
 
 export type Measure = (text: string, sizePx: number, bold?: boolean) => number;
@@ -138,9 +202,9 @@ function collectEdges(p: Project, view: ViewKind, scope: SceneScope): RawEdge[] 
 }
 const kindShort = (k: SignalKind) => ({ comm: 'Veri', power: 'Power', ground: 'Return', discrete: 'Discrete', shield: 'Shield', analog: 'Analog', unknown: '?' }[k]);
 
-const snap = (v: number) => Math.round(v / GRID) * GRID;
-
-export function buildScene(p: Project, view: ViewKind, scope: SceneScope = {}, measure: Measure = approxMeasure): Scene {
+export function buildScene(p: Project, view: ViewKind, scope: SceneScope = {}, measure: Measure = approxMeasure, opts: SceneOpts = {}): Scene {
+  const G = opts.grid ?? (p.layout.flags?.snap ? 16 : GRID);
+  const snap = (v: number) => Math.round(v / G) * G;
   const idx = indexOf(p);
   const raw = collectEdges(p, view, scope);
   // Kapsamdaki unit’ler
@@ -152,7 +216,7 @@ export function buildScene(p: Project, view: ViewKind, scope: SceneScope = {}, m
   }
   const unitPos = new Map<Id, Pt>();
   units.forEach((u, i) => {
-    const l = p.layout.units[u.id] ?? { x: 80 + (i % 4) * 380, y: 80 + Math.floor(i / 4) * 300 };
+    const l = opts.override?.units?.[u.id] ?? p.layout.units[u.id] ?? { x: 80 + (i % 4) * 380, y: 80 + Math.floor(i / 4) * 300 };
     unitPos.set(u.id, { x: snap(l.x), y: snap(l.y) });
   });
   const connUnit = (cId: Id) => p.connectors[cId]?.unitId;
@@ -182,7 +246,7 @@ export function buildScene(p: Project, view: ViewKind, scope: SceneScope = {}, m
     const free = (q: Pt) => !cardBox.some((b) => q.x > b.x - mx && q.x < b.x + b.w + mx && q.y > b.y - my && q.y < b.y + b.h + my)
       && ![...splicePos.entries()].some(([id, s]) => { const both = isHub || id.startsWith('hub:'); return Math.abs(s.x - q.x) < (both ? sx : 96) && Math.abs(s.y - q.y) < (both ? sy : 96); });
     let pt = c0;
-    const fixed = p.layout.nodes?.[sId];
+    const fixed = opts.override?.nodes?.[sId] ?? p.layout.nodes?.[sId];
     if (fixed) pt = { x: snap(fixed.x), y: snap(fixed.y) };
     else if (!free(pt)) {
       const cands: Pt[] = [];
@@ -199,17 +263,32 @@ export function buildScene(p: Project, view: ViewKind, scope: SceneScope = {}, m
     } else splices.push({ spliceId: sId, harnessId: p.splices[sId].harnessId, code: `${p.harnesses[p.splices[sId].harnessId]?.code}/${p.splices[sId].code}`, kind: 'splice', ...pt });
   }
   const edges = raw.filter((e) => [e.from, e.to].every((n) => (n.connectorId ? unitPos.has(connUnit(n.connectorId)!) : splicePos.has(n.spliceId!))));
-  // Port tarafları ve sıralama
+  // Port tarafları: connector için elle seçilen taraf, yoksa karşı ucun bulunduğu yön
   const nodeCenter = (n: { connectorId?: Id; spliceId?: Id }): Pt => (n.connectorId ? approxConnPt(n.connectorId) : splicePos.get(n.spliceId!)!);
-  const portsByConn = new Map<Id, { edge: RawEdge; side: 1 | -1; other: Pt }[]>();
+  const forced = p.layout.sides ?? {};
+  const portsByConn = new Map<Id, { edge: RawEdge; side: 1 | -1; other: { connectorId?: Id; spliceId?: Id }; ox: number }[]>();
   for (const e of edges) for (const [n, o] of [[e.from, e.to], [e.to, e.from]] as const) {
     if (!n.connectorId) continue;
     const me = nodeCenter(n), other = nodeCenter(o);
-    const side: 1 | -1 = other.x >= me.x ? 1 : -1;
+    const side: 1 | -1 = forced[n.connectorId] ?? (other.x >= me.x ? 1 : -1);
     const arr = portsByConn.get(n.connectorId) ?? [];
-    arr.push({ edge: e, side, other });
+    arr.push({ edge: e, side, other: o, ox: other.x });
     portsByConn.set(n.connectorId, arr);
   }
+  // Satır geometrisi sıradan bağımsızdır (yalnız taraf başına port sayısı): önce satırlar, sonra port sırası
+  const rowGeo = new Map<Id, { y: number; h: number }>();
+  for (const u of units) {
+    let y = unitPos.get(u.id)!.y + HEADER_H;
+    for (const c of idx.connectors(u.id)) {
+      const ports = portsByConn.get(c.id) ?? [];
+      const n = Math.max(ports.filter((x) => x.side === -1).length, ports.filter((x) => x.side === 1).length, 1);
+      const h = Math.max(ROW_MIN, n * PORT_GAP + 16);
+      rowGeo.set(c.id, { y, h });
+      y += h;
+    }
+  }
+  // Karşı ucun gerçek satır yüksekliğine göre sırala: yukarı giden hat üstten, aşağı giden alttan çıkar (fan kesişmez)
+  const otherY = (o: { connectorId?: Id; spliceId?: Id }) => { if (o.connectorId) { const g = rowGeo.get(o.connectorId); if (g) return g.y + g.h / 2; } return nodeCenter(o).y; };
   const cards: Card[] = [];
   const portOf = new Map<string, Port>(); // edgeKey|connId
   for (const u of units) {
@@ -218,16 +297,15 @@ export function buildScene(p: Project, view: ViewKind, scope: SceneScope = {}, m
     const rows: CardRow[] = [];
     for (const c of idx.connectors(u.id)) {
       const ports = portsByConn.get(c.id) ?? [];
-      const left = ports.filter((x) => x.side === -1).sort((a, b) => a.other.y - b.other.y || a.other.x - b.other.x);
-      const right = ports.filter((x) => x.side === 1).sort((a, b) => a.other.y - b.other.y || b.other.x - a.other.x);
-      const n = Math.max(left.length, right.length, 1);
-      const h = Math.max(ROW_MIN, n * PORT_GAP + 16);
+      const left = ports.filter((x) => x.side === -1).sort((a, b) => otherY(a.other) - otherY(b.other) || a.ox - b.ox || (a.edge.key < b.edge.key ? -1 : 1));
+      const right = ports.filter((x) => x.side === 1).sort((a, b) => otherY(a.other) - otherY(b.other) || b.ox - a.ox || (a.edge.key < b.edge.key ? -1 : 1));
+      const h = rowGeo.get(c.id)!.h;
       const mr = connectorMate(p, c.id);
       const row: CardRow = { connectorId: c.id, label: c.label, part: c.catalogPartId ? p.catalog[c.catalogPartId]?.partNumber ?? '' : '', y, h, ports: [], mate: mr?.state, mateText: mr?.text };
       for (const [list, side] of [[left, -1], [right, 1]] as const) {
-        const start = y + h / 2 - ((list.length - 1) * PORT_GAP) / 2;
+        const start = snap(y + h / 2 - ((list.length - 1) * PORT_GAP) / 2);
         list.forEach((x, i) => {
-          const port: Port = { edgeId: x.edge.key, side, x: side === 1 ? pos.x + CARD_W : pos.x, y: snap(start + i * PORT_GAP) };
+          const port: Port = { edgeId: x.edge.key, side, x: side === 1 ? pos.x + CARD_W : pos.x, y: start + i * Math.max(PORT_GAP, G) };
           row.ports.push(port);
           portOf.set(x.edge.key + '|' + c.id, port);
         });
@@ -244,7 +322,8 @@ export function buildScene(p: Project, view: ViewKind, scope: SceneScope = {}, m
   const bx0 = Math.min(0, ...all.map((r) => r.x)) - 240, by0 = Math.min(0, ...all.map((r) => r.y)) - 240;
   const bx1 = Math.max(800, ...all.map((r) => r.x + r.w)) + 240, by1 = Math.max(600, ...all.map((r) => r.y + r.h)) + 240;
   const bounds = { x: bx0, y: by0, w: bx1 - bx0, h: by1 - by0 };
-  const router = new Router(bounds, cards.map((c) => ({ x: c.x, y: c.y, w: c.w, h: c.h })));
+  const router = new Router(bounds, cards.map((c) => ({ x: c.x, y: c.y, w: c.w, h: c.h })), G >= 16 ? 0 : 8, G, opts.cost);
+  const stub = Math.max(1, Math.round(stubPx(G) / G));
   // Splice portları: her kenar splice çubuğu üzerinde ayrı bir noktaya bağlanır
   const splicePort = new Map<string, { pt: Pt; dir: 1 | -1 }>();
   const spliceRects: Rect[] = [];
@@ -259,9 +338,9 @@ export function buildScene(p: Project, view: ViewKind, scope: SceneScope = {}, m
     for (const side of ['1', '-1']) {
       const list = bySide[side].sort((a, b) => a.oy - b.oy);
       list.forEach((x, i) => {
-        const dy = snap((i - (list.length - 1) / 2) * PORT_GAP);
+        const dy = snap((i - (list.length - 1) / 2) * Math.max(PORT_GAP, G));
         span = Math.max(span, Math.abs(dy));
-        const off = s.kind === 'hub' ? 32 : 4;
+        const off = s.kind === 'hub' ? 32 : G >= 16 ? 0 : 4;
         splicePort.set(x.key + '|' + s.spliceId, { pt: { x: s.x + (side === '1' ? off : -off), y: s.y + dy }, dir: side === '1' ? 1 : -1 });
       });
     }
@@ -279,22 +358,41 @@ export function buildScene(p: Project, view: ViewKind, scope: SceneScope = {}, m
     let a = endpoint(e, e.from, e.to), b = endpoint(e, e.to, e.from);
     // yön geometriye göre sabitlenir (kimlik sırasından bağımsız)
     if (a.pt.x > b.pt.x || (a.pt.x === b.pt.x && a.pt.y > b.pt.y)) [a, b] = [b, a];
-    return { id: e.key, from: a.pt, fromDir: a.dir, to: b.pt, toDir: b.dir, edge: e };
+    // demet grubu: aynı harness (fiziksel / harness map) ya da aynı hat türü (architecture görünümleri)
+    return { id: e.key, from: a.pt, fromDir: a.dir, to: b.pt, toDir: b.dir, edge: e, group: e.harnessId ?? e.kind };
   });
   // Kimlikten ve giriş sırasından bağımsız, geometriye dayalı kararlı sıra
   reqs.sort((r1, r2) => {
     const l1 = Math.abs(r1.from.x - r1.to.x) + Math.abs(r1.from.y - r1.to.y), l2 = Math.abs(r2.from.x - r2.to.x) + Math.abs(r2.from.y - r2.to.y);
     return l1 - l2 || r1.from.x - r2.from.x || r1.from.y - r2.from.y || r1.to.x - r2.to.x || r1.to.y - r2.to.y;
   });
-  let results = router.route(reqs, 3);
+  // Elle verilen güzergâhlar: güncel portlara uydurulur, kart içinden geçmiyorsa aynen kullanılır ve doluluğa işlenir
+  const cardRects = cards.map((c) => ({ x: c.x + 2, y: c.y + 2, w: c.w - 4, h: c.h - 4 }));
+  const spliceInner = spliceRects.map((r) => ({ x: r.x + 1, y: r.y + 1, w: r.w - 2, h: r.h - 2 }));
+  // kart engeli tüm segmentlerde; splice engeli yalnız ara segmentlerde (uç segment kendi splice'ına bağlanır)
+  const hits = (pts: Pt[]) => pts.some((_, k) => k > 0 && (cardRects.some((r) => segmentHitsRect(pts[k - 1], pts[k], r)) || (k > 1 && k < pts.length - 1 && spliceInner.some((r) => segmentHitsRect(pts[k - 1], pts[k], r)))));
+  const manual = new Map<string, Pt[]>();
+  const manualDropped: string[] = [];
+  for (const q of reqs) {
+    const stored = p.layout.routes?.[routeKey(view, q.id)];
+    if (!stored) continue;
+    const pts = adaptRoute(stored, q.from, q.fromDir, q.to, q.toDir, Math.min(16, stubPx(G) / 2));
+    const okPts = pts && !hits(pts) ? pts : null;
+    if (okPts) { manual.set(q.id, okPts); router.reserve(q.id, okPts, q.group); } else manualDropped.push(q.id);
+  }
+  const autoReqs = reqs.filter((q) => !manual.has(q.id));
+  let results = router.route(autoReqs, stub);
+  if (opts.improve !== false) results = router.improve(autoReqs, results, stub, 3, Math.min(48, autoReqs.length));
+  for (const [id, pts] of manual) results.push({ id, points: pts, ok: true, attempts: 0 });
   // Başarısız olanlar için daha geniş sınırla ikinci deneme (yalnız başarısızlar yeniden yerleşir)
   if (results.some((r) => !r.ok)) {
     const pad = 640;
     const big = { x: bounds.x - pad, y: bounds.y - pad, w: bounds.w + 2 * pad, h: bounds.h + 2 * pad };
-    const r2 = new Router(big, [...cards.map((c) => ({ x: c.x, y: c.y, w: c.w, h: c.h })), ...spliceRects]);
+    // ikinci deneme her zaman ince (8 px) ızgarada: Snap ızgarasına sığmayan sıkışık geçitler için
+    const r2 = new Router(big, [...cards.map((c) => ({ x: c.x, y: c.y, w: c.w, h: c.h })), ...spliceRects], 8, GRID, opts.cost);
     const okFirst = results.filter((r) => r.ok);
     // başarılı olanları dolulukla yeniden işaretle
-    for (const o of okFirst) r2.reserve(o.id, o.points);
+    for (const o of okFirst) r2.reserve(o.id, o.points, reqs.find((x) => x.id === o.id)?.group);
     const retry: typeof results = [];
     // Alternatif yön: başarısız kenarın port(lar)ını kartın karşı kenarına al
     const flipPort = (q: RouteRequest & { edge: RawEdge }, which: 'from' | 'to') => {
@@ -310,7 +408,7 @@ export function buildScene(p: Project, view: ViewKind, scope: SceneScope = {}, m
         const alt = { ...q };
         if (fa) { alt.from = { x: fa.port.side === 1 ? fa.card.x : fa.card.x + fa.card.w, y: q.from.y }; alt.fromDir = (-q.fromDir) as 1 | -1; }
         if (fb) { alt.to = { x: fb.port.side === 1 ? fb.card.x : fb.card.x + fb.card.w, y: q.to.y }; alt.toDir = (-q.toDir) as 1 | -1; }
-        const [res] = r2.route([alt], 2);
+        const [res] = r2.route([alt], G >= 16 ? 3 : 2);
         if (res.ok) {
           if (fa) { fa.port.x = alt.from.x; fa.port.side = alt.fromDir; }
           if (fb) { fb.port.x = alt.to.x; fb.port.side = alt.toDir; }
@@ -326,7 +424,7 @@ export function buildScene(p: Project, view: ViewKind, scope: SceneScope = {}, m
     const r = resMap.get(q.id)!;
     const e = q.edge;
     const hi = view === 'harness' && e.harnessId ? idx.harnesses.findIndex((x) => x.id === e.harnessId) : -1;
-    return { id: e.key, kind: e.kind, label: e.label, detail: e.detail, from: e.from, to: e.to, harnessId: e.harnessId, wireIds: e.wireIds, netIds: e.netIds, arrow: e.arrow, points: r.points, ok: r.ok,
+    return { id: e.key, kind: e.kind, label: e.label, detail: e.detail, from: e.from, to: e.to, harnessId: e.harnessId, wireIds: e.wireIds, netIds: e.netIds, arrow: e.arrow, points: r.points, ok: r.ok, manual: manual.has(q.id) || undefined,
       color: hi >= 0 ? HARNESS_COLORS[hi % HARNESS_COLORS.length] : undefined, width: hi >= 0 ? 2 + Math.min(6, Math.sqrt(e.wireIds.length) * 1.3) : undefined };
   });
   const unrouted = outEdges.filter((e) => !e.ok).map((e) => ({ edgeId: e.id, from: nodeName(p, e.from), to: nodeName(p, e.to) }));
@@ -367,6 +465,9 @@ export function buildScene(p: Project, view: ViewKind, scope: SceneScope = {}, m
       placed = { edgeId: e.id, ...cand, text: String(n), marker: n };
       markers.push({ n, edgeId: e.id, text: e.label });
     }
+    // elle kaydırılmış etiket: otomatik konuma göre saklanan fark uygulanır (hat yeniden rotalansa da etiketi izler)
+    const off = p.layout.labels?.[routeKey(view, e.id)];
+    if (off) placed = { ...placed, x: placed.x + off.dx, y: placed.y + off.dy, moved: true };
     labels.push(placed);
     blocks.push(placed);
   }
@@ -374,7 +475,7 @@ export function buildScene(p: Project, view: ViewKind, scope: SceneScope = {}, m
   const pts = [...cards.flatMap((c) => [{ x: c.x, y: c.y }, { x: c.x + c.w, y: c.y + c.h }]), ...outEdges.flatMap((e) => e.points), ...labels.flatMap((l) => [{ x: l.x, y: l.y }, { x: l.x + l.w, y: l.y + l.h }])];
   const minX = Math.min(...pts.map((q) => q.x), 0), minY = Math.min(...pts.map((q) => q.y), 0);
   const maxX = Math.max(...pts.map((q) => q.x), 200), maxY = Math.max(...pts.map((q) => q.y), 120);
-  return { view, cards, splices, edges: outEdges, labels, markers, crossings: cr, bounds: { x: minX - 24, y: minY - 24, w: maxX - minX + 48, h: maxY - minY + 48 }, unrouted, overlapPx: ovr.total };
+  return { view, cards, splices, edges: outEdges, labels, markers, crossings: cr, bounds: { x: minX - 24, y: minY - 24, w: maxX - minX + 48, h: maxY - minY + 48 }, unrouted, overlapPx: ovr.total, grid: G, manualDropped };
 }
 
 export function nodeName(p: Project, n: { connectorId?: Id; spliceId?: Id }): string {

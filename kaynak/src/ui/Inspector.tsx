@@ -1,10 +1,11 @@
 import { Txt } from './inputs';
-import { addConnector, breakoutNet, updateWire } from '../model/commands';
+import { addConnector, breakoutNet, rewireEnd, sortedPinIds, updateWire } from '../model/commands';
 import { formatLength, modelHash, parseDecimal } from '../model/project';
 import { Harness, HarnessEnd, Id, KIND_LABEL, STATE_LABEL, Wire } from '../model/types';
 import { checkPair } from '../rules/check';
 import { effectiveStatus, openItems } from '../rules/production';
-import { act, idx, S, select, set, toast, useStore } from './store';
+import { act, idx, S, sceneRef, select, set, toast, undo, useStore } from './store';
+import { useState } from 'preact/hooks';
 import { addUnitQuick } from './main';
 import { downloadDocPackage } from './Preview';
 import { Icon } from './icons';
@@ -57,7 +58,7 @@ export function Inspector() {
   const p = s.project!;
   const sel = s.sel!;
   const ix = idx();
-  const close = <button class="btn ghost sm" style="float:right" aria-label="Paneli kapat (Esc)" onClick={() => select(null)}><Icon n="close" /></button>;
+  const close = <button class="btn insp-close" title="Kapat (Esc)" aria-label="Paneli kapat (Esc)" onClick={() => select(null)}><Icon n="close" /></button>;
   const body = (() => {
     switch (sel.type) {
       case 'unit': {
@@ -140,8 +141,8 @@ export function Inspector() {
         const wires = Object.values(p.wires).filter((w) => w.harnessId === parts[0] && [w.a, w.b].every((e) => parts.includes(e.kind === 'pin' ? e.connectorId : e.spliceId)));
         return (<>
           <div class="insp-h">{close}<div class="kind">Demet segmenti</div><div class="title">{p.harnesses[parts[0]]?.code ?? 'Arayüz'} · {wires.length} wire</div></div>
-          <div class="insp-s"><h4>Üyeler</h4>{wires.sort((a, b) => a.number - b.number).map((w) => <div class="linkrow" onClick={() => select({ type: 'wire', id: w.id })}><b>{ix.wireCode(w)}</b><span class="small muted">{ix.endPath(w.a)} → {ix.endPath(w.b)}</span></div>)}
-            {!wires.length && <div class="small muted">Bu architecture görünümünde bağlantı işlevsel arayüzdür; fiziksel wire’lar Physical harness görünümündedir.</div>}</div>
+          <div class="insp-s"><h4>Bağlantılar</h4>{wires.sort((a, b) => a.number - b.number).map((w) => <WireEnds w={w} />)}
+            {!wires.length && <EdgeConnections edgeId={sel.id} />}</div>
         </>);
       }
       case 'net': {
@@ -171,6 +172,76 @@ export function VerChips({ part }: { part: { verification: Record<string, string
   return <div class="actions">{Object.entries(part.verification).map(([k, v]) => <span class={`chip ${v === 'verified' ? 'ok' : v === 'none' ? '' : 'warn'}`}>{lbl[k]}: {v === 'verified' ? 'doğrulandı' : v === 'none' ? 'yok' : 'doğrulanmadı'}</span>)}</div>;
 }
 
+/** Bir wire satırı: kod, iki uç ve uçları düzenlemek için wire'a geçiş */
+function WireEnds({ w }: { w: Wire }) {
+  const ix = idx();
+  return <div class="linkrow" role="button" tabIndex={0} onClick={() => select({ type: 'wire', id: w.id })} onKeyDown={(e) => e.key === 'Enter' && select({ type: 'wire', id: w.id })} title="Uçları görmek ve değiştirmek için açın">
+    <b>{ix.wireCode(w)}</b><span class="small muted">{ix.endPath(w.a)} → {ix.endPath(w.b)}</span><span class="small" style="margin-left:auto;color:var(--primary)">Düzenle</span>
+  </div>;
+}
+
+/** Architecture görünümünde işlevsel hat: taşıdığı netler ve pinleri; wire'a tıklayınca uçlar düzenlenir */
+function EdgeConnections({ edgeId }: { edgeId: string }) {
+  const p = S.project!; const ix = idx();
+  const sc = sceneRef.current;
+  const e = sc?.edges.find((x) => x.id === edgeId);
+  if (!e) return <div class="small muted">Bu architecture görünümünde bağlantı işlevsel arayüzdür; fiziksel wire’lar Physical görünümündedir.</div>;
+  return <>
+    <div class="small muted" style="margin-bottom:4px">{e.netIds.length} net · {e.wireIds.length} wire. Uçları değiştirmek için wire’ı açın.</div>
+    {!e.netIds.length && e.wireIds.map((id) => p.wires[id] && <WireEnds w={p.wires[id]} />)}
+    {e.netIds.map((n) => <div style="margin-bottom:6px">
+      <div class="small"><b>{p.nets[n]?.label}</b> <span class="muted">{KIND_LABEL[p.nets[n]?.kind ?? 'unknown']}</span></div>
+      {ix.traceNet(n).wires.map((w) => <WireEnds w={w} />)}
+    </div>)}
+  </>;
+}
+
+/**
+ * Wire ucunu başka bir pine taşıma. Aday pinler karşı uçla kural denetiminden geçirilir:
+ * engelli adaylar seçilemez ve gerekçesi yazılır; incele düzeyindekiler işaretlenir.
+ */
+function EndEditor({ w, side }: { w: Wire; side: 'a' | 'b' }) {
+  const p = S.project!; const ix = idx();
+  const end = w[side], other = side === 'a' ? w.b : w.a;
+  const [open, setOpen] = useState(false);
+  const [conn, setConn] = useState<Id>(end.kind === 'pin' ? end.connectorId : '');
+  const [pin, setPin] = useState<Id>('');
+  if (end.kind !== 'pin') return <div class="small muted" style="margin:2px 0 6px 18px">Splice ucu; branch düzenlemesi Harness adımındadır.</div>;
+  if (!open) return <button class="btn ghost sm" style="margin:0 0 6px 18px" onClick={() => setOpen(true)}>{side.toUpperCase()} ucunu değiştir…</button>;
+  const counter = other.kind === 'pin' ? [other.pinId] : ix.traceNet(w.netId).pins.filter((x) => x !== end.pinId);
+  const verdictOf = (pid: Id) => {
+    let v: 'ok' | 'review' | 'block' = 'ok'; let msg = '';
+    for (const o of counter) {
+      const r = checkPair(p, pid, o, { ignoreWireId: w.id, viaSplice: other.kind === 'splice' });
+      if (r.verdict === 'block') return { v: 'block' as const, msg: r.findings.find((f) => f.verdict === 'block')?.message ?? '' };
+      if (r.verdict === 'review') { v = 'review'; msg = msg || (r.findings[0]?.message ?? ''); }
+    }
+    return { v, msg };
+  };
+  const conns = ix.units.flatMap((u) => ix.connectors(u.id));
+  const pins = conn ? sortedPinIds(p, conn) : [];
+  const chosen = pin ? verdictOf(pin) : null;
+  const apply = () => {
+    if (!pin || chosen?.v === 'block') return;
+    const r = act('Wire ucunu değiştir', (wr) => rewireEnd(wr, w.id, side, pin));
+    if (r) { toast(`${ix.wireCode(w)} ${side.toUpperCase()} ucu ${idx().pinPath(pin)} oldu. Geri almak için Ctrl+Z.`, 'ok', { label: 'Geri al', run: undo }); setOpen(false); setPin(''); }
+  };
+  return <div class="endedit">
+    <label class="small muted" for={`ee-c-${side}`}>Connector</label>
+    <select id={`ee-c-${side}`} value={conn} onChange={(e) => { setConn((e.target as HTMLSelectElement).value); setPin(''); }}>
+      {conns.map((c) => <option value={c.id}>{ix.connectorPath(c.id)}</option>)}
+    </select>
+    <label class="small muted" for={`ee-p-${side}`}>Pin (cavity)</label>
+    <select id={`ee-p-${side}`} value={pin} onChange={(e) => setPin((e.target as HTMLSelectElement).value)}>
+      <option value="">Seçin…</option>
+      {pins.map((pid) => { const x = p.pins[pid]; const vv = verdictOf(pid); const used = ix.wiresOfPin(pid).filter((q) => q.id !== w.id).length; return <option value={pid} disabled={vv.v === 'block'}>{x.cavity} {x.signal ? '· ' + x.signal : ''}{used ? ' · dolu' : ''}{vv.v === 'block' ? ' · engel' : vv.v === 'review' ? ' · incele' : ''}</option>; })}
+    </select>
+    {chosen && chosen.v !== 'ok' && <div class={`finding ${chosen.v === 'block' ? 'block' : ''}`}>{chosen.msg}</div>}
+    {chosen && chosen.v === 'ok' && <div class="small" style="color:var(--ok)">Kural denetimi uygun.</div>}
+    <div class="actions"><button class="btn sm primary" style="height:30px" disabled={!pin || chosen?.v === 'block'} onClick={apply}>Uygula</button><button class="btn sm" onClick={() => { setOpen(false); setPin(''); }}>Vazgeç</button></div>
+  </div>;
+}
+
 function WireInspector({ id, close }: { id: Id; close: any }) {
   const s = useStore(); const p = s.project!; const ix = idx();
   const w = p.wires[id]; if (!w) return null;
@@ -184,7 +255,7 @@ function WireInspector({ id, close }: { id: Id; close: any }) {
   );
   return (<>
     <div class="insp-h">{close}<div class="kind">Wire segmenti</div><div class="title">{ix.wireCode(w)}</div><div class="small muted">Net {p.nets[w.netId]?.label} · {KIND_LABEL[p.nets[w.netId]?.kind ?? 'unknown']}</div></div>
-    <div class="insp-s"><h4>Fiziksel uçlar</h4>{endRow(w.a, 'A')}{endRow(w.b, 'B')}</div>
+    <div class="insp-s"><h4>Fiziksel uçlar</h4>{endRow(w.a, 'A')}<EndEditor w={w} side="a" />{endRow(w.b, 'B')}<EndEditor w={w} side="b" /></div>
     {(() => {
       const pins = tr.pins.map((x) => p.pins[x]);
       const drv = pins.find((x) => x.direction === 'out' && x.protocol === 'RS-422');

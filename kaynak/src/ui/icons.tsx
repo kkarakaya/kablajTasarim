@@ -15,6 +15,10 @@ const P: Record<string, string> = {
   warn: 'M8 2 15 14H1zM8 6v4M8 12v.5',
   close: 'M3 3l10 10M13 3 3 13',
   layout: 'M2 2h5v5H2zM9 2h5v3H9zM9 7h5v7H9zM2 9h5v5H2z',
+  grid: 'M2 2h12v12H2zM6 2v12M10 2v12M2 6h12M2 10h12',
+  undo: 'M5 3 2 6l3 3M2 6h8a4 4 0 0 1 0 8H7',
+  redo: 'M11 3l3 3-3 3M14 6H6a4 4 0 0 0 0 8h3',
+  map: 'M1 3l4.5-1.5 5 1.5L15 1.5v11.5l-4.5 1.5-5-1.5L1 14.5zM5.5 1.5v11.5M10.5 3v11.5',
 };
 /** Demet işareti: üç iletkenli kablo demeti bir "D" çizer; sarı şerit kablo bağı. */
 export function Logo({ s = 32 }: { s?: number }) {

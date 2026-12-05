@@ -187,7 +187,7 @@ function ArchPreview() {
   const [view, setView] = useState<ViewKind>(s.schemaView === 'physical' ? 'general' : s.schemaView);
   const [scope, setScope] = useState<string>(s.schemaScope.harnessId ? 'h:' + s.schemaScope.harnessId : s.schemaScope.subsystemId ? 's:' + s.schemaScope.subsystemId : '');
   const sc = scope.startsWith('h:') ? { harnessId: scope.slice(2) } : scope.startsWith('s:') ? { subsystemId: scope.slice(2) } : {};
-  const scene = useMemo(() => buildScene(p, view, sc), [p.modelRev, view, scope, JSON.stringify(p.layout.units)]);
+  const scene = useMemo(() => buildScene(p, view, sc), [p.modelRev, view, scope, JSON.stringify(p.layout)]);
   const title = `${p.name} — ${VIEW_LABEL[view]}${scope ? ' · ' + (scope.startsWith('h:') ? p.harnesses[scope.slice(2)]?.code : p.subsystems[scope.slice(2)]?.name) : ''}`;
   const svg = useMemo(() => sceneToSvg(scene, { forExport: true, title, fontFace: fontFaceCss() }), [scene, title]);
   const base = `architecture-${view}`;
