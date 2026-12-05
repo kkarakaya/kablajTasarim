@@ -33,7 +33,7 @@ function synth(): Project {
   // 750 harness × 20 wire, her harness iki connector arasında (aynı alt sistem içinde)
   for (let h = 0; h < 750; h++) {
     const hid = 'h' + h;
-    p.harnesses[hid] = { id: hid, code: 'W' + (h + 1), name: `Harness ${h + 1}`, status: 'draft' };
+    p.harnesses[hid] = { id: hid, code: 'W' + (h + 1), name: `Kablaj ${h + 1}`, status: 'draft' };
     const a = conIds[(h * 2) % conIds.length], b = conIds[(h * 2 + 1 + 14 * 7) % conIds.length];
     const ca = p.connectors[a], cb = p.connectors[b];
     p.harnessEnds[hid + 'a'] = { id: hid + 'a', harnessId: hid, connectorId: a, branchCode: 'D1', harnessLabel: 'P1', branchLengthMm: null };

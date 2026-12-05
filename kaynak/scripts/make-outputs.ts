@@ -40,7 +40,7 @@ writeFileSync(join(S, 'katalog-ornek.csv'), '﻿Parça no;Rev;Parça adı;Aile;P
 async function sheetPdf(p: any, code: string, paper: 'A3' | 'A4', name: string) {
   const h = indexOf(p).harnesses.find((x: any) => x.code === code)!;
   const r = buildHarnessSheet(p, h.id, m, { paper, ...gen });
-  const pdf = await pagesToPdf(r.pages, { title: `${p.name} — ${code} harness drawing`, subject: `Kaynak model ${modelHash(p)}`, keywords: [code, p.number], creationDate: date });
+  const pdf = await pagesToPdf(r.pages, { title: `${p.name} — ${code} kablaj drawing`, subject: `Kaynak model ${modelHash(p)}`, keywords: [code, p.number], creationDate: date });
   writeFileSync(join(O, name), pdf);
   r.pages.forEach((pg, i) => writeFileSync(join(DBG, name.replace('.pdf', `-s${i + 1}.svg`)), pageToSvg(pg, { fontFace: fontFaceCss() })));
   console.log(`${name}: ${r.pages.length} sayfa, durum ${r.status}, en küçük ${r.fontMinPt} pt, ${(pdf.length / 1024).toFixed(0)} KB`);
@@ -63,7 +63,7 @@ writeFileSync(join(O, 'architecture-A3.pdf'), archPdf);
 const bomRows = buildBom(br, { includeUnits: true });
 writeFileSync(join(O, 'BOM-proje.xlsx'), xlsx([
   { name: 'BOM', rows: [BOM_HEADERS, ...bomTable(br, bomRows)], widths: [6, 22, 6, 40, 9, 7, 10, 34, 26, 40] },
-  { name: 'Kaynak', rows: [['Alan', 'Değer'], ...bomMeta(br, 'Proje (tüm harness’lar + unit’ler)')], widths: [16, 50] },
+  { name: 'Kaynak', rows: [['Alan', 'Değer'], ...bomMeta(br, 'Proje (tüm kablajlar + unit’ler)')], widths: [16, 50] },
 ]));
 writeFileSync(join(O, 'BOM-proje.csv'), toCsv([BOM_HEADERS, ...bomTable(br, bomRows)]));
 const w2 = indexOf(two).harnesses.find((x) => x.code === 'W2')!;

@@ -32,7 +32,7 @@ export type Dialog =
   /** Etkisi olan işlem öncesi onay (ör. silme): neyin etkileneceği maddeler halinde gösterilir */
   | { kind: 'confirm'; title: string; text: string; items: string[]; okLabel: string; danger?: boolean; run: () => void };
 export type View = 'units' | 'schema' | 'harness' | 'publish';
-export interface MenuItem { label?: string; hint?: string; run?: () => void; danger?: boolean; disabled?: boolean; sep?: boolean; head?: string }
+export interface MenuItem { label?: string; hint?: string; run?: () => void; danger?: boolean; disabled?: boolean; sep?: boolean; head?: string; /** Üzerinde durulunca şemada geçici vurgulanacak nesne */ peek?: Sel; /** Geçerli değer */ current?: boolean; tone?: 'warn' | 'err' }
 export interface MenuState { x: number; y: number; items: MenuItem[]; minW?: number }
 /** Açılır menü / bağlam menüsü: belge köküne çizilir, panel taşmasından etkilenmez. */
 export function openMenu(at: { x: number; y: number } | Element, items: MenuItem[], minW?: number) {
@@ -55,7 +55,10 @@ export interface State {
   schemaView: ViewKind;
   schemaScope: { subsystemId?: Id; harnessId?: Id };
   sel: Sel | null;
-  hover: Id | null;
+  /** Açılır listede üzerinde durulan nesne: şemada geçici vurgulanır (seçim değişmez) */
+  peek: Sel | null;
+  /** Inspector içinde tıklanarak gidilen önceki seçimler (Geri düğmesi) */
+  selBack: Sel[];
   connectFrom: Id | null;
   preview: Preview | null;
   dialog: Dialog | null;
@@ -89,7 +92,7 @@ const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } ca
 export const S: State = {
   project: null, history: null, version: 0, fileName: '', fileHandle: null,
   saveStatus: { kind: 'none', text: 'Kaydedilmedi' }, dirty: false,
-  view: 'units', schemaView: 'physical', schemaScope: {}, sel: null, hover: null, connectFrom: null,
+  view: 'units', schemaView: 'physical', schemaScope: {}, sel: null, peek: null, selBack: [], connectFrom: null,
   preview: null, dialog: null, toast: null, sidebarOpen: true, menu: null,
   sideW: Number(lsGet('demet.sideW')) || 248, inspW: Number(lsGet('demet.inspW')) || 340,
   camera: { x: 0, y: 0, k: 1 }, prevCamera: null,
@@ -150,9 +153,29 @@ function validateSel() {
   emit();
 }
 
-export function select(sel: Sel | null, opts: { focus?: boolean } = {}) {
+export function select(sel: Sel | null, opts: { focus?: boolean; push?: boolean } = {}) {
+  // Inspector içinden gidilen sayfa: önceki seçim Geri yığınına girer; başka her seçim yığını temizler
+  if (opts.push && S.sel && sel && (S.sel.type !== sel.type || S.sel.id !== sel.id)) S.selBack = [...S.selBack, S.sel].slice(-30);
+  else if (!opts.push) S.selBack = [];
   S.sel = sel;
+  S.peek = null;
   if (sel && opts.focus) S.focusRequest = { id: sel.id, n: (S.focusRequest?.n ?? 0) + 1 };
+  emit();
+}
+
+/** Inspector Geri: bir önceki seçime döner */
+export function selectBack() {
+  const prev = S.selBack[S.selBack.length - 1];
+  if (!prev) return;
+  S.selBack = S.selBack.slice(0, -1);
+  S.sel = prev;
+  S.peek = null;
+  emit();
+}
+/** Açılır listede üzerinde durulan nesneyi şemada geçici vurgula */
+export function peek(sel: Sel | null) {
+  if ((S.peek?.type === sel?.type && S.peek?.id === sel?.id)) return;
+  S.peek = sel;
   emit();
 }
 
@@ -161,7 +184,7 @@ export function select(sel: Sel | null, opts: { focus?: boolean } = {}) {
 export function openProject(p: Project, fileName = '', handle: any = null, status?: State['saveStatus']) {
   Object.assign(S, {
     project: p, history: new History(p), fileName: fileName || suggestFileName(p), fileHandle: handle, dirty: false,
-    saveStatus: status ?? { kind: 'none', text: 'Henüz dosyaya kaydedilmedi' }, sel: null, multi: [], focusKind: null, preview: null, dialog: null,
+    saveStatus: status ?? { kind: 'none', text: 'Henüz dosyaya kaydedilmedi' }, sel: null, selBack: [], peek: null, multi: [], focusKind: null, preview: null, dialog: null,
     view: Object.keys(p.units).length ? 'schema' : 'units', camera: { x: 0, y: 0, k: 1 }, prevCamera: null, fitRequest: S.fitRequest + 1,
   });
   emit();

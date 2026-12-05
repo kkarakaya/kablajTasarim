@@ -34,7 +34,7 @@ export async function harnessFiles(p: Project, hId: Id, m: MeasureMm, o: Package
   const sheet = buildHarnessSheet(p, hId, m, { paper, generatedAt: o.date, appVersion: o.version });
   const base = `${dir}${safe(h.code)}`;
   const files: F[] = [];
-  files.push({ name: `${base}-teknik-resim-${paper}-${st === 'TASLAK' ? 'TASLAK' : 'URETIM'}.pdf`, data: await pagesToPdf(sheet.pages, { title: `${p.name} — ${h.code} harness drawing`, subject: `Kaynak model ${modelHash(p)} · ${st}`, keywords: [h.code, p.number] }) });
+  files.push({ name: `${base}-teknik-resim-${paper}-${st === 'TASLAK' ? 'TASLAK' : 'URETIM'}.pdf`, data: await pagesToPdf(sheet.pages, { title: `${p.name} — ${h.code} kablaj drawing`, subject: `Kaynak model ${modelHash(p)} · ${st}`, keywords: [h.code, p.number] }) });
   files.push({ name: `${base}-wire-listesi.csv`, data: enc.encode(toCsv(wireListRows(p, hId))) });
   files.push({ name: `${base}-BOM.csv`, data: enc.encode(toCsv([BOM_HEADERS, ...bomTable(p, buildBom(p, { harnessId: hId }))])) });
   const tp = buildTestPlan(p, hId);
@@ -58,7 +58,7 @@ export async function buildDocPackage(p: Project, m: MeasureMm, o: PackageOpts):
     if (v !== 'physical') pages.push(sceneToPage(s, 'A3', `${p.name} — ${VIEW_LABEL[v]}`, `Kaynak model ${hash} · ${o.date}`));
   }
   files.push({ name: '1-architecture/architecture-A3.pdf', data: await pagesToPdf(pages, { title: `${p.name} — aviyonik architecture` }) });
-  for (const h of ix.harnesses) files.push(...await harnessFiles(p, h.id, m, o, `2-harness/${safe(h.code)}/`));
+  for (const h of ix.harnesses) files.push(...await harnessFiles(p, h.id, m, o, `2-kablaj/${safe(h.code)}/`));
   const bom = buildBom(p, { includeUnits: true });
   files.push({ name: '3-BOM-proje.xlsx', data: xlsx([{ name: 'BOM', rows: [BOM_HEADERS, ...bomTable(p, bom)], widths: [6, 22, 6, 40, 9, 7, 10, 34, 26, 40] }, { name: 'Kaynak', rows: [['Alan', 'Değer'], ...bomMeta(p, 'Proje')], widths: [16, 50] }]) });
   files.push({ name: '4-ICD-arayuz-tablosu.xlsx', data: icdXlsx(p) });
@@ -66,14 +66,14 @@ export async function buildDocPackage(p: Project, m: MeasureMm, o: PackageOpts):
   const lines = [
     `DEMET DOKÜMAN PAKETİ`, `Proje: ${p.name} (${p.number}) rev ${p.revision}`, `Kaynak model: ${hash} · model rev ${p.modelRev}`,
     `Kural paketi: ${p.rulePack.id} v${p.rulePack.version} · Üretildi: ${o.date} · Demet ${o.version}`, '',
-    `Unit ${ix.units.length} · harness ${ix.harnesses.length} · wire ${Object.keys(p.wires).length} · splice ${Object.keys(p.splices).length}`, '',
-    'HARNESS DURUMU',
-    ...ix.harnesses.map((h) => { const it = openItems(p, h.id); return `  ${h.code.padEnd(5)} ${effectiveStatus(p, h.id).status.padEnd(13)} ${String(ix.wiresOfHarness(h.id).length).padStart(3)} wire  açık madde ${it.length} (engel ${it.filter((x) => x.severity === 'block').length})  ${h.name}`; }),
+    `Unit ${ix.units.length} · kablaj ${ix.harnesses.length} · hat ${Object.keys(p.wires).length} · splice ${Object.keys(p.splices).length}`, '',
+    'KABLAJ DURUMU',
+    ...ix.harnesses.map((h) => { const it = openItems(p, h.id); return `  ${h.code.padEnd(5)} ${effectiveStatus(p, h.id).status.padEnd(13)} ${String(ix.wiresOfHarness(h.id).length).padStart(3)} hat  açık madde ${it.length} (engel ${it.filter((x) => x.severity === 'block').length})  ${h.name}`; }),
     '', 'KATALOG DOĞRULAMA',
     ...[...new Set(Object.values(p.catalog).map((c) => `  ${c.partNumber}: PN ${c.verification.partNumber}, yüz ${c.verification.face}`))],
     '', 'Tüm çıktılar aynı kaynak modelden üretilmiştir. TASLAK sheet’ler üretime esas değildir.',
     '', 'İÇERİK', ...files.map((f) => `  ${f.name}`),
   ];
   files.push({ name: 'MANIFEST.txt', data: enc.encode(lines.join('\r\n') + '\r\n') });
-  return { files, zip: zip(files), summary: `${files.length} dosya: ${VIEWS.length} architecture görünüm, ${ix.harnesses.length} harness paketi, proje BOM’u, ICD` };
+  return { files, zip: zip(files), summary: `${files.length} dosya: ${VIEWS.length} architecture görünüm, ${ix.harnesses.length} kablaj paketi, proje BOM’u, ICD` };
 }

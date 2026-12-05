@@ -46,7 +46,7 @@ export const SEED_CATALOG: CatalogPart[] = [
   },
   // --- Örnek (gerçek olmayan) parçalar: yüz görünümü gösterimi
   {
-    id: 'cat_YDX9S', partNumber: 'YDX-ÖRNEK-9S', revision: 'A', name: 'ÖRNEK harness fişi, 9 soket — gerçek parça değil', family: 'Demet örnek', insert: '9', pinCount: 9, gender: 'socket', kind: 'connector',
+    id: 'cat_YDX9S', partNumber: 'YDX-ÖRNEK-9S', revision: 'A', name: 'ÖRNEK kablaj fişi, 9 soket — gerçek parça değil', family: 'Demet örnek', insert: '9', pinCount: 9, gender: 'socket', kind: 'connector',
     contactsIncluded: false, contactPartId: 'cat_YDXC', matingPartIds: ['cat_YDX9P'],
     face: { view: 'mating', cavities: [1, 2, 3, 4, 5].map((n, i) => ({ cavity: String(n), x: i * 2, y: 0 })).concat([6, 7, 8, 9].map((n, i) => ({ cavity: String(n), x: 1 + i * 2, y: 2 }))) },
     verification: { partNumber: 'verified', mating: 'verified', contactLimit: 'verified', face: 'verified' },

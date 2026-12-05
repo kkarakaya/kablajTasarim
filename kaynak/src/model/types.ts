@@ -195,8 +195,22 @@ export interface ViewLayout {
   labels?: Record<string, { dx: number; dy: number }>;
   /** Connector port tarafı: -1 sol, 1 sağ; yoksa otomatik (karşı uca göre) */
   sides?: Record<Id, 1 | -1>;
-  /** Çizim bayrakları: snap = 16 px ızgaraya yapıştırma (ekran, dışa aktarım ve PDF aynı ızgarayı kullanır) */
-  flags?: { snap?: boolean };
+  /**
+   * Connector satırı üstündeki ek boşluk (px), anahtar `görünüm:connectorId`. “Dönüşleri azalt” bununla kartı uzatır ve
+   * connector'ı karşı connector'la aynı yüksekliğe getirir. Yalnız çizim katmanı.
+   */
+  rowGap?: Record<string, number>;
+  /**
+   * Port konumu: connector satırının üstünden uzaklık (px), anahtar `görünüm:kenar|connectorId`. Bir taraftaki tüm portların
+   * kaydı varsa portlar bu konumlarda durur (satır gerektiği kadar uzar); yoksa satır ortasına dizilir. Yalnız çizim katmanı.
+   */
+  portOff?: Record<string, number>;
+  /**
+   * Çizim bayrakları: snap = 16 px ızgaraya yapıştırma (ekran, dışa aktarım ve PDF aynı ızgarayı kullanır);
+   * hideConnectors = kartlar yalnız ad gösterir; hideBranches = kablaj haritasında branch adları gizli;
+   * alignSplices = splice/hub portları karşı connector portuyla aynı yükseklikte (“Dönüşleri azalt” açar).
+   */
+  flags?: { snap?: boolean; hideConnectors?: boolean; hideBranches?: boolean; alignSplices?: boolean };
 }
 export type ViewLayoutKind = keyof ViewLayout;
 

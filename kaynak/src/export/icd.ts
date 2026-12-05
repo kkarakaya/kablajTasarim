@@ -38,8 +38,8 @@ export function buildIcd(p: Project): Sheet[] {
   rows.sort((a, b) => natCmp(String(a[0]), String(b[0])) || natCmp(String(a[2]), String(b[2])));
   const linkRows = [...links.entries()].sort(([a], [b]) => natCmp(a, b)).map(([k, l]) => [k, l.protocol, [...l.units].join(' ↔ '), l.nets, [...l.harnesses].join(', ')]);
   return [
-    { name: 'ICD', rows: [['Arayüz / bağ', 'Protokol', 'Net', 'Tür', 'Sürücü (TX/çıkış)', 'Alıcı(lar)', 'Polarite', 'Kapsam', 'Harness', 'Wire’lar', 'Splice'], ...rows], widths: [14, 9, 22, 12, 30, 48, 8, 9, 14, 22, 10] },
-    { name: 'Bağlar', rows: [['Bağ', 'Protokol', 'Units', 'Net sayısı', 'Harness’lar'], ...linkRows], widths: [16, 10, 30, 10, 24] },
+    { name: 'ICD', rows: [['Arayüz / bağ', 'Protokol', 'Net', 'Tür', 'Sürücü (TX/çıkış)', 'Alıcı(lar)', 'Polarite', 'Kapsam', 'Kablaj', 'Wire’lar', 'Splice'], ...rows], widths: [14, 9, 22, 12, 30, 48, 8, 9, 14, 22, 10] },
+    { name: 'Bağlar', rows: [['Bağ', 'Protokol', 'Units', 'Net sayısı', 'Kablajlar'], ...linkRows], widths: [16, 10, 30, 10, 24] },
     { name: 'Kaynak', rows: [['Alan', 'Değer'], ['Proje', `${p.name} (${p.number}) rev ${p.revision}`], ['Kaynak model', modelHash(p)], ['Model rev', String(p.modelRev)], ['Not', 'RS-422 netlerinde sürücü TX (çıkış), alıcılar RX (giriş); çaprazlama modelden doğrulanır.']], widths: [16, 70] },
   ];
 }

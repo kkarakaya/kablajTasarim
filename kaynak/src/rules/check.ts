@@ -20,7 +20,7 @@ export const RULE_TEXT: Record<string, string> = {
   'R-POL': 'Belgelendirilmiş polarite eşleşmeli',
   'R-TERM': 'Bir cavity için izin verilen sonlandırma sayısı',
   'R-STATE': 'NC/Ayrılmış pinler bağlanmaz',
-  'R-MATE': 'Harness mating part’ı katalogdaki doğrulanmış eşleşmeyle uyumlu olmalı',
+  'R-MATE': 'Kablaj mating part’ı katalogdaki doğrulanmış eşleşmeyle uyumlu olmalı',
   'R-DIR': 'İki çıkış birbirine bağlanmamalı',
   'R-UNKNOWN': 'Tür bilgisi eksik; bağlantı taslak olarak taşınır',
   'R-CURRENT': 'Akım yeterliliği kaynaklı veriyle değerlendirilir',
@@ -87,7 +87,7 @@ export function checkPair(p: Project, aId: Id, bId: Id, opts: { ignoreWireId?: I
     const max = p.rulePack.maxTerminationsPerCavity;
     for (const [id, path] of [[aId, A], [bId, B]] as [Id, string][]) {
       const n = idx.wiresOfPin(id).filter((w) => w.id !== opts.ignoreWireId).length;
-      if (n >= max) add('R-TERM', 'block', `${path} zaten ${n} wire ile sonlandırılmış. Kural paketi en çok ${max} sonlandırmaya izin veriyor; ikinci uç için splice kullanın.`, { [path]: `${n} wire`, sınır: String(max) });
+      if (n >= max) add('R-TERM', 'block', `${path} zaten ${n} hat ile sonlandırılmış. Kural paketi en çok ${max} sonlandırmaya izin veriyor; ikinci uç için splice kullanın.`, { [path]: `${n} hat`, sınır: String(max) });
     }
   }
   return finalize(p, f, [aId, bId]);

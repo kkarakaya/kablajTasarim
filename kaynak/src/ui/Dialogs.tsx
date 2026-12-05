@@ -89,7 +89,7 @@ function MappingDialog({ left, right }: { left: Id; right: Id }) {
     if (!res) return;
     set({ dialog: null });
     const h = p.harnesses[res.hId];
-    toast(`${res.created.length} wire ${h.code} harness’ına eklendi${res.skipped.length ? `, ${res.skipped.length} çift engel nedeniyle atlandı` : ''}.`, res.skipped.length ? 'warn' : 'ok', { label: 'Drawing', run: () => set({ preview: { kind: 'harness', id: res.hId } }) });
+    toast(`${res.created.length} hat ${h.code} kablajına eklendi${res.skipped.length ? `, ${res.skipped.length} çift engel nedeniyle atlandı` : ''}.`, res.skipped.length ? 'warn' : 'ok', { label: 'Drawing', run: () => set({ preview: { kind: 'harness', id: res.hId } }) });
     select({ type: 'harness', id: res.hId });
   };
   const nOk = rows.filter((r) => !r.existing && r.verdict === 'ok' && r.right).length;
@@ -98,10 +98,10 @@ function MappingDialog({ left, right }: { left: Id; right: Id }) {
       <div class="actions" style="margin-bottom:10px;align-items:center">
         <span class="small muted">Öneriler tür, yön, protokol, kanal, polarite, çift/grup ve sinyal etiketine dayanır; metin benzerliği tek başına öneri üretmez.</span>
         <span style="flex:1" />
-        <label class="small">Harness:&nbsp;
+        <label class="small">Kablaj:&nbsp;
           <select value={harness} onChange={(e) => setHarness((e.target as HTMLSelectElement).value)}>
             {hs.map((h) => <option value={h.id}>{h.code} — {h.name}</option>)}
-            <option value="new">Yeni harness</option>
+            <option value="new">Yeni kablaj</option>
           </select></label>
       </div>
       <table class="maptable">
@@ -222,7 +222,7 @@ function ImportUnits({ src }: { src: Project }) {
 function ImportReport({ d }: { d: { warnings: string[]; errors: string[]; project?: Project; fileName?: string } }) {
   return (<>
     <div class="dlg-b">
-      <p>Özgün dosya değiştirilmedi. Dönüştürülen proje {d.project ? `${Object.keys(d.project.units).length} unit, ${Object.keys(d.project.pins).length} pin, ${Object.keys(d.project.wires).length} wire` : ''} içeriyor.</p>
+      <p>Özgün dosya değiştirilmedi. Dönüştürülen proje {d.project ? `${Object.keys(d.project.units).length} unit, ${Object.keys(d.project.pins).length} pin, ${Object.keys(d.project.wires).length} hat` : ''} içeriyor.</p>
       {d.errors.length > 0 && <><h4>Aktarılamayan / referans hatası ({d.errors.length})</h4>{d.errors.map((e) => <div class="finding block">{e}</div>)}</>}
       {d.warnings.length > 0 && <><h4>Uyarılar ({d.warnings.length})</h4>{d.warnings.map((e) => <div class="finding">{e}</div>)}</>}
       <p class="small muted">Rapor proje içindeki aktarım günlüğünde de saklanır.</p>
@@ -297,7 +297,7 @@ function ConnectPin({ pinId }: { pinId: Id }) {
       {chk && <div style="margin-top:10px">
         <span class={`chip ${V[chk.verdict][0]}`}>{V[chk.verdict][1]}</span> {ix.pinPath(pinId)} ↔ {ix.pinPath(target!)}
         {chk.findings.map((f) => <div class={`finding ${f.verdict === 'block' ? 'block' : ''}`}><span class="rid">{f.ruleId}</span>{f.message}</div>)}
-        <div style="margin-top:8px"><label class="small">Harness: <select value={hsel} onChange={(e) => setHarness((e.target as HTMLSelectElement).value)}>{hs.map((h) => <option value={h.id}>{h.code}</option>)}<option value="new">Yeni harness</option></select></label></div>
+        <div style="margin-top:8px"><label class="small">Kablaj: <select value={hsel} onChange={(e) => setHarness((e.target as HTMLSelectElement).value)}>{hs.map((h) => <option value={h.id}>{h.code}</option>)}<option value="new">Yeni kablaj</option></select></label></div>
       </div>}
     </div>
     <div class="dlg-f"><button class="btn primary" disabled={!chk || chk.verdict === 'block'} onClick={() => {
@@ -445,11 +445,11 @@ function AutoConnect() {
   const nWires = plan.harnesses.reduce((s, h) => s + h.wires, 0);
   return (<>
     <div class="dlg-b">
-      <p style="margin-top:0">Aynı sinyal (net) adını taşıyan ve henüz bağlanmamış pinler aynı nettir. İki uçlu adlar wire, üç ve daha fazla uçlu adlar splice’lı branch olarak bağlanır. Wire type, gauge ve renk kurum varsayılanlarından gelir; harness’lar unit çiftine göre gruplanır.</p>
+      <p style="margin-top:0">Aynı sinyal (net) adını taşıyan ve henüz bağlanmamış pinler aynı nettir. İki uçlu adlar wire, üç ve daha fazla uçlu adlar splice’lı branch olarak bağlanır. Wire type, gauge ve renk kurum varsayılanlarından gelir; kablajlar unit çiftine göre gruplanır.</p>
       {plan.groups.length === 0 ? <div class="finding">Bağlanacak yeni net yok. Pin tablolarında karşılıklı uçlara aynı sinyal adını verin (ör. IMU_FC_TXD+).</div> : <>
-        <div class="actions" style="margin-bottom:10px"><span class="chip ok">{plan.groups.length} net</span><span class="chip">~{nWires} wire</span><span class="chip">{buses.length} veri yolu (splice)</span><span class="chip">{plan.harnesses.length} harness</span>{plan.skipped.length > 0 && <span class="chip warn">{plan.skipped.length} atlandı</span>}</div>
+        <div class="actions" style="margin-bottom:10px"><span class="chip ok">{plan.groups.length} net</span><span class="chip">~{nWires} hat</span><span class="chip">{buses.length} veri yolu (splice)</span><span class="chip">{plan.harnesses.length} kablaj</span>{plan.skipped.length > 0 && <span class="chip warn">{plan.skipped.length} atlandı</span>}</div>
         <table class="maptable">
-          <thead><tr><th>Harness (unit çifti)</th><th>Uçlar</th><th style="width:70px">Wire</th></tr></thead>
+          <thead><tr><th>Kablaj (unit çifti)</th><th>Uçlar</th><th style="width:70px">Wire</th></tr></thead>
           <tbody>{plan.harnesses.map((h) => <tr><td><b>{h.name}</b>{Object.values(p.harnesses).some((x) => x.name === h.name) && <span class="chip" style="margin-left:6px">mevcut</span>}</td><td class="why">{h.units.join(', ')}</td><td>{h.wires}</td></tr>)}</tbody>
         </table>
         {buses.length > 0 && <><h4>Veri yolları ve dağıtımlar</h4>{buses.map((g) => <div class="small" style="margin:2px 0"><b>{g.signal}</b>: {g.pins.map((id) => ix.pinPath(id)).join(' · ')}</div>)}</>}
@@ -463,7 +463,7 @@ function AutoConnect() {
         const r = act(`Otomatik bağla: ${plan.groups.length} net`, (w) => applyAutoConnect(w, plan));
         if (!r) return;
         set({ dialog: null, view: 'schema', schemaView: 'physical', fitRequest: S.fitRequest + 1 });
-        toast(`${r.wires} wire, ${r.splices} splice, ${r.harnesses} yeni harness oluşturuldu. Tek adımda geri almak için Ctrl+Z.`, 'ok', { label: 'Doküman paketi', run: () => downloadDocPackage() });
+        toast(`${r.wires} hat, ${r.splices} splice, ${r.harnesses} yeni kablaj oluşturuldu. Tek adımda geri almak için Ctrl+Z.`, 'ok', { label: 'Doküman paketi', run: () => downloadDocPackage() });
       }}>Hepsini bağla</button>
     </div>
   </>);

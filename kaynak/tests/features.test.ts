@@ -60,25 +60,33 @@ test('katalog: standart aileler, pin aralığı, AWG ve eş eşlemesi', () => {
 test('dosya eki ve düğüm konumu proje dosyasıyla taşınır', () => {
   const p = sampleAvionics(); const h = new History(p);
   const u = indexOf(p).units[0];
-  h.run('ek', (w) => { w.put('files', { id: 'f1', name: 'ds.pdf', mime: 'application/pdf', size: 4, data: btoa('%PDF'), addedAt: '2026-12-01' }); w.patch('units', u.id, { attachments: ['f1'] }); w.node('hub:' + indexOf(p).harnesses[0].id, { x: 400, y: 400 }); }, 'semantic');
+  // hub yalnız çok uçlu kablajda var
+  const mh = indexOf(p).harnesses.find((x) => indexOf(p).endsOf(x.id).length > 2)!;
+  h.run('ek', (w) => { w.put('files', { id: 'f1', name: 'ds.pdf', mime: 'application/pdf', size: 4, data: btoa('%PDF'), addedAt: '2026-12-01' }); w.patch('units', u.id, { attachments: ['f1'] }); w.node('hub:' + mh.id, { x: 400, y: 400 }); }, 'semantic');
   const q = parseProjectText(serialize(p), 'x').project;
   assert.equal(q.files.f1.name, 'ds.pdf');
   assert.deepEqual(q.units[u.id].attachments, ['f1']);
   const s = buildScene(q, 'harness');
-  const hub = s.splices.find((x) => x.spliceId === 'hub:' + indexOf(q).harnesses[0].id)!;
+  const hub = s.splices.find((x) => x.spliceId === 'hub:' + mh.id)!;
   assert.deepEqual([hub.x, hub.y], [400, 400]);
 });
 
-test('harness map: her harness ucu bir dal, tümü rotalı, örtüşme 0; otomatik düzen kesişimi azaltır', () => {
+test('kablaj map: iki uçlu kablaj tek düz hat, çok uçlu kablajda her uç bir dal; tümü rotalı, örtüşme 0; otomatik düzen dönüşü azaltır', () => {
   const p = sampleAvionics(); const ix = indexOf(p);
   const s = buildScene(p, 'harness');
-  assert.equal(s.edges.length, Object.keys(p.harnessEnds).length);
-  assert.equal(s.splices.filter((x) => x.kind === 'hub').length, ix.harnesses.length);
+  const two = ix.harnesses.filter((h) => ix.endsOf(h.id).length === 2), multi = ix.harnesses.filter((h) => ix.endsOf(h.id).length > 2);
+  assert.ok(two.length > 0 && multi.length > 0);
+  assert.equal(s.edges.length, two.length + multi.reduce((n, h) => n + ix.endsOf(h.id).length, 0));
+  assert.equal(s.splices.filter((x) => x.kind === 'hub').length, multi.length);
+  // kablaj adı etiket olarak hattın üstünde (iki uçlu) ya da hub'ın üstünde (çok uçlu)
+  for (const h of two) assert.ok(s.labels.some((l) => l.text.startsWith(h.code)), h.code);
   assert.equal(s.unrouted.length, 0); assert.equal(s.overlapPx, 0);
   const q0 = routeQuality(p, 'harness');
   for (const [id, v] of Object.entries(autoLayoutPositions(p))) p.layout.units[id] = { ...p.layout.units[id], ...v };
   const q1 = routeQuality(p, 'harness');
   assert.equal(q1.unrouted, 0); assert.equal(q1.overlapPx, 0);
-  assert.ok(q1.crossings <= q0.crossings, `kesişim ${q0.crossings} → ${q1.crossings}`);
+  // otomatik düzen düz hat içindir: dönüş azalır, kesişim belirgin artmaz
+  assert.ok(q1.bends <= q0.bends, `dönüş ${q0.bends} → ${q1.bends}`);
+  assert.ok(q1.crossings <= Math.ceil(q0.crossings * 1.1), `kesişim ${q0.crossings} → ${q1.crossings}`);
   console.log(`  harness map: dönüş ${q0.avgBends} → ${q1.avgBends}, kesişim ${q0.crossings} → ${q1.crossings}`);
 });

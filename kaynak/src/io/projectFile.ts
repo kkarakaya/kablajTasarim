@@ -54,11 +54,11 @@ export function validate(p: Project): { project: Project; warnings: string[]; er
   for (const c of Object.values(p.connectors)) if (!p.units[c.unitId]) errors.push(`Connector ${c.label}: unit ${c.unitId} bulunamadı`);
   for (const pin of Object.values(p.pins)) if (!p.connectors[pin.connectorId]) errors.push(`Pin ${pin.cavity}: connector bulunamadı`);
   for (const w of Object.values(p.wires)) {
-    if (!p.harnesses[w.harnessId]) errors.push(`Wire ${w.number}: harness bulunamadı`);
+    if (!p.harnesses[w.harnessId]) errors.push(`Wire ${w.number}: kablaj bulunamadı`);
     if (!p.nets[w.netId]) { warnings.push(`Wire ${w.number}: net kaydı yoktu, oluşturuldu`); p.nets[w.netId] = { id: w.netId, label: `NET-${w.number}`, kind: 'unknown' }; }
     endOk(w.a, `Wire ${w.number} A`); endOk(w.b, `Wire ${w.number} B`);
   }
-  for (const e of Object.values(p.harnessEnds)) if (!p.connectors[e.connectorId] || !p.harnesses[e.harnessId]) errors.push(`Harness ucu ${e.branchCode}: referans hatası`);
+  for (const e of Object.values(p.harnessEnds)) if (!p.connectors[e.connectorId] || !p.harnesses[e.harnessId]) errors.push(`Kablaj ucu ${e.branchCode}: referans hatası`);
   return { project: p, warnings, errors };
 }
 

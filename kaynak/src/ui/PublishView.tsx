@@ -22,7 +22,7 @@ export function PublishView() {
       <section class="pubhero">
         <div>
           <h2 class="h2">Doküman paketi</h2>
-          <p class="muted">Aynı kaynak modelden ({modelHash(p)}): {VIEWS.length} mimari görünüm (SVG + A3 PDF), {ix.harnesses.length} harness için drawing PDF, wire list, BOM ve test procedure, proje BOM’u, ICD tablosu ve MANIFEST.</p>
+          <p class="muted">Aynı kaynak modelden ({modelHash(p)}): {VIEWS.length} mimari görünüm (SVG + A3 PDF), {ix.harnesses.length} kablaj için drawing PDF, wire list, BOM ve test procedure, proje BOM’u, ICD tablosu ve MANIFEST.</p>
           <div class="actions"><button class="btn primary big" onClick={() => downloadDocPackage()}>Doküman paketini indir (ZIP)</button>
             <button class="btn" onClick={() => set({ dialog: { kind: 'checks' } })}>Denetim {blocks ? <span class="chip err">{blocks} engel</span> : <span class="chip ok">engel yok</span>}{reviews > 0 && <span class="chip warn">{reviews} incele</span>}</button></div>
         </div>
@@ -42,9 +42,9 @@ export function PublishView() {
         <button class="btn" onClick={() => exportBom(null, 'xlsx')}>Proje BOM (XLSX)</button>
         <button class="btn" onClick={() => exportBom(null, 'csv')}>Proje BOM (CSV)</button>
       </div>
-      <h3 class="h3">Harness’lar — teknisyen için üretim paketleri</h3>
+      <h3 class="h3">Kablajlar — teknisyen için üretim paketleri</h3>
       <table class="maptable pubtable">
-        <thead><tr><th>Harness</th><th>Ad</th><th>Wire</th><th>Statü</th><th>Açık madde</th><th /></tr></thead>
+        <thead><tr><th>Kablaj</th><th>Ad</th><th>Wire</th><th>Statü</th><th>Açık madde</th><th /></tr></thead>
         <tbody>{ix.harnesses.map((h, i) => {
           const st = effectiveStatus(p, h.id); const it = openItems(p, h.id); const b = it.filter((x) => x.severity === 'block').length;
           return <tr>

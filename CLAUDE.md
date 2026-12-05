@@ -16,17 +16,19 @@ Demet, çevrimdışı çalışan bir aviyonik architecture ve harness (kablaj) t
 
 ## Terimler
 
-- Arayüzdeki terimler **İngilizce**: Unit, Connector, Pin, Wire, Harness, Branch, Splice, Hub, Net, Mating part, Device, Wire list, BOM, ICD, Test procedure, Schematic, Harness map, Inspector, Publish.
+- Arayüzdeki terimler **İngilizce**: Unit, Connector, Pin, Wire, Branch, Splice, Hub, Net, Mating part, Device, Wire list, BOM, ICD, Test procedure, Schematic, Inspector, Publish. **İstisna (2.2.0, kaan kararı):** “Harness” yerine her yerde **Kablaj** (Kablaj map, Kablajlar, kablajı…); sayıyla birlikte “N wire” yerine **“N hat”** (ör. “5 hat”). Kodda tür ve alan adları (`Harness`, `harnessId`) değişmez.
 - Türkçe yalnız açıklama cümlelerinde, uyarı gerekçelerinde, kod yorumlarında ve dokümanlarda kullanılır. Örnek: “A/J1/2 haberleşme, C/J1/2 güç. Hat türleri uyuşmuyor.”
-- Kimlik biçimleri: harness `W1…`, splice `SP1…`, branch çağrısı `D1…`, wire `W1-23`, uç `Unit/Connector/Cavity` (ör. `TST/J1/16`).
+- Kimlik biçimleri: kablaj (harness) `W1…`, splice `SP1…`, branch çağrısı `D1…`, wire `W1-23`, uç `Unit/Connector/Cavity` (ör. `TST/J1/16`).
 - Unit rolleri: `avionics`, `umbilical`, `test`. Sinyal türleri: `comm`, `power`, `ground`, `discrete`, `shield`, `analog`, `unknown`.
 
 ## Arayüz ve tasarım dili
 
-- 4 adımlı akış: **1 Units → 2 Schematic → 3 Harness → 4 Publish** (klavyede 1–4). Solda unit/harness ağacı, sağda bağlama duyarlı Inspector. Paneller genişletilebilir.
+- 4 adımlı akış: **1 Units → 2 Schematic → 3 Kablaj → 4 Publish** (klavyede 1–4). Solda unit/harness ağacı, sağda bağlama duyarlı Inspector. Paneller genişletilebilir.
 - Menüler, bağlam menüleri ve diyaloglar portal ile en üst katmanda açılır.
 - Renkler `kaynak/src/ui/app.css` `:root` değişkenlerinden gelir (`--primary`, `--ok/--warn/--err`, hat türleri `--comm/--power/--ground/--discrete/--shield`). Yeni sabit renk eklenmez; metin/zemin kontrastı ≥ 4,5:1.
 - Durum rozetleri: yeşil uyumlu, sarı eksik, kırmızı uyumsuz/engel.
+- Şemada hatlar daima düz (kesiksiz) çizgidir; hat türü yalnız renk ve kalınlıkla ayrışır, açıklaması gizlenebilir lejanttadır. Kablaj adı kutu değil, hattın üstünde etikettir.
+- Inspector içinde tıklanarak gidilen sayfada **Geri** düğmesi bulunur. Açılır listede üzerinde durulan nesne şemada vurgulanır.
 - Yazı tipi gömülü Noto Sans alt kümesi. Sheet metinlerinde ok ve geometrik simge glifleri kullanılmaz.
 - Çevrimdışı: CDN, uzak font ve telemetri kullanılmaz. CSP `connect-src 'none'` korunur.
 

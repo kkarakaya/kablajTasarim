@@ -1,10 +1,10 @@
 import { Txt } from './inputs';
-import { addConnector, breakoutNet, rewireEnd, sortedPinIds, updateWire } from '../model/commands';
+import { addConnector, rewireEnd, sortedPinIds, updateWire } from '../model/commands';
 import { formatLength, modelHash, parseDecimal } from '../model/project';
 import { Harness, HarnessEnd, Id, KIND_LABEL, STATE_LABEL, Wire } from '../model/types';
 import { checkPair } from '../rules/check';
 import { effectiveStatus, openItems } from '../rules/production';
-import { act, idx, S, sceneRef, select, set, toast, undo, useStore } from './store';
+import { act, idx, openMenu, peek, S, sceneRef, select, selectBack, set, toast, undo, useStore } from './store';
 import { useState } from 'preact/hooks';
 import { addUnitQuick } from './main';
 import { downloadDocPackage } from './Preview';
@@ -12,6 +12,9 @@ import { Icon } from './icons';
 import { deleteTarget, saveAsTemplate } from './actions';
 import { attachFile, detachFile, downloadFile, viewFile } from './files';
 import { connectorMate, mateCompat } from '../rules/mating';
+
+/** Inspector içinden gidilen seçim: Geri düğmesi önceki sayfaya döner */
+const nav = (sel: Parameters<typeof select>[0], opts: { focus?: boolean } = {}) => select(sel, { ...opts, push: true });
 
 export function primaryAction(): { label: string; run: () => void } | null {
   const p = S.project; if (!p) return null;
@@ -58,7 +61,10 @@ export function Inspector() {
   const p = s.project!;
   const sel = s.sel!;
   const ix = idx();
-  const close = <button class="btn insp-close" title="Kapat (Esc)" aria-label="Paneli kapat (Esc)" onClick={() => select(null)}><Icon n="close" /></button>;
+  const close = <>
+    <button class="btn insp-close" title="Kapat (Esc)" aria-label="Paneli kapat (Esc)" onClick={() => select(null)}><Icon n="close" /></button>
+    {s.selBack.length > 0 && <button class="btn insp-back" title="Önceki sayfaya dön" aria-label="Geri" onClick={selectBack}><Icon n="back" /><span>Geri</span></button>}
+  </>;
   const body = (() => {
     switch (sel.type) {
       case 'unit': {
@@ -66,7 +72,7 @@ export function Inspector() {
         return (<>
           <div class="insp-h">{close}<div class="kind">Unit</div><div class="title">{u.tag} · {u.name}</div>{u.templateRef && <div class="small muted">Şablon r{u.templateRef.rev}</div>}</div>
           <div class="insp-s"><h4>Connector’lar</h4>
-            {ix.connectors(u.id).map((c) => <div class="linkrow" role="button" tabIndex={0} onClick={() => select({ type: 'connector', id: c.id })}><b>{c.label}</b><span class="small muted">{ix.pins(c.id).length} pin · {ix.pins(c.id).filter((x) => ix.pinStatus(x.id) === 'connected').length} bağlı</span></div>)}
+            {ix.connectors(u.id).map((c) => <div class="linkrow" role="button" tabIndex={0} onClick={() => nav({ type: 'connector', id: c.id })} onMouseEnter={() => peek({ type: 'connector', id: c.id })} onMouseLeave={() => peek(null)}><b>{c.label}</b><span class="small muted">{ix.pins(c.id).length} pin · {ix.pins(c.id).filter((x) => ix.pinStatus(x.id) === 'connected').length} bağlı</span></div>)}
             {!ix.connectors(u.id).length && <div class="small muted">Henüz connector yok.</div>}
           </div>
           <Attachments kind="unit" id={u.id} />
@@ -83,14 +89,14 @@ export function Inspector() {
           <div class="insp-s"><h4>Pinler</h4><div class="actions"><span class="chip ok">{cnt('connected')} bağlı</span><span class="chip">{cnt('open')} açık</span><span class="chip warn">{cnt('reserved')} ayrılmış</span><span class="chip">{cnt('nc')} NC</span></div></div>
           <div class="insp-s"><h4>Parça</h4>
             <div class="linkrow" onClick={() => set({ dialog: { kind: 'catalog', connectorId: c.id, field: 'catalogPartId' } })}><span>Device side</span><span class="small">{dev?.partNumber ?? 'seçilmedi'}</span></div>
-            <div class="linkrow" onClick={() => set({ dialog: { kind: 'catalog', connectorId: c.id, field: 'matingPartId' } })}><span>Harness mating part’ı</span><span class="small">{mate?.partNumber ?? 'seçilmedi'}</span></div>
+            <div class="linkrow" onClick={() => set({ dialog: { kind: 'catalog', connectorId: c.id, field: 'matingPartId' } })}><span>Kablaj mating part’ı</span><span class="small">{mate?.partNumber ?? 'seçilmedi'}</span></div>
             {(dev || mate) && <div class="small muted" style="margin-top:4px">{[dev && `${dev.pinCount ?? '?'} pin`, (mate ?? dev)?.contactSize && `#${(mate ?? dev)!.contactSize}`, (mate ?? dev)?.awgMin && `AWG ${(mate ?? dev)!.awgMin}–${(mate ?? dev)!.awgMax}`, dev?.gender && `cihaz ${dev.gender}`, dev?.shellType].filter(Boolean).join(' · ')}</div>}
             <MateBadge connectorId={c.id} />
             {mate && <VerChips part={mate} />}
           </div>
           <Attachments kind="connector" id={c.id} />
-          <div class="insp-s"><h4>Harness’lar</h4>{(ix.endsByConnector.get(c.id) ?? []).map((e) => <div class="linkrow" onClick={() => select({ type: 'branch', id: e.id })}><span>{p.harnesses[e.harnessId]?.code}/{e.branchCode}</span><span class="small muted">{e.harnessLabel}</span></div>)}
-            {!(ix.endsByConnector.get(c.id) ?? []).length && <div class="small muted">Bağlı harness yok.</div>}</div>
+          <div class="insp-s"><h4>Kablajlar</h4>{(ix.endsByConnector.get(c.id) ?? []).map((e) => <div class="linkrow" onClick={() => nav({ type: 'branch', id: e.id })} onMouseEnter={() => peek({ type: 'branch', id: e.id })} onMouseLeave={() => peek(null)}><span>{p.harnesses[e.harnessId]?.code}/{e.branchCode}</span><span class="small muted">{e.harnessLabel}</span></div>)}
+            {!(ix.endsByConnector.get(c.id) ?? []).length && <div class="small muted">Bağlı kablaj yok.</div>}</div>
           <div class="insp-s actions">
             <button class="btn primary" onClick={() => set({ view: 'units' })}>Pinleri düzenle</button>
             <button class="btn danger" onClick={() => deleteTarget({ type: 'connector', id: c.id })}>Sil</button>
@@ -106,10 +112,10 @@ export function Inspector() {
         return (<>
           <div class="insp-h">{close}<div class="kind">Pin{sel.ids && sel.ids.length > 1 ? ` · ${sel.ids.length} seçili` : ''}</div><div class="title">{ix.pinPath(pin.id)}</div><div class="small">{pin.signal || '—'} · {KIND_LABEL[pin.kind]} · {STATE_LABEL[st]}</div></div>
           <div class="insp-s"><h4>Karşı uçlar</h4>
-            {others.map((o) => <div class="linkrow" role="button" tabIndex={0} onClick={() => select({ type: 'pin', id: o, ids: [o] }, { focus: true })}><b>{ix.pinPath(o)}</b><span class="small muted">{p.pins[o].signal}</span></div>)}
+            {others.map((o) => <div class="linkrow" role="button" tabIndex={0} onClick={() => nav({ type: 'pin', id: o, ids: [o] }, { focus: true })} onMouseEnter={() => peek({ type: 'pin', id: o, ids: [o] })} onMouseLeave={() => peek(null)}><b>{ix.pinPath(o)}</b><span class="small muted">{p.pins[o].signal}</span></div>)}
             {!others.length && <div class="small muted">Bağlı değil.</div>}
           </div>
-          {ws.length > 0 && <div class="insp-s"><h4>Wire’lar</h4>{ws.map((w) => <div class="linkrow" onClick={() => select({ type: 'wire', id: w.id })}><b>{ix.wireCode(w)}</b><span class="small muted">{ix.endPath(w.a)} → {ix.endPath(w.b)}</span></div>)}</div>}
+          {ws.length > 0 && <div class="insp-s"><h4>Wire’lar</h4>{ws.map((w) => <div class="linkrow" onClick={() => nav({ type: 'wire', id: w.id })} onMouseEnter={() => peek({ type: 'wire', id: w.id })} onMouseLeave={() => peek(null)}><b>{ix.wireCode(w)}</b><span class="small muted">{ix.endPath(w.a)} → {ix.endPath(w.b)}</span></div>)}</div>}
           <div class="insp-s"><h4>Ayrıntı</h4><div class="small muted">
             {pin.protocol && <div>Protokol: {pin.protocol}{pin.channel ? ` · kanal ${pin.channel}` : ''}</div>}
             {pin.polarity && <div>Polarite: {pin.polarity}</div>}
@@ -132,7 +138,7 @@ export function Inspector() {
         const ws = Object.values(p.wires).filter((w) => [w.a, w.b].some((e) => e.kind === 'splice' && e.spliceId === sp.id)).sort((a, b) => a.number - b.number);
         return (<>
           <div class="insp-h">{close}<div class="kind">Splice</div><div class="title">{p.harnesses[sp.harnessId]?.code}/{sp.code}</div><div class="small muted">Net: {ws[0] ? p.nets[ws[0].netId]?.label : '—'}</div></div>
-          <div class="insp-s"><h4>Segmentler ({ws.length})</h4>{ws.map((w) => <div class="linkrow" onClick={() => select({ type: 'wire', id: w.id })}><b>{ix.wireCode(w)}</b><span class="small muted">{ix.endPath(w.a)} → {ix.endPath(w.b)}</span></div>)}</div>
+          <div class="insp-s"><h4>Segmentler ({ws.length})</h4>{ws.map((w) => <div class="linkrow" onClick={() => nav({ type: 'wire', id: w.id })} onMouseEnter={() => peek({ type: 'wire', id: w.id })} onMouseLeave={() => peek(null)}><b>{ix.wireCode(w)}</b><span class="small muted">{ix.endPath(w.a)} → {ix.endPath(w.b)}</span></div>)}</div>
           <div class="insp-s actions"><button class="btn" onClick={() => set({ preview: { kind: 'harness', id: sp.harnessId, focus: sp.id } })}><Icon n="doc" />Drawing’de göster</button></div>
         </>);
       }
@@ -140,7 +146,7 @@ export function Inspector() {
         const parts = sel.id.split('|');
         const wires = Object.values(p.wires).filter((w) => w.harnessId === parts[0] && [w.a, w.b].every((e) => parts.includes(e.kind === 'pin' ? e.connectorId : e.spliceId)));
         return (<>
-          <div class="insp-h">{close}<div class="kind">Demet segmenti</div><div class="title">{p.harnesses[parts[0]]?.code ?? 'Arayüz'} · {wires.length} wire</div></div>
+          <div class="insp-h">{close}<div class="kind">Demet segmenti</div><div class="title">{p.harnesses[parts[0]]?.code ?? 'Arayüz'} · {wires.length} hat</div></div>
           <div class="insp-s"><h4>Bağlantılar</h4>{wires.sort((a, b) => a.number - b.number).map((w) => <WireEnds w={w} />)}
             {!wires.length && <EdgeConnections edgeId={sel.id} />}</div>
         </>);
@@ -150,8 +156,8 @@ export function Inspector() {
         const tr = ix.traceNet(n.id);
         return (<>
           <div class="insp-h">{close}<div class="kind">Elektriksel net</div><div class="title">{n.label}</div><div class="small muted">{KIND_LABEL[n.kind]}</div></div>
-          <div class="insp-s"><h4>Uçlar ({tr.pins.length})</h4>{tr.pins.map((id) => <div class="linkrow" onClick={() => select({ type: 'pin', id, ids: [id] }, { focus: true })}><b>{ix.pinPath(id)}</b></div>)}</div>
-          <div class="insp-s"><h4>Fiziksel segmentler ({tr.wires.length})</h4>{tr.wires.map((w) => <div class="linkrow" onClick={() => select({ type: 'wire', id: w.id })}><b>{ix.wireCode(w)}</b><span class="small muted">{ix.endPath(w.a)} → {ix.endPath(w.b)}</span></div>)}</div>
+          <div class="insp-s"><h4>Uçlar ({tr.pins.length})</h4>{tr.pins.map((id) => <div class="linkrow" onClick={() => nav({ type: 'pin', id, ids: [id] }, { focus: true })} onMouseEnter={() => peek({ type: 'pin', id, ids: [id] })} onMouseLeave={() => peek(null)}><b>{ix.pinPath(id)}</b></div>)}</div>
+          <div class="insp-s"><h4>Fiziksel segmentler ({tr.wires.length})</h4>{tr.wires.map((w) => <div class="linkrow" onClick={() => nav({ type: 'wire', id: w.id })} onMouseEnter={() => peek({ type: 'wire', id: w.id })} onMouseLeave={() => peek(null)}><b>{ix.wireCode(w)}</b><span class="small muted">{ix.endPath(w.a)} → {ix.endPath(w.b)}</span></div>)}</div>
         </>);
       }
       case 'part': {
@@ -175,7 +181,7 @@ export function VerChips({ part }: { part: { verification: Record<string, string
 /** Bir wire satırı: kod, iki uç ve uçları düzenlemek için wire'a geçiş */
 function WireEnds({ w }: { w: Wire }) {
   const ix = idx();
-  return <div class="linkrow" role="button" tabIndex={0} onClick={() => select({ type: 'wire', id: w.id })} onKeyDown={(e) => e.key === 'Enter' && select({ type: 'wire', id: w.id })} title="Uçları görmek ve değiştirmek için açın">
+  return <div class="linkrow" role="button" tabIndex={0} onClick={() => nav({ type: 'wire', id: w.id })} onMouseEnter={() => peek({ type: 'wire', id: w.id })} onMouseLeave={() => peek(null)} onKeyDown={(e) => e.key === 'Enter' && nav({ type: 'wire', id: w.id })} title="Uçları görmek ve değiştirmek için açın">
     <b>{ix.wireCode(w)}</b><span class="small muted">{ix.endPath(w.a)} → {ix.endPath(w.b)}</span><span class="small" style="margin-left:auto;color:var(--primary)">Düzenle</span>
   </div>;
 }
@@ -187,7 +193,7 @@ function EdgeConnections({ edgeId }: { edgeId: string }) {
   const e = sc?.edges.find((x) => x.id === edgeId);
   if (!e) return <div class="small muted">Bu architecture görünümünde bağlantı işlevsel arayüzdür; fiziksel wire’lar Physical görünümündedir.</div>;
   return <>
-    <div class="small muted" style="margin-bottom:4px">{e.netIds.length} net · {e.wireIds.length} wire. Uçları değiştirmek için wire’ı açın.</div>
+    <div class="small muted" style="margin-bottom:4px">{e.netIds.length} net · {e.wireIds.length} hat. Uçları değiştirmek için wire’ı açın.</div>
     {!e.netIds.length && e.wireIds.map((id) => p.wires[id] && <WireEnds w={p.wires[id]} />)}
     {e.netIds.map((n) => <div style="margin-bottom:6px">
       <div class="small"><b>{p.nets[n]?.label}</b> <span class="muted">{KIND_LABEL[p.nets[n]?.kind ?? 'unknown']}</span></div>
@@ -206,7 +212,7 @@ function EndEditor({ w, side }: { w: Wire; side: 'a' | 'b' }) {
   const [open, setOpen] = useState(false);
   const [conn, setConn] = useState<Id>(end.kind === 'pin' ? end.connectorId : '');
   const [pin, setPin] = useState<Id>('');
-  if (end.kind !== 'pin') return <div class="small muted" style="margin:2px 0 6px 18px">Splice ucu; branch düzenlemesi Harness adımındadır.</div>;
+  if (end.kind !== 'pin') return <div class="small muted" style="margin:2px 0 6px 18px">Splice ucu; branch düzenlemesi Kablaj adımındadır.</div>;
   if (!open) return <button class="btn ghost sm" style="margin:0 0 6px 18px" onClick={() => setOpen(true)}>{side.toUpperCase()} ucunu değiştir…</button>;
   const counter = other.kind === 'pin' ? [other.pinId] : ix.traceNet(w.netId).pins.filter((x) => x !== end.pinId);
   const verdictOf = (pid: Id) => {
@@ -227,15 +233,16 @@ function EndEditor({ w, side }: { w: Wire; side: 'a' | 'b' }) {
     if (r) { toast(`${ix.wireCode(w)} ${side.toUpperCase()} ucu ${idx().pinPath(pin)} oldu. Geri almak için Ctrl+Z.`, 'ok', { label: 'Geri al', run: undo }); setOpen(false); setPin(''); }
   };
   return <div class="endedit">
-    <label class="small muted" for={`ee-c-${side}`}>Connector</label>
-    <select id={`ee-c-${side}`} value={conn} onChange={(e) => { setConn((e.target as HTMLSelectElement).value); setPin(''); }}>
-      {conns.map((c) => <option value={c.id}>{ix.connectorPath(c.id)}</option>)}
-    </select>
-    <label class="small muted" for={`ee-p-${side}`}>Pin (cavity)</label>
-    <select id={`ee-p-${side}`} value={pin} onChange={(e) => setPin((e.target as HTMLSelectElement).value)}>
-      <option value="">Seçin…</option>
-      {pins.map((pid) => { const x = p.pins[pid]; const vv = verdictOf(pid); const used = ix.wiresOfPin(pid).filter((q) => q.id !== w.id).length; return <option value={pid} disabled={vv.v === 'block'}>{x.cavity} {x.signal ? '· ' + x.signal : ''}{used ? ' · dolu' : ''}{vv.v === 'block' ? ' · engel' : vv.v === 'review' ? ' · incele' : ''}</option>; })}
-    </select>
+    <span class="small muted">Connector</span>
+    <button type="button" class="pickbtn" aria-haspopup="menu" onClick={(e) => openMenu(e.currentTarget as Element, conns.map((c) => ({
+      label: ix.connectorPath(c.id), current: c.id === conn, peek: { type: 'connector', id: c.id }, run: () => { setConn(c.id); setPin(''); },
+    })), 260)}><span>{conn ? ix.connectorPath(conn) : 'Seçin…'}</span><Icon n="down" /></button>
+    <span class="small muted">Pin (cavity)</span>
+    <button type="button" class="pickbtn" aria-haspopup="menu" disabled={!conn} onClick={(e) => openMenu(e.currentTarget as Element, pins.map((pid) => {
+      const x = p.pins[pid]; const vv = verdictOf(pid); const used = ix.wiresOfPin(pid).filter((q) => q.id !== w.id);
+      return { label: `${x.cavity}${x.signal ? ' · ' + x.signal : ''}`, hint: [used.length ? 'dolu · ' + used.map((q) => ix.wireCode(q)).join(', ') : '', vv.v === 'block' ? 'engel' : vv.v === 'review' ? 'incele' : ''].filter(Boolean).join(' · '),
+        disabled: vv.v === 'block', current: pid === pin, tone: vv.v === 'review' ? 'warn' as const : undefined, peek: { type: 'pin' as const, id: pid, ids: [pid] }, run: () => setPin(pid) };
+    }), 300)}><span>{pin ? `${p.pins[pin].cavity}${p.pins[pin].signal ? ' · ' + p.pins[pin].signal : ''}` : 'Seçin…'}</span><Icon n="down" /></button>
     {chosen && chosen.v !== 'ok' && <div class={`finding ${chosen.v === 'block' ? 'block' : ''}`}>{chosen.msg}</div>}
     {chosen && chosen.v === 'ok' && <div class="small" style="color:var(--ok)">Kural denetimi uygun.</div>}
     <div class="actions"><button class="btn sm primary" style="height:30px" disabled={!pin || chosen?.v === 'block'} onClick={apply}>Uygula</button><button class="btn sm" onClick={() => { setOpen(false); setPin(''); }}>Vazgeç</button></div>
@@ -249,7 +256,7 @@ function WireInspector({ id, close }: { id: Id; close: any }) {
   const upd = (f: Partial<Wire>) => act('Wire düzenle', (wr) => updateWire(wr, id, f));
   const f = w.a.kind === 'pin' && w.b.kind === 'pin' ? checkPair(p, w.a.pinId, w.b.pinId, { ignoreWireId: w.id }).findings : [];
   const endRow = (e: Wire['a'], lbl: string) => (
-    <div class="linkrow" role="button" tabIndex={0} onClick={() => e.kind === 'pin' ? select({ type: 'pin', id: e.pinId, ids: [e.pinId] }, { focus: true }) : select({ type: 'splice', id: e.spliceId }, { focus: true })}>
+    <div class="linkrow" role="button" tabIndex={0} onClick={() => e.kind === 'pin' ? nav({ type: 'pin', id: e.pinId, ids: [e.pinId] }, { focus: true }) : nav({ type: 'splice', id: e.spliceId }, { focus: true })}>
       <span class="small muted">{lbl}</span><b>{ix.endPath(e)}</b><span class="small muted">{ix.branchOf(w.harnessId, e)?.branchCode ?? (e.kind === 'splice' ? 'splice' : '')}</span>
     </div>
   );
@@ -267,7 +274,7 @@ function WireInspector({ id, close }: { id: Id; close: any }) {
         <div class="small muted" style="margin-top:4px">Çaprazlama modelden doğrulanır: tek verici, aynı polarite ({drv.polarity}).</div></div>;
     })()}
     {tr.wires.length > 1 && <div class="insp-s"><h4>Aynı net: {tr.wires.length} segment, {tr.splices.length} splice</h4>
-      {tr.wires.map((x) => <div class="linkrow" style={x.id === id ? 'background:var(--sel)' : ''} onClick={() => select({ type: 'wire', id: x.id })}><b>{ix.wireCode(x)}</b><span class="small muted">{ix.endPath(x.a)} → {ix.endPath(x.b)}</span></div>)}
+      {tr.wires.map((x) => <div class="linkrow" style={x.id === id ? 'background:var(--sel)' : ''} onClick={() => nav({ type: 'wire', id: x.id })} onMouseEnter={() => peek({ type: 'wire', id: x.id })} onMouseLeave={() => peek(null)}><b>{ix.wireCode(x)}</b><span class="small muted">{ix.endPath(x.a)} → {ix.endPath(x.b)}</span></div>)}
       <div class="small muted" style="margin-top:6px">Tüm uçlar: {tr.pins.map((x) => ix.pinPath(x)).join(', ')}</div></div>}
     <div class="insp-s"><h4>Üretim verisi</h4>
       <Field id="w-type" label="Wire type" value={w.wireType ?? ''} placeholder="ör. M22759/16-20" onChange={(v) => upd({ wireType: v || undefined })} />
@@ -281,12 +288,6 @@ function WireInspector({ id, close }: { id: Id; close: any }) {
     <div class="insp-s actions">
       <button class="btn" onClick={() => traceWire(id)}><Icon n="trace" />Uçları izle</button>
       <button class="btn" onClick={() => set({ dialog: { kind: 'branch', wireId: id } })}>Branch ekle…</button>
-      {ix.units.filter((u) => u.role === 'umbilical' || u.role === 'test').map((u) => (
-        <button class="btn" title={`Bu neti ${u.tag} unit’inin ilk boş cavity'sine splice'lı dalla çıkarır${p.pins[(w.a as any).pinId]?.protocol === 'RS-422' ? '; RS-422 ucu alıcı olur' : ''}`}
-          onClick={() => { const r = act(`${u.tag} birimine çıkar`, (wr) => breakoutNet(wr, id, u.id)); if (r) { toast(`${ix.pinPath(r.pinId)} ucuna çıkarıldı (${p.harnesses[w.harnessId].code}/${r.splice.code}). Geri almak için Ctrl+Z.`); select({ type: 'pin', id: r.pinId, ids: [r.pinId] }); } }}>
-          {u.role === 'test' ? 'Test Connector’a çıkar' : 'Umbilical’a çıkar'} ({u.tag})
-        </button>
-      ))}
       <button class="btn" onClick={() => set({ preview: { kind: 'harness', id: w.harnessId, focus: id } })}><Icon n="doc" />Drawing’de göster</button>
     </div>
   </>);
@@ -295,17 +296,17 @@ function WireInspector({ id, close }: { id: Id; close: any }) {
 function HarnessInspector({ h, close }: { h: Harness; close: any }) {
   const s = useStore(); const p = s.project!; const ix = idx();
   if (!h) return null;
-  const upd = (f: Partial<Harness>) => act('Harness düzenle', (w) => w.patch('harnesses', h.id, f));
+  const upd = (f: Partial<Harness>) => act('Kablaj düzenle', (w) => w.patch('harnesses', h.id, f));
   const items = openItems(p, h.id);
   const st = effectiveStatus(p, h.id);
   const ws = ix.wiresOfHarness(h.id);
   return (<>
-    <div class="insp-h">{close}<div class="kind">Harness</div><div class="title">{h.code}</div><div class="small">{h.name}</div>
-      <div style="margin-top:6px" class="actions"><span class={`chip ${st.status === 'TASLAK' ? 'warn' : 'ok'}`}>{st.status}</span><span class="chip">{ws.length} wire · {ix.endsOf(h.id).length} branch · {ix.splicesOf(h.id).length} splice</span></div></div>
+    <div class="insp-h">{close}<div class="kind">Kablaj</div><div class="title">{h.code}</div><div class="small">{h.name}</div>
+      <div style="margin-top:6px" class="actions"><span class={`chip ${st.status === 'TASLAK' ? 'warn' : 'ok'}`}>{st.status}</span><span class="chip">{ws.length} hat · {ix.endsOf(h.id).length} branch · {ix.splicesOf(h.id).length} splice</span></div></div>
     <div class="insp-s actions">
       <button class="btn primary" onClick={() => set({ preview: { kind: 'harness', id: h.id } })}><Icon n="doc" />Drawing</button>
     </div>
-    <div class="insp-s"><h4>Branch’ler</h4>{ix.endsOf(h.id).map((e) => <div class="linkrow" onClick={() => select({ type: 'branch', id: e.id })}><b>{e.branchCode}</b><span>{ix.connectorPath(e.connectorId)}</span><span class="small muted">{formatLength(e.branchLengthMm ?? null)}</span></div>)}</div>
+    <div class="insp-s"><h4>Branch’ler</h4>{ix.endsOf(h.id).map((e) => <div class="linkrow" onClick={() => nav({ type: 'branch', id: e.id })} onMouseEnter={() => peek({ type: 'branch', id: e.id })} onMouseLeave={() => peek(null)}><b>{e.branchCode}</b><span>{ix.connectorPath(e.connectorId)}</span><span class="small muted">{formatLength(e.branchLengthMm ?? null)}</span></div>)}</div>
     <div class="insp-s"><h4>Kimlik</h4>
       <Field id="h-code" label="Kod" value={h.code} onChange={(v) => v.trim() && upd({ code: v.trim() })} />
       <Field id="h-name" label="Ad" value={h.name} onChange={(v) => upd({ name: v })} />
@@ -314,7 +315,7 @@ function HarnessInspector({ h, close }: { h: Harness; close: any }) {
       <Field id="h-rev" label="Revizyon" value={h.revision ?? ''} onChange={(v) => upd({ revision: v || undefined })} />
     </div>
     <div class="insp-s"><h4>Açık üretim maddeleri ({items.length})</h4>
-      {items.slice(0, 8).map((it) => <div class={`finding ${it.severity === 'block' ? 'block' : ''}`} role="button" tabIndex={0} style="cursor:pointer" onClick={() => it.refType === 'wire' ? select({ type: 'wire', id: it.refId }) : it.refType === 'branch' ? select({ type: 'branch', id: it.refId }) : null}>{it.text}</div>)}
+      {items.slice(0, 8).map((it) => <div class={`finding ${it.severity === 'block' ? 'block' : ''}`} role="button" tabIndex={0} style="cursor:pointer" onClick={() => it.refType === 'wire' ? nav({ type: 'wire', id: it.refId }) : it.refType === 'branch' ? nav({ type: 'branch', id: it.refId }) : null}>{it.text}</div>)}
       {items.length > 8 && <div class="small muted">… {items.length - 8} madde daha (drawing önizlemesinde tümü).</div>}
     </div>
   </>);
@@ -327,12 +328,12 @@ function BranchInspector({ e, close }: { e: HarnessEnd; close: any }) {
   const ws = ix.wiresOfHarness(e.harnessId).filter((w) => [w.a, w.b].some((x) => x.kind === 'pin' && x.connectorId === e.connectorId));
   const mate = e.matingPartId ?? p.connectors[e.connectorId]?.matingPartId;
   return (<>
-    <div class="insp-h">{close}<div class="kind">Harness branchı</div><div class="title">{p.harnesses[e.harnessId]?.code}/{e.branchCode}</div><div class="small">{e.harnessLabel} ↔ {ix.connectorPath(e.connectorId)}</div></div>
-    <div class="insp-s"><h4>Uçlar ({ws.length})</h4>{ws.map((w) => <div class="linkrow" onClick={() => select({ type: 'wire', id: w.id })}><b>{ix.wireCode(w)}</b><span class="small muted">{ix.endPath(w.a)} → {ix.endPath(w.b)}</span></div>)}</div>
+    <div class="insp-h">{close}<div class="kind">Kablaj branchı</div><div class="title">{p.harnesses[e.harnessId]?.code}/{e.branchCode}</div><div class="small">{e.harnessLabel} ↔ {ix.connectorPath(e.connectorId)}</div></div>
+    <div class="insp-s"><h4>Uçlar ({ws.length})</h4>{ws.map((w) => <div class="linkrow" onClick={() => nav({ type: 'wire', id: w.id })} onMouseEnter={() => peek({ type: 'wire', id: w.id })} onMouseLeave={() => peek(null)}><b>{ix.wireCode(w)}</b><span class="small muted">{ix.endPath(w.a)} → {ix.endPath(w.b)}</span></div>)}</div>
     <MateBadge connectorId={e.connectorId} endId={e.id} />
     <div class="insp-s"><h4>Fiziksel</h4>
       <Field id="b-code" label="Branch kodu" value={e.branchCode} onChange={(v) => v.trim() && upd({ branchCode: v.trim() })} />
-      <Field id="b-lbl" label="Harness etiketi" value={e.harnessLabel ?? ''} onChange={(v) => upd({ harnessLabel: v || undefined })} />
+      <Field id="b-lbl" label="Kablaj etiketi" value={e.harnessLabel ?? ''} onChange={(v) => upd({ harnessLabel: v || undefined })} />
       <div class="linkrow" onClick={() => set({ dialog: { kind: 'catalog', harnessEndId: e.id } })}><span>Mating part</span><span class="small">{mate ? p.catalog[mate]?.partNumber : 'seçilmedi'}</span></div>
       <Field id="b-len" label="Branch boyu (mm)" value={e.branchLengthMm === null || e.branchLengthMm === undefined ? '' : String(e.branchLengthMm).replace('.', ',')} placeholder="boş = ölçeksiz" onChange={(v) => upd({ branchLengthMm: parseDecimal(v) })} />
       <Field id="b-src" label="Boy kaynağı" value={e.lengthSource ?? ''} placeholder="belge, rev, sayfa" onChange={(v) => upd({ lengthSource: v || undefined })} />
