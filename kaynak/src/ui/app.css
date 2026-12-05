@@ -413,3 +413,50 @@ button.pinst{background:var(--ok-bg);font:inherit;font-size:12px;text-align:left
 @container (max-width:900px){.preview.embedded .top .hide-narrow{display:none}}
 @container (max-width:620px){.preview.embedded .top .lbl{display:none}}
 .stage .hit{vector-effect:non-scaling-stroke;stroke-width:14px}
+
+/* Schematic: serbest düzenleme, Snap, çoklu seçim, lejant, mini harita, ipucu */
+.schema.snap{background-image:none}
+.stage g.card{cursor:grab}
+.stage g.edge,.stage g.label{cursor:move}
+.stage g.card.msel .card-bg{stroke:var(--primary);stroke-width:2.5;stroke-dasharray:7 4}
+.stage.hovering g.edge:not(.hov) .line{opacity:.4}
+.stage g.edge.hov .line{stroke-width:3.5px}
+.stage.focusing g.edge:not(.focus) .line,.stage.focusing g.edge:not(.focus) .halo{opacity:.12}
+.stage.focusing g.label:not(.focus){opacity:.25}
+.stage g.conn.cmp-ok .conn-bg{fill:var(--ok-bg);stroke:var(--ok);stroke-width:2}
+.stage g.conn.cmp-warn .conn-bg{fill:var(--warn-bg);stroke:var(--warn);stroke-width:2}
+.stage g.conn.cmp-bad .conn-bg{fill:var(--err-bg);stroke:var(--err);stroke-width:2}
+.stage g.conn.cmp-none .conn-bg{stroke:var(--border-strong);stroke-width:1.6;stroke-dasharray:4 3}
+.stage .marquee{fill:var(--sel);fill-opacity:.55;stroke:var(--primary)}
+.btn.toggle.on,.canvas-tools .btn[aria-pressed=true]{background:var(--sel);border-color:#C9D7FA;color:var(--primary)}
+.chip.quality{height:30px;background:var(--surface)}
+.chip.quality b.better{color:var(--ok)}
+.chip.quality b.worse{color:var(--err)}
+.vsep{width:1px;align-self:stretch;background:var(--border);margin:4px 2px}
+.multi-bar{position:absolute;left:50%;top:60px;transform:translateX(-50%);display:flex;gap:2px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:4px 6px 4px 12px;box-shadow:var(--sh);z-index:5;max-width:calc(100% - 24px);overflow-x:auto}
+.multi-bar>*{flex:none}
+.legend{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:1px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:6px 8px;box-shadow:var(--sh);max-height:40%;overflow:auto;z-index:4}
+.legend .leg{display:flex;align-items:center;gap:8px;border:0;background:transparent;font-size:13px;padding:2px 6px;border-radius:6px;cursor:pointer;text-align:left}
+.legend .leg:hover{background:#F0F4F9}
+.legend .leg[aria-pressed=true]{background:var(--sel);color:var(--primary);font-weight:600}
+.legend .leg .muted{margin-left:auto;padding-left:8px}
+.minimap{position:absolute;right:12px;bottom:60px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:4px;box-shadow:var(--sh);z-index:4;cursor:pointer;line-height:0}
+.tip{position:absolute;z-index:30;max-width:300px;background:var(--surface);color:var(--text);border:1px solid var(--border-strong);border-radius:var(--r-sm);box-shadow:var(--sh);padding:6px 10px;font-size:13px;pointer-events:none;display:flex;flex-direction:column;gap:1px}
+.tip.ok{border-color:var(--ok);color:var(--ok)}
+.tip.review{border-color:var(--warn);color:var(--warn)}
+.tip.block{border-color:var(--err);color:var(--err)}
+.linkrow.blocked{opacity:.65}
+.btn.danger-solid{background:var(--err);border-color:var(--err);color:#fff;font-weight:600}
+.impact{margin:0 0 10px;padding-left:20px;line-height:1.6}
+.insp-close{float:right;width:32px;height:32px;padding:0;justify-content:center;border:1px solid var(--border);background:var(--surface);margin:-4px -6px 0 8px}
+.insp-close:hover{background:var(--err-bg);border-color:#F1C1C6;color:var(--err)}
+.insp-h{position:sticky;top:0;background:var(--surface);z-index:2}
+.endedit{border:1px solid var(--border);border-radius:var(--r-sm);padding:8px;margin:6px 0;background:#F7F9FC;display:flex;flex-direction:column;gap:6px}
+.endedit select{height:32px}
+@container (max-width:900px){.legend{display:none}.minimap{display:none}}
+.legend{max-width:340px}
+.legend .leg-h{display:flex;justify-content:space-between;gap:12px;border:0;background:transparent;font-size:12px;color:var(--text2);padding:0 4px 2px;cursor:pointer}
+.legend .leg-list{display:flex;flex-direction:column;gap:1px}
+.legend.compact .leg-list{flex-direction:row;flex-wrap:wrap}
+.legend.compact .leg{padding:2px 5px;gap:4px}
+.schema svg.stage{user-select:none;-webkit-user-select:none}

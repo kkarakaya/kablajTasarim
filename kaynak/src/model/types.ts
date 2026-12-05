@@ -187,6 +187,18 @@ export interface UnitTemplate {
 }
 
 export interface UnitLayout { x: number; y: number; pinned?: boolean }
+/** Elle verilen hat güzergâhı (görünüm:kenar anahtarı → dik açılı nokta listesi, port uçları dahil) */
+export type ManualRoute = { x: number; y: number }[];
+/** Yalnız çizim katmanı: elle güzergâh, etiket kayması, connector tarafı. Model anlamını değiştirmez. */
+export interface ViewLayout {
+  routes?: Record<string, ManualRoute>;
+  labels?: Record<string, { dx: number; dy: number }>;
+  /** Connector port tarafı: -1 sol, 1 sağ; yoksa otomatik (karşı uca göre) */
+  sides?: Record<Id, 1 | -1>;
+  /** Çizim bayrakları: snap = 16 px ızgaraya yapıştırma (ekran, dışa aktarım ve PDF aynı ızgarayı kullanır) */
+  flags?: { snap?: boolean };
+}
+export type ViewLayoutKind = keyof ViewLayout;
 
 export interface Project {
   format: typeof FORMAT;
@@ -212,7 +224,7 @@ export interface Project {
   /** Gömülü dosyalar (datasheet vb.). Proje dosyasıyla taşınır. */
   files: Record<Id, Attachment>;
   rulePack: RulePack;
-  layout: { units: Record<Id, UnitLayout>; nodes?: Record<Id, { x: number; y: number }> };
+  layout: { units: Record<Id, UnitLayout>; nodes?: Record<Id, { x: number; y: number }> } & ViewLayout;
   settings: { importMappings: Record<string, Record<string, string>>; logoDataUrl?: string; sheetTemplate?: string };
   importLog?: { from: string; at: string; warnings: string[] }[];
 }

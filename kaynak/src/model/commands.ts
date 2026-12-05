@@ -66,6 +66,7 @@ export function deleteConnector(w: Writer, id: Id) {
   for (const pin of Object.values(w.p.pins)) if (pin.connectorId === id) deletePin(w, pin.id);
   for (const e of Object.values(w.p.harnessEnds)) if (e.connectorId === id) w.del('harnessEnds', e.id);
   w.del('connectors', id);
+  if (w.p.layout.sides?.[id]) w.view('sides', id, undefined);
 }
 
 export type PinInput = Partial<Omit<Pin, 'id' | 'connectorId'>> & { cavity: string };
@@ -216,6 +217,38 @@ export function connectPairs(w: Writer, harnessId: Id, pairs: { a: Id; b: Id }[]
 }
 
 export function updateWire(w: Writer, id: Id, fields: Partial<Wire>) { w.patch<Wire>('wires', id, fields); }
+
+/**
+ * Wire'ın bir ucunu başka bir pine taşır. Karşı uçla kural denetimi yapılır; engel varsa işlem yapılmaz (BlockedError).
+ * Yeni connector için harness ucu (branch) oluşturulur, eski connector'da wire kalmadıysa eski uç kaldırılır.
+ */
+export function rewireEnd(w: Writer, wireId: Id, side: 'a' | 'b', pinId: Id): Wire {
+  const p = w.p;
+  const wire = p.wires[wireId];
+  if (!wire) throw new Error('Wire bulunamadı.');
+  const old = wire[side], other = side === 'a' ? wire.b : wire.a;
+  if (old.kind === 'pin' && old.pinId === pinId) return wire;
+  const pin = p.pins[pinId];
+  if (!pin) throw new Error('Pin bulunamadı.');
+  if (other.kind === 'pin' && other.pinId === pinId) throw new BlockedError([{ ruleId: 'R-SAME', verdict: 'block', a: '', b: '', message: 'Wire’ın iki ucu aynı pine bağlanamaz.', inputs: {} }]);
+  const idx = indexOf(p);
+  const counter = other.kind === 'pin' ? [other.pinId] : idx.traceNet(wire.netId).pins.filter((x) => !(old.kind === 'pin' && x === old.pinId));
+  for (const o of counter) {
+    const r = checkPair(p, pinId, o, { ignoreWireId: wireId, viaSplice: other.kind === 'splice' });
+    const blocks = r.findings.filter((f) => f.verdict === 'block');
+    if (blocks.length) throw new BlockedError(blocks);
+  }
+  const c = p.connectors[pin.connectorId];
+  ensureHarnessEnd(w, wire.harnessId, c.id);
+  const next = w.patch<Wire>('wires', wireId, { [side]: { kind: 'pin', unitId: c.unitId, connectorId: c.id, pinId } } as Partial<Wire>);
+  if (old.kind === 'pin' && old.connectorId !== c.id) {
+    const still = Object.values(p.wires).some((x) => x.harnessId === wire.harnessId && [x.a, x.b].some((e) => e.kind === 'pin' && e.connectorId === old.connectorId));
+    if (!still) for (const he of Object.values(p.harnessEnds)) if (he.harnessId === wire.harnessId && he.connectorId === old.connectorId) w.del('harnessEnds', he.id);
+  }
+  // indeks bir sonraki sorgu için güncellensin
+  p.modelRev++;
+  return next;
+}
 
 /** Harness'ı tüm wire, splice ve uçlarıyla sil (pinler ve unit'ler kalır). */
 export function deleteHarness(w: Writer, harnessId: Id) {

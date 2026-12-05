@@ -342,6 +342,7 @@ function useGlobalKeys() {
         if (S.dialog) { set({ dialog: null }); return; }
         if (S.preview) { set({ preview: null }); return; }
         if (S.connectFrom) { set({ connectFrom: null }); return; }
+        if (S.multi.length) { set({ multi: [] }); return; }
         if (!typing && S.sel) { select(null); return; }
       }
       if (typing) return;
@@ -360,6 +361,7 @@ function useGlobalKeys() {
         if (u) select({ type: 'unit', id: u.id });
         return;
       }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && S.view === 'schema' && S.multi.length > 1) { e.preventDefault(); countOp('key', 'Delete'); deleteTarget({ type: 'unit', id: S.multi[0], ids: [...S.multi] }); return; }
       if ((e.key === 'Delete' || e.key === 'Backspace') && S.sel) { e.preventDefault(); countOp('key', 'Delete'); deleteTarget(S.sel); return; }
     };
     window.addEventListener('keydown', h);

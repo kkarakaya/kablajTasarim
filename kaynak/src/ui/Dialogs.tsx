@@ -12,10 +12,10 @@ import { DEFAULT_WIRES } from '../model/project';
 import { downloadDocPackage } from './Preview';
 import { CatalogPart, Id, KIND_LABEL, Project } from '../model/types';
 import { checkPair, RULE_TEXT } from '../rules/check';
-import { evaluateRow, MappingRow, suggestMapping } from '../rules/suggest';
+import { connectorCompat, evaluateRow, MappingRow, suggestMapping } from '../rules/suggest';
 import { previewCatalogImport, parseDelimited } from '../io/table';
 import { readXlsx } from '../export/xlsx';
-import { act, idx, openProject, pickFile, projectChecks, S, select, set, toast, useStore } from './store';
+import { act, Dialog, idx, openProject, pickFile, projectChecks, S, select, set, toast, useStore } from './store';
 import { PasteMapping } from './UnitsView';
 import { VerChips } from './Inspector';
 
@@ -51,6 +51,7 @@ export function Dialogs() {
     case 'help': return wrap('Kısayollar ve yardım', <Help />, true);
     case 'autoConnect': return wrap('Otomatik bağla', <AutoConnect />);
     case 'checks': return wrap('Denetim', <Checks />);
+    case 'confirm': return wrap(d.title, <ConfirmDialog d={d} />, true);
     default: return null;
   }
 }
@@ -306,14 +307,34 @@ function ConnectPin({ pinId }: { pinId: Id }) {
   </>);
 }
 
+function ConfirmDialog({ d }: { d: Extract<Dialog, { kind: 'confirm' }> }) {
+  return (<div class="dlg-b">
+    <p style="margin-top:0">{d.text}</p>
+    {d.items.length > 0 && <ul class="impact">{d.items.map((x) => <li>{x}</li>)}</ul>}
+    <p class="small muted">İşlem geri alınabilir (Ctrl+Z).</p>
+    <div class="actions" style="justify-content:flex-end">
+      <button class="btn" onClick={() => set({ dialog: null })}>Vazgeç</button>
+      <button class={`btn ${d.danger ? 'danger-solid' : 'primary'}`} autoFocus onClick={() => { set({ dialog: null }); d.run(); }}>{d.okLabel}</button>
+    </div>
+  </div>);
+}
+
 function PickConnector({ src }: { src: Id }) {
   const p = S.project!; const ix = idx();
   const [q, setQ] = useState('');
   const all = Object.values(p.connectors).filter((c) => c.id !== src && (!q || ix.connectorPath(c.id).toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr'))));
   return (<div class="dlg-b">
     <input autoFocus aria-label="Connector ara" placeholder="Connector ara: B/J1" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} style="width:100%;height:36px;border:1px solid var(--border);border-radius:8px;padding:0 10px;margin-bottom:8px"
-      onKeyDown={(e) => { if (e.key === 'Enter' && all[0]) set({ dialog: { kind: 'mapping', left: src, right: all[0].id } }); }} />
-    {all.slice(0, 60).map((c) => <div class="linkrow" role="button" tabIndex={0} onClick={() => set({ dialog: { kind: 'mapping', left: src, right: c.id } })} onKeyDown={(e) => e.key === 'Enter' && set({ dialog: { kind: 'mapping', left: src, right: c.id } })}><b>{ix.connectorPath(c.id)}</b><span class="small muted">{p.units[c.unitId].name} · {ix.pins(c.id).length} pin</span></div>)}
+      onKeyDown={(e) => { if (e.key === 'Enter' && all[0] && connectorCompat(p, src, all[0].id).verdict !== 'block') set({ dialog: { kind: 'mapping', left: src, right: all[0].id } }); }} />
+    {all.slice(0, 60).map((c) => {
+      // hata önleme: kurulabilir pin çifti olmayan hedef seçilemez, gerekçesi yazılır
+      const cp = connectorCompat(p, src, c.id);
+      const go = () => { if (cp.verdict === 'block') { toast('Engel: ' + cp.text, 'err'); return; } set({ dialog: { kind: 'mapping', left: src, right: c.id } }); };
+      return <div class={`linkrow ${cp.verdict === 'block' ? 'blocked' : ''}`} role="button" tabIndex={0} aria-disabled={cp.verdict === 'block'} title={cp.text} onClick={go} onKeyDown={(e) => e.key === 'Enter' && go()}>
+        <b>{ix.connectorPath(c.id)}</b><span class="small muted">{p.units[c.unitId].name} · {ix.pins(c.id).length} pin</span>
+        <span class={`chip ${cp.verdict === 'ok' ? 'ok' : cp.verdict === 'review' ? 'warn' : cp.verdict === 'block' ? 'err' : ''}`} style="margin-left:auto">{cp.verdict === 'ok' ? 'Uygun' : cp.verdict === 'review' ? 'İncele' : cp.verdict === 'block' ? 'Engel' : 'Elle'}</span>
+      </div>;
+    })}
   </div>);
 }
 
@@ -452,12 +473,14 @@ function Help() {
   const rows: [string, string][] = [
     ['Ctrl+S', 'Kaydet (Ctrl+Shift+S farklı kaydet)'], ['Ctrl+K / Ctrl+F', 'Projede ara'], ['Ctrl+Z / Ctrl+Y', 'Geri al / yinele'],
     ['Ctrl+C / Ctrl+V', 'Seçili unit’i kopyala / yapıştır'], ['Delete', 'Seçimi sil (geri alınabilir)'], ['Esc', 'Pencere, önizleme veya seçimi kapat'],
-    ['Şema: Tab', 'Units arasında dolaş'], ['Şema: ok tuşları', 'Seçili unit’i taşı (Shift: 40 px)'], ['Şema: Enter', 'Seçili unit’i düzenle'],
-    ['Şema: F, +, −', 'Sığdır, yakınlaştır, uzaklaştır'], ['Şema: Shift+tık', 'Seçili connector’ı tıklanan connector’a bağla'],
+    ['Şema: Tab', 'Units arasında dolaş'], ['Şema: ok tuşları', 'Seçili unit(ler)i bir ızgara adımı taşı (Shift: 5 adım)'], ['Şema: Enter', 'Seçili unit’i düzenle'],
+    ['Şema: F, +, −', 'Sığdır, yakınlaştır, uzaklaştır'], ['Şema: Shift+tık', 'Seçili connector’ı tıklanan connector’a bağla; unit’te çoklu seçime ekle'],
+    ['Şema: G', 'Snap aç/kapat (16 px ızgara)'], ['Şema: Shift+sürükle', 'Kutu seçimi (boş alanda)'], ['Şema: Ctrl+A', 'Görünümdeki tüm unit’leri seç'],
+    ['Şema: hattı sürükle', 'Segmenti aşağı/yukarı (sağa/sola) kaydır; sağ tık → Güzergâhı otomatiğe döndür'], ['Şema: etiketi sürükle', 'Hat etiketini taşı'],
     ['Pin tablosu: Enter/↓ ↑', 'Aynı sütunda alt/üst satır'], ['Pin tablosu: Ctrl+V', 'Excel’den çok satır/sütun yapıştır'],
   ];
   return <div class="dlg-b">{rows.map(([k, v]) => <div class="linkrow"><span class="kbd" style="font-size:13px">{k}</span><span>{v}</span></div>)}
-    <p class="small muted">Her sürükle-bırak işleminin tıklama karşılığı vardır: unit taşıma için ok tuşları, connector bağlama için “Bağla…”.</p></div>;
+    <p class="small muted">Her sürükle-bırak işleminin tıklama karşılığı vardır: unit taşıma için ok tuşları, connector bağlama için “Bağla…”, port tarafı ve güzergâh sıfırlama için sağ tık menüsü.</p></div>;
 }
 
 /** Ekli dosya görüntüleyici: PDF ve görseller uygulama içinde. */

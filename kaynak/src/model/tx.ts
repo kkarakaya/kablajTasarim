@@ -1,4 +1,4 @@
-import { Collection, Id, Project, UnitLayout } from './types';
+import { Collection, Id, Project, UnitLayout, ViewLayoutKind } from './types';
 
 /**
  * Tek tutarlı işlem (transaction). Her değişiklik önceki değeriyle kaydedilir.
@@ -8,7 +8,7 @@ import { Collection, Id, Project, UnitLayout } from './types';
 type MetaKey = 'name' | 'number' | 'revision' | 'rulePack' | 'settings';
 
 export interface Change {
-  coll: Collection | '$layout' | '$node' | '$meta';
+  coll: Collection | '$layout' | '$node' | '$meta' | '$view';
   id: string;
   before: unknown;
   after: unknown;
@@ -61,6 +61,12 @@ export class Writer {
     this.record('$node', id, map[id], pos);
     if (pos) map[id] = pos; else delete map[id];
   }
+  /** Çizim katmanı kaydı (elle güzergâh, etiket kayması, connector tarafı). undefined siler. */
+  view(kind: ViewLayoutKind, key: string, value: unknown) {
+    const map = ((this.p.layout as any)[kind] ??= {}) as Record<string, unknown>;
+    this.record('$view', kind + '\u0001' + key, map[key], value);
+    if (value === undefined) delete map[key]; else map[key] = value;
+  }
   meta<K extends MetaKey>(key: K, value: Project[K]) {
     this.record('$meta', key, this.p[key], value);
     (this.p as any)[key] = value;
@@ -73,6 +79,7 @@ function applySide(p: Project, changes: Change[], side: 'before' | 'after') {
     const v = c[side];
     if (c.coll === '$meta') (p as any)[c.id] = v;
     else if (c.coll === '$node') { const m = (p.layout.nodes ??= {}); if (v) m[c.id] = v as { x: number; y: number }; else delete m[c.id]; }
+    else if (c.coll === '$view') { const [kind, key] = c.id.split('\u0001'); const m = ((p.layout as any)[kind] ??= {}); if (v === undefined) delete m[key]; else m[key] = v; }
     else if (c.coll === '$layout') { if (v) p.layout.units[c.id] = v as UnitLayout; else delete p.layout.units[c.id]; }
     else { const map = p[c.coll] as Record<string, unknown>; if (v === undefined) delete map[c.id]; else map[c.id] = v; }
   }
