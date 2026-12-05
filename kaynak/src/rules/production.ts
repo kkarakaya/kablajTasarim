@@ -11,11 +11,11 @@ export function openItems(p: Project, harnessId: Id): OpenItem[] {
   const h = p.harnesses[harnessId];
   const out: OpenItem[] = [];
   if (!h) return out;
-  if (!h.partNumber) out.push({ id: 'pn', severity: 'block', text: `${h.code}: harness parça numarası girilmemiş.`, refType: 'harness', refId: h.id });
+  if (!h.partNumber) out.push({ id: 'pn', severity: 'block', text: `${h.code}: kablaj parça numarası girilmemiş.`, refType: 'harness', refId: h.id });
   for (const e of idx.endsOf(h.id)) {
     const c = p.connectors[e.connectorId];
     const mate = e.matingPartId ?? c?.matingPartId;
-    if (!mate) out.push({ id: 'mate-' + e.id, severity: 'block', text: `${h.code}/${e.branchCode} (${idx.connectorPath(e.connectorId)}): harness mating part’ı seçilmemiş.`, refType: 'branch', refId: e.id });
+    if (!mate) out.push({ id: 'mate-' + e.id, severity: 'block', text: `${h.code}/${e.branchCode} (${idx.connectorPath(e.connectorId)}): kablaj mating part’ı seçilmemiş.`, refType: 'branch', refId: e.id });
     const part = mate ? p.catalog[mate] : undefined;
     if (part && part.verification.partNumber !== 'verified') out.push({ id: 'pnv-' + e.id, severity: 'review', text: `${part.partNumber}: parça numarası kaynağa göre doğrulanmamış.`, refType: 'branch', refId: e.id });
     if (!part?.face || part.verification.face !== 'verified') out.push({ id: 'face-' + e.id, severity: 'review', text: `${h.code}/${e.branchCode}: doğrulanmış connector yüzü yok; pin listesi kullanılıyor.`, refType: 'branch', refId: e.id });

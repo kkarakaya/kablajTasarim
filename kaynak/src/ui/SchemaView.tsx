@@ -1,14 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { KIND_STYLE, sceneToSvg } from '../drawing/sceneSvg';
+import { sceneToSvg } from '../drawing/sceneSvg';
 import { Id, KIND_LABEL } from '../model/types';
 import { natCmp } from '../model/index';
 import { buildScene, Card, CARD_W, moveSegment, nodeName, routeKey, Scene, SceneScope, stubPx, VIEW_LABEL, ViewKind } from '../route/schematic';
 import { Pt, segmentHitsRect } from '../route/router';
-import { freeOffset, overlaps, Quality, qualityScore, reduceCrossings, sceneQuality } from '../route/optimize';
+import { bendScore, freeOffset, overlaps, Quality, qualityScore, reduceBends, reduceCrossings, sceneQuality } from '../route/optimize';
 import { ConnectorCompat, connectorCompat } from '../rules/suggest';
 import { act, Camera, countOp, idx, openMenu, redo, S, sceneRef, schemaGrid, select, set, toast, undo, useStore } from './store';
 import { Icon } from './icons';
-import { contextItems, layoutAct, runAutoLayout, toggleSnap } from './actions';
+import { contextItems, layoutAct, runAutoLayout, toggleBranches, toggleConnectors, toggleSnap } from './actions';
 
 let lastFitKey = '';
 let measureCtx: CanvasRenderingContext2D | null = null;
@@ -34,15 +34,15 @@ function ScopePicker() {
   const count = (id: string) => ix.units.filter((u) => u.subsystemId === id).length;
   return (
     <div class="uview"><div class="emptystate" style="max-width:720px">
-      <h2>Büyük proje: {ix.units.length} unit, {ix.harnesses.length} harness</h2>
-      <p>Şema bir alt sistem veya harness kapsamında açılır. Tam model indekslidir; arama tüm projeyi kapsar.</p>
+      <h2>Büyük proje: {ix.units.length} unit, {ix.harnesses.length} kablaj</h2>
+      <p>Şema bir alt sistem veya kablaj kapsamında açılır. Tam model indekslidir; arama tüm projeyi kapsar.</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;text-align:left">
         {subs.map((x) => <button class="btn" style="justify-content:space-between" onClick={() => set({ schemaScope: { subsystemId: x.id }, fitRequest: S.fitRequest + 1 })}><span>{x.name}</span><span class="small muted">{count(x.id)} unit</span></button>)}
       </div>
-      {!subs.length && <p class="small">Alt sistem tanımlı değil. Harness seçerek kapsamı daraltın.</p>}
-      <p class="small muted" style="margin-top:12px">Harness kapsamı: soldan bir harness seçip “Drawing” veya şema kapsamından harness seçin.</p>
-      <select aria-label="Harness kapsamı" onChange={(e) => { const v = (e.target as HTMLSelectElement).value; if (v) set({ schemaScope: { harnessId: v }, fitRequest: S.fitRequest + 1 }); }}>
-        <option value="">Harness seçin…</option>{ix.harnesses.slice(0, 2000).map((h) => <option value={h.id}>{h.code} — {h.name}</option>)}
+      {!subs.length && <p class="small">Alt sistem tanımlı değil. Kablaj seçerek kapsamı daraltın.</p>}
+      <p class="small muted" style="margin-top:12px">Kablaj kapsamı: soldan bir kablaj seçip “Drawing” veya şema kapsamından kablaj seçin.</p>
+      <select aria-label="Kablaj kapsamı" onChange={(e) => { const v = (e.target as HTMLSelectElement).value; if (v) set({ schemaScope: { harnessId: v }, fitRequest: S.fitRequest + 1 }); }}>
+        <option value="">Kablaj seçin…</option>{ix.harnesses.slice(0, 2000).map((h) => <option value={h.id}>{h.code} — {h.name}</option>)}
       </select>
     </div></div>
   );
@@ -147,6 +147,33 @@ function SchemaCanvas() {
       }
     }
   }, [s.sel, svg, s.connectFrom, multi]);
+
+  // Açılır listede / Inspector satırında üzerinde durulan nesne: şemada geçici vurgu (seçim değişmez)
+  useEffect(() => {
+    const g = gRef.current; if (!g) return;
+    g.querySelectorAll('.peek').forEach((el) => el.classList.remove('peek'));
+    const stage = g.ownerSVGElement!;
+    stage.classList.remove('peeking');
+    const pk = s.peek; if (!pk) return;
+    const ix = idx();
+    const add = (q: string) => g.querySelectorAll(q).forEach((el) => el.classList.add('peek'));
+    const conn = (cId: Id) => { add(`[data-conn="${cId}"]`); if (scene.compact || !g.querySelector(`[data-conn="${cId}"]`)) add(`[data-unit="${p.connectors[cId]?.unitId}"]`); };
+    let wires: Id[] = [];
+    if (pk.type === 'unit') add(`[data-unit="${pk.id}"]`);
+    if (pk.type === 'connector') conn(pk.id);
+    if (pk.type === 'pin') { const pin = p.pins[pk.id]; if (pin) conn(pin.connectorId); wires = ix.wiresOfPin(pk.id).map((w) => w.id); }
+    if (pk.type === 'wire') { const w = p.wires[pk.id]; if (w) { wires = [w.id]; for (const e of [w.a, w.b]) if (e.kind === 'pin') conn(e.connectorId); } }
+    if (pk.type === 'net') wires = ix.traceNet(pk.id).wires.map((w) => w.id);
+    if (pk.type === 'harness') { wires = ix.wiresOfHarness(pk.id).map((w) => w.id); add(`[data-hub="${pk.id}"]`); }
+    if (pk.type === 'branch') { const e = p.harnessEnds[pk.id]; if (e) { conn(e.connectorId); wires = ix.wiresOfHarness(e.harnessId).filter((w) => [w.a, w.b].some((x) => x.kind === 'pin' && x.connectorId === e.connectorId)).map((w) => w.id); } }
+    if (pk.type === 'splice') add(`[data-splice="${pk.id}"]`);
+    if (wires.length) {
+      const ws = new Set(wires);
+      let any = false;
+      for (const e of scene.edges) if (e.wireIds.some((id) => ws.has(id))) { add(`[data-edge="${CSS.escape(e.id)}"]`); any = true; }
+      stage.classList.toggle('peeking', any);
+    }
+  }, [s.peek, svg]);
 
   // Hover: üzerine gelinen hattın tüm neti vurgulanır
   useEffect(() => {
@@ -332,7 +359,7 @@ function SchemaCanvas() {
       if (d.moved) {
         countOp('drag', 'düğüm taşı');
         const dx = (e.clientX - d.sx) / cam.k, dy = (e.clientY - d.sy) / cam.k;
-        layoutAct(d.nodeId.startsWith('hub:') ? 'Harness konumu' : 'Splice konumu', (w) => w.node(d.nodeId, { x: snapG(d.ox + dx), y: snapG(d.oy + dy) }));
+        layoutAct(d.nodeId.startsWith('hub:') ? 'Kablaj konumu' : 'Splice konumu', (w) => w.node(d.nodeId, { x: snapG(d.ox + dx), y: snapG(d.oy + dy) }));
         return;
       }
       clickAt(t, e);
@@ -425,7 +452,9 @@ function SchemaCanvas() {
     if (conn) select({ type: 'connector', id: conn });
     else if (edge) {
       const ed = scene.edges.find((x) => x.id === edge);
-      if (ed && ed.wireIds.length === 1) select({ type: 'wire', id: ed.wireIds[0] }); else select({ type: 'edge', id: edge });
+      // kablaj haritasında hat bir kablajı temsil eder: kablaj açılır
+      if (ed && scene.view === 'harness' && ed.harnessId) select({ type: 'harness', id: ed.harnessId });
+      else if (ed && ed.wireIds.length === 1) select({ type: 'wire', id: ed.wireIds[0] }); else select({ type: 'edge', id: edge });
     } else if (hub) { if (e.detail >= 2) set({ view: 'harness' }); select({ type: 'harness', id: hub }); }
     else if (splice) select({ type: 'splice', id: splice });
     else if (unit) select({ type: 'unit', id: unit });
@@ -534,11 +563,34 @@ function SchemaCanvas() {
     }, 30);
   }
 
+  /** Dönüşleri azalt: kartları hizala, kartı uzat, bağlantı noktalarını kaydır; tek adımda geri alınır */
+  function runBends() {
+    if (busy) return;
+    setBusy(true);
+    toast('Daha düz hatlar için yerleşim aranıyor…');
+    setTimeout(() => {
+      try {
+        const v = S.schemaView;
+        const r = reduceBends(p, v, scope, {}, 2500);
+        const nPos = Object.keys(r.positions).length, nGap = Object.keys(r.rowGap).length, nOff = Object.keys(r.portOff).length;
+        const flagChange = r.alignSplices !== !!p.layout.flags?.alignSplices;
+        if (!r.improved || bendScore(r.after) >= bendScore(r.before) || (!nPos && !nGap && !nOff && !flagChange)) { toast(`Daha az dönüşlü bir yerleşim bulunamadı (dönüş ${r.before.bends}, kesişim ${r.before.crossings}). Sabitlenen kartlar yerinde kalır.`, 'warn'); return; }
+        layoutAct('Dönüşleri azalt', (w) => {
+          for (const [u, q] of Object.entries(r.positions)) w.layout(u, { ...(p.layout.units[u] ?? { x: 0, y: 0 }), ...q });
+          for (const [k, q] of Object.entries(r.rowGap)) w.view('rowGap', k, q);
+          for (const [k, q] of Object.entries(r.portOff)) w.view('portOff', k, q);
+          if (flagChange) w.view('flags', 'alignSplices', r.alignSplices || undefined);
+        }, `Dönüş ${r.before.bends} → ${r.after.bends}, düz hat ${r.straightBefore} → ${r.straightAfter}, kesişim ${r.before.crossings} → ${r.after.crossings}. ${nPos} kart taşındı${nGap ? `, ${nGap} connector satırı uzatıldı` : ''}. Geri almak için Ctrl+Z.`);
+      } finally { setBusy(false); }
+    }, 30);
+  }
+
   const subs = Object.values(p.subsystems);
   const ix = idx();
   const linkFrom = drag?.kind === 'link' ? scene.cards.flatMap((c) => c.rows.map((r) => ({ c, r }))).find((x) => x.r.connectorId === drag.from) : null;
   const linkOver = drag?.kind === 'link' && drag.over && drag.over !== drag.from ? compat?.get(drag.over) ?? connectorCompat(p, drag.from, drag.over) : null;
   const snapOn = !!p.layout.flags?.snap;
+  const hideConn = !!p.layout.flags?.hideConnectors, hideBr = !!p.layout.flags?.hideBranches;
   const hist = s.history;
   const W = host.current?.clientWidth ?? 800, H = host.current?.clientHeight ?? 600;
   const vw = { x: -cam.x / cam.k, y: -cam.y / cam.k, w: W / cam.k, h: H / cam.k };
@@ -558,9 +610,9 @@ function SchemaCanvas() {
         <g ref={gRef} transform={`translate(${cam.x},${cam.y}) scale(${cam.k})`} dangerouslySetInnerHTML={{ __html: svg }} />
         <g transform={`translate(${cam.x},${cam.y}) scale(${cam.k})`} pointer-events="none">
           {drag?.kind === 'link' && linkFrom && (
-            <path d={`M${linkFrom.c.x + linkFrom.c.w - 22} ${linkFrom.r.y + linkFrom.r.h / 2} H${(linkFrom.c.x + linkFrom.c.w + drag.x) / 2} V${drag.y} H${drag.x}`} fill="none" stroke={linkOver?.verdict === 'block' ? 'var(--err)' : 'var(--primary)'} stroke-width={2 / cam.k} stroke-dasharray="6 4" />
+            <path d={`M${linkFrom.c.x + linkFrom.c.w - 22} ${linkFrom.r.y + linkFrom.r.h / 2} H${(linkFrom.c.x + linkFrom.c.w + drag.x) / 2} V${drag.y} H${drag.x}`} fill="none" stroke={linkOver?.verdict === 'block' ? 'var(--err)' : 'var(--primary)'} stroke-width={2 / cam.k} />
           )}
-          {drag?.kind === 'seg' && drag.preview && <polyline points={drag.preview.map((pt) => `${pt.x},${pt.y}`).join(' ')} fill="none" stroke={drag.bad ? 'var(--err)' : 'var(--primary)'} stroke-width={3 / cam.k + 1} stroke-dasharray={drag.bad ? '6 4' : undefined} />}
+          {drag?.kind === 'seg' && drag.preview && <polyline points={drag.preview.map((pt) => `${pt.x},${pt.y}`).join(' ')} fill="none" stroke={drag.bad ? 'var(--err)' : 'var(--primary)'} stroke-width={3 / cam.k + 1} />}
           {drag?.kind === 'box' && drag.moved && <rect class="marquee" x={Math.min(drag.x0, drag.x1)} y={Math.min(drag.y0, drag.y1)} width={Math.abs(drag.x1 - drag.x0)} height={Math.abs(drag.y1 - drag.y0)} stroke-width={1 / cam.k} />}
         </g>
       </svg>
@@ -574,18 +626,21 @@ function SchemaCanvas() {
         }}>
           <option value="">Tüm proje</option>
           {subs.map((x) => <option value={'s:' + x.id}>Alt sistem: {x.name}</option>)}
-          {ix.harnesses.map((h) => <option value={'h:' + h.id}>Harness: {h.code}</option>)}
+          {ix.harnesses.map((h) => <option value={'h:' + h.id}>Kablaj: {h.code}</option>)}
         </select>
         <button class={`btn sm toggle ${snapOn ? 'on' : ''}`} aria-pressed={snapOn} onClick={toggleSnap} title="Snap: 16 px ızgarayı göster; kartlar, elle ve otomatik çizilen hatlar ızgaraya oturur (G)"><Icon n="grid" />Snap {snapOn ? 'açık' : 'kapalı'}</button>
+        <button class={`btn sm toggle ${hideConn ? '' : 'on'}`} aria-pressed={!hideConn} onClick={toggleConnectors} title="Connector’ları gizle/göster. Gizliyken kartlar yalnız ad gösterir; görünüm sadeleşir (tüm şemalarda geçerli)">Connector {hideConn ? 'gizli' : 'görünür'}</button>
+        <button class={`btn sm toggle ${hideBr ? '' : 'on'}`} aria-pressed={!hideBr} onClick={toggleBranches} title={s.schemaView === 'harness' ? 'Branch adlarını gizle/göster. Gizliyken yalnız kablaj adları kalır' : 'Branch adları Kablaj map görünümünde yazılır. Gizle/göster ayarı orada etkilidir'}>Branch adı {hideBr ? 'gizli' : 'görünür'}</button>
         <span class={`chip quality ${q.crossings === 0 && q.unrouted === 0 ? 'ok' : ''}`} title="Sahnedeki hat kesişimleri ve toplam dönüş (bend) sayısı. Kartları taşırken canlı güncellenir.">
           {dq ? <>Kesişim {dq.crossings} → <b class={q.crossings < dq.crossings ? 'better' : q.crossings > dq.crossings ? 'worse' : ''}>{q.crossings}</b> · Dönüş {dq.bends} → {q.bends}</> : <>Kesişim {q.crossings} · Dönüş {q.bends}</>}
           {q.unrouted > 0 && <> · <b class="worse">{q.unrouted} rotasız</b></>}
         </span>
         <button class="btn sm" disabled={busy || scene.cards.length < 2} onClick={runReduce} title="Sabitlenmemiş kartları yer değiştirerek daha az kesişimli ve daha az dönüşlü yerleşim arar (geri alınabilir)">{busy ? 'Aranıyor…' : 'Kesişimleri azalt'}</button>
+        <button class="btn sm" disabled={busy || scene.cards.length < 2} onClick={runBends} title="Hatları olabildiğince düz ve az dönüşlü yapar: kartları hizalar, gerekirse kartı uzatır ve bağlantı noktalarını kaydırarak karşı connector’ları karşı karşıya getirir (geri alınabilir; sabitlenen kartlar yerinde kalır)">{busy ? 'Aranıyor…' : 'Dönüşleri azalt'}</button>
         <button class="btn sm" onClick={() => set({ preview: { kind: 'arch' } })} title="Görünümü SVG/PNG/PDF olarak dışa aktar veya dokümana kopyala">Dışa aktar</button>
         {Object.keys(p.wires).length === 0 && scene.cards.length >= 2 && <button class="btn sm primary" style="height:32px" onClick={() => set({ dialog: { kind: 'autoConnect' } })}>Otomatik bağla</button>}
         {s.connectFrom && <span class="banner info">Bağlantı: {ix.connectorPath(s.connectFrom)} → hedef connector’ı tıklayın (Esc iptal)</span>}
-        {scene.unrouted.length > 0 && <span class="banner" role="alert">⚠ {scene.unrouted.length} bağlantı için rota bulunamadı: {scene.unrouted.map((u) => `${u.from} → ${u.to}`).join(', ')}. Kesik kırmızı çizgiyle gösteriliyor.</span>}
+        {scene.unrouted.length > 0 && <span class="banner" role="alert">⚠ {scene.unrouted.length} bağlantı için rota bulunamadı: {scene.unrouted.map((u) => `${u.from} → ${u.to}`).join(', ')}. Kırmızı çizgiyle gösteriliyor.</span>}
         {scene.manualDropped.length > 0 && <span class="banner" title="Kart taşındığı için elle verilen güzergâh bir kartın içinden geçiyordu ya da port yönüne uymuyordu.">{scene.manualDropped.length} elle güzergâh artık geçerli değil; bu hatlar otomatik rotalandı.</span>}
         {scene.markers.length > 0 && <span class="banner info" title={scene.markers.map((m) => `(${m.n}) ${m.text}`).join('\n')}>{scene.markers.length} etiket sığmadığı için numaralı işaretçiyle gösteriliyor; işaretçiye tıklayın ya da etiketi sürükleyin.</span>}
       </div>
@@ -664,30 +719,30 @@ function Legend({ scene, focus }: { scene: Scene; focus: string | null }) {
   const [open, setOpen] = useState(() => { try { return localStorage.getItem('demet.legend') !== '0'; } catch { return true; } });
   const toggle = () => { setOpen(!open); try { localStorage.setItem('demet.legend', open ? '0' : '1'); } catch { /* */ } };
   const hv = scene.view === 'harness';
-  const items = new Map<string, { label: string; title: string; color: string; dash?: string; n: number }>();
+  const items = new Map<string, { label: string; title: string; color: string; n: number }>();
   for (const e of scene.edges) {
     const k = legendKeyOf(scene, e);
     const it = items.get(k);
     if (it) { it.n++; continue; }
     if (hv) items.set(k, { label: p.harnesses[k]?.code ?? '?', title: p.harnesses[k]?.name ?? '', color: e.color ?? 'var(--text2)', n: 1 });
-    else items.set(k, { label: KIND_LABEL[e.kind], title: KIND_LABEL[e.kind], color: KIND_VAR[e.kind] ?? 'var(--shield)', dash: KIND_STYLE[e.kind].dash, n: 1 });
+    else items.set(k, { label: KIND_LABEL[e.kind], title: KIND_LABEL[e.kind], color: KIND_VAR[e.kind] ?? 'var(--shield)', n: 1 });
   }
   const list = [...items.entries()].sort((a, b) => (hv ? natCmp(a[1].label, b[1].label) : 0));
   return (
     <div class={`legend ${hv ? 'compact' : ''}`} role="group" aria-label="Lejant ve filtre">
       <button class="leg-h" aria-expanded={open} onClick={toggle} title={open ? 'Lejantı gizle' : 'Lejantı göster'}>
-        <span>{hv ? 'Harness' : 'Hat türü'}{focus ? ' · 1 öne çıkarıldı' : ''}</span><span class="muted">{open ? 'gizle' : 'göster'}</span>
+        <span>{hv ? 'Kablaj' : 'Hat türü'}{focus ? ' · 1 öne çıkarıldı' : ''}</span><span class="muted">{open ? 'gizle' : 'göster'}</span>
       </button>
       {open && <div class="leg-list">{list.map(([k, it]) => (
         <button class="leg" aria-pressed={focus === k} onClick={() => set({ focusKind: focus === k ? null : k })} title={`${it.title} · ${it.n} hat. ${focus === k ? 'Tümünü göster' : 'Yalnız bunu öne çıkar'}`}>
-          <svg width={hv ? 14 : 26} height="10" aria-hidden="true"><line x1="1" y1="5" x2={hv ? 13 : 25} y2="5" stroke={it.color} stroke-width={hv ? 5 : 3} stroke-dasharray={it.dash} /></svg>
+          <svg width={hv ? 14 : 26} height="10" aria-hidden="true"><line x1="1" y1="5" x2={hv ? 13 : 25} y2="5" stroke={it.color} stroke-width={hv ? 5 : 3} /></svg>
           <span>{it.label}</span>{!hv && <span class="muted">{it.n}</span>}
         </button>
       ))}</div>}
     </div>
   );
 }
-const KIND_VAR: Partial<Record<string, string>> = { comm: 'var(--comm)', power: 'var(--power)', ground: 'var(--ground)', discrete: 'var(--discrete)', shield: 'var(--shield)', analog: 'var(--discrete)', unknown: 'var(--shield)' };
+const KIND_VAR: Partial<Record<string, string>> = { comm: 'var(--comm)', power: 'var(--power)', ground: 'var(--ground)', discrete: 'var(--discrete)', shield: 'var(--shield)', analog: 'var(--analog)', unknown: 'var(--unknown)' };
 
 function Minimap({ scene, vw, onGo }: { scene: Scene; vw: { x: number; y: number; w: number; h: number }; onGo: (pt: Pt) => void }) {
   const b = scene.bounds;
@@ -720,7 +775,7 @@ function EdgeTip({ scene, id, x, y, W }: { scene: Scene; id: string; x: number; 
       <div><b>{e.label || nodeName(p, e.from) + ' – ' + nodeName(p, e.to)}</b>{e.manual && <span class="chip" style="margin-left:6px">elle</span>}</div>
       <div class="small muted">{nodeName(p, e.from)} ↔ {nodeName(p, e.to)} · {KIND_LABEL[e.kind]}</div>
       {ws.slice(0, 6).map((w) => <div class="small"><b>{ix.wireCode(w)}</b> {p.nets[w.netId]?.label} · {ix.endPath(w.a)} → {ix.endPath(w.b)}</div>)}
-      {ws.length > 6 && <div class="small muted">+{ws.length - 6} wire daha</div>}
+      {ws.length > 6 && <div class="small muted">+{ws.length - 6} hat daha</div>}
       {!ws.length && e.detail && <div class="small">{e.detail}</div>}
       <div class="small muted" style="margin-top:2px">Sürükle: segmenti kaydır · Tıkla: ayrıntı</div>
     </div>

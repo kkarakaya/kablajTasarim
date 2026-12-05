@@ -16,7 +16,7 @@ import { PublishView } from './PublishView';
 import { SchemaView } from './SchemaView';
 import {
   act, closeProject, countOp, downloadBlob, forgetRecent, idx, libraryTemplates, listRecents, loadText, MenuItem, newProject, openFromFile, openMenu, openProject, openRecent,
-  projectChecks, RecentEntry, redo, S, saveProject, select, Sel, set, setPanelW, toast, undo, useStore, View,
+  peek, projectChecks, RecentEntry, redo, S, saveProject, select, Sel, set, setPanelW, toast, undo, useStore, View,
 } from './store';
 import { UnitsView } from './UnitsView';
 
@@ -71,13 +71,14 @@ function MenuLayer() {
       }
     };
     setTimeout(() => { window.addEventListener('pointerdown', close, true); window.addEventListener('keydown', key, true); }, 0);
-    return () => { window.removeEventListener('pointerdown', close, true); window.removeEventListener('keydown', key, true); };
+    return () => { window.removeEventListener('pointerdown', close, true); window.removeEventListener('keydown', key, true); peek(null); };
   }, []);
   const run = (it: MenuItem) => { if (it.disabled || !it.run) return; set({ menu: null }); it.run(); };
   return createPortal(
     <div class="menu" ref={ref} role="menu" style={`left:${pos.x}px;top:${pos.y}px;min-width:${m.minW ?? 220}px`}>
       {m.items.map((it) => it.sep ? <div class="menu-sep" role="separator" /> : it.head ? <div class="menu-head">{it.head}</div> : (
-        <div class={`menu-item ${it.danger ? 'danger' : ''}`} role="menuitem" tabIndex={-1} aria-disabled={it.disabled} onClick={() => run(it)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && run(it)}>
+        <div class={`menu-item ${it.danger ? 'danger' : ''} ${it.tone ?? ''}`} role="menuitem" tabIndex={-1} aria-disabled={it.disabled} aria-selected={it.current} onClick={() => run(it)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && run(it)}
+          onMouseEnter={it.peek ? () => peek(it.peek!) : undefined} onFocus={it.peek ? () => peek(it.peek!) : undefined} onMouseLeave={it.peek ? () => peek(null) : undefined}>
           <span>{it.label}</span>{it.hint && <span class="menu-hint">{it.hint}</span>}
         </div>
       ))}
@@ -93,10 +94,10 @@ function Start() {
   return (
     <main class="start2">
       <section class="hero">
-        <div class="brand"><Logo s={56} /><div><h1>Demet</h1><div class="tag">Avionics architecture &amp; harness · çevrimdışı</div></div></div>
-        <p class="lead">Unit’leri bir kez tanımlayın. Mimari görseller, harness drawing’leri, wire list, BOM ve test procedure aynı modelden çıksın.</p>
+        <div class="brand"><Logo s={56} /><div><h1>Demet</h1><div class="tag">Avionics architecture &amp; kablaj · çevrimdışı</div></div></div>
+        <p class="lead">Unit’leri bir kez tanımlayın. Mimari görseller, kablaj drawing’leri, wire list, BOM ve test procedure aynı modelden çıksın.</p>
         <ol class="flow" aria-label="İş akışı">
-          {[['Units', 'Unit, connector, pin'], ['Schematic', 'Otomatik bağla, RS-422 çapraz'], ['Harness', 'Branch, splice, drawing'], ['Publish', 'Tek tık doküman paketi']].map(([t, d], i) => <li><b>{i + 1}</b><span><strong>{t}</strong><small>{d}</small></span></li>)}
+          {[['Units', 'Unit, connector, pin'], ['Schematic', 'Otomatik bağla, RS-422 çapraz'], ['Kablaj', 'Branch, splice, drawing'], ['Publish', 'Tek tık doküman paketi']].map(([t, d], i) => <li><b>{i + 1}</b><span><strong>{t}</strong><small>{d}</small></span></li>)}
         </ol>
         <form class="newform" onSubmit={(e) => { e.preventDefault(); newProject(name || 'Yeni proje'); }}>
           <label for="pn" class="sr">Proje adı</label>
@@ -117,7 +118,7 @@ function Start() {
               <div style="flex:1;min-width:0">
                 <div class="name">{r.name}</div>
                 <div class="small muted">{r.number} · {new Date(r.at).toLocaleString('tr-TR')}</div>
-                {r.counts && <div class="small muted">{r.counts.units} unit · {r.counts.harnesses} harness · {r.counts.wires} wire · {r.handle ? 'dosya' : 'kurtarma kopyası'}</div>}
+                {r.counts && <div class="small muted">{r.counts.units} unit · {r.counts.harnesses} kablaj · {r.counts.wires} hat · {r.handle ? 'dosya' : 'kurtarma kopyası'}</div>}
               </div>
               <button class="btn ghost icon" aria-label={`${r.name} listeden kaldır`} title="Listeden kaldır" onClick={(e) => { e.stopPropagation(); forgetRecent(r.id).then(() => listRecents().then(setRecents)); }}><Icon n="close" /></button>
             </div>
@@ -160,7 +161,7 @@ function Resizer({ k, dir }: { k: 'sideW' | 'inspW'; dir: 1 | -1 }) {
   );
 }
 
-const STEPS: { v: View; label: string }[] = [{ v: 'units', label: 'Units' }, { v: 'schema', label: 'Schematic' }, { v: 'harness', label: 'Harness' }, { v: 'publish', label: 'Publish' }];
+const STEPS: { v: View; label: string }[] = [{ v: 'units', label: 'Units' }, { v: 'schema', label: 'Schematic' }, { v: 'harness', label: 'Kablaj' }, { v: 'publish', label: 'Publish' }];
 
 function TopNav() {
   const s = useStore();
@@ -169,7 +170,7 @@ function TopNav() {
   const checks = Object.keys(p.wires).length ? projectChecks() : [];
   const blocks = checks.filter((x) => x.verdict === 'block').length;
   const badge: Record<View, string> = {
-    units: `${ix.units.length}`, schema: `${Object.keys(p.wires).length} wire`, harness: `${ix.harnesses.length}`, publish: blocks ? `${blocks} engel` : checks.length ? '✓' : '',
+    units: `${ix.units.length}`, schema: `${Object.keys(p.wires).length} hat`, harness: `${ix.harnesses.length}`, publish: blocks ? `${blocks} engel` : checks.length ? '✓' : '',
   };
   const fileMenu = (el: Element) => openMenu(el, [
     { head: p.name },
@@ -222,7 +223,7 @@ const COMMANDS = (): Cmd[] => [
   { label: 'Unit ekle', run: () => addUnitQuick() }, { label: 'Otomatik bağla', run: () => set({ dialog: { kind: 'autoConnect' } }) },
   { label: 'Otomatik düzenle', run: runAutoLayout }, { label: 'Doküman paketi indir', run: () => downloadDocPackage() },
   { label: 'Denetim', run: () => set({ dialog: { kind: 'checks' } }) }, { label: 'Katalog', run: () => set({ dialog: { kind: 'catalog' } }) },
-  { label: 'Harness map', run: () => set({ view: 'schema', schemaView: 'harness' }) }, { label: 'Mimari dışa aktar', run: () => set({ preview: { kind: 'arch' } }) },
+  { label: 'Kablaj map', run: () => set({ view: 'schema', schemaView: 'harness' }) }, { label: 'Mimari dışa aktar', run: () => set({ preview: { kind: 'arch' } }) },
   { label: 'Kaydet', hint: 'Ctrl+S', run: () => saveProject() },
 ];
 
@@ -299,7 +300,7 @@ function Sidebar() {
   ], 240);
   const ctx = (e: MouseEvent, t: { unit?: string; node?: string }) => { e.preventDefault(); import('./actions').then((a) => openMenu({ x: e.clientX, y: e.clientY }, a.contextItems(t))); };
   return (
-    <aside class={`side2 ${s.sidebarOpen ? '' : 'closed'}`} aria-label="Units ve harness’lar">
+    <aside class={`side2 ${s.sidebarOpen ? '' : 'closed'}`} aria-label="Units ve kablajlar">
       <div class="filter"><input aria-label="Listeyi süz" placeholder="Süz…" value={f} onInput={(e) => setF((e.target as HTMLInputElement).value)} /></div>
       <div class="list">
         <h3><span>Units <em>{ix.units.length}</em></span><button class="btn ghost icon sm" aria-label="Ekle" title="Ekle" onClick={(e) => addMenu(e.currentTarget)}><Icon n="plus" /></button></h3>
@@ -310,7 +311,7 @@ function Sidebar() {
           </div>
         ))}
         {ix.units.length === 0 && <div class="empty small">Henüz unit yok. + ile ekleyin.</div>}
-        <h3><span>Harnesses <em>{ix.harnesses.length}</em></span></h3>
+        <h3><span>Kablajlar <em>{ix.harnesses.length}</em></span></h3>
         {hs.map((h) => {
           const hi = ix.harnesses.indexOf(h);
           return (
@@ -320,7 +321,7 @@ function Sidebar() {
             </div>
           );
         })}
-        {ix.harnesses.length === 0 && <div class="empty small">Pinler bağlandığında harness oluşur.</div>}
+        {ix.harnesses.length === 0 && <div class="empty small">Pinler bağlandığında kablaj oluşur.</div>}
       </div>
     </aside>
   );

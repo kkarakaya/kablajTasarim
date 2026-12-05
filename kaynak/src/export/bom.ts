@@ -69,7 +69,7 @@ export function buildBom(p: Project, scope: { harnessId?: Id; includeUnits?: boo
 }
 const srcText = (s: { document: string; revision?: string; page?: string }) => [s.document, s.revision && 'rev ' + s.revision, s.page && 's.' + s.page].filter(Boolean).join(' ');
 
-export const BOM_HEADERS = ['Kalem', 'Parça no', 'Rev', 'Parça adı', 'Miktar', 'Unit', 'Harness', 'Kaynak', 'Not', 'Model kayıtları'];
+export const BOM_HEADERS = ['Kalem', 'Parça no', 'Rev', 'Parça adı', 'Miktar', 'Unit', 'Kablaj', 'Kaynak', 'Not', 'Model kayıtları'];
 
 export function bomTable(p: Project, rows: BomRow[]): (string | number | null)[][] {
   const idx = indexOf(p);

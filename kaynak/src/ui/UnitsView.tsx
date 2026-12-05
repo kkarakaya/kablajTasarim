@@ -150,7 +150,7 @@ function ConnectorCard({ con }: { con: Connector }) {
         <Txt class="cl" ref={labelRef} aria-label="Connector etiketi" value={con.label} onCommit={(v: string) => act('Connector düzenle', (w) => updateConnector(w, con.id, { label: v }))} onFocus={() => select({ type: 'connector', id: con.id })} />
         <span class="chip">{pins.length} pin</span>
         <button class="btn sm ghost" onClick={() => set({ dialog: { kind: 'catalog', connectorId: con.id, field: 'catalogPartId' } })} title="Device side katalog parçası">{dev ? dev.partNumber : 'Device part seç'}</button>
-        <button class="btn sm ghost" onClick={() => set({ dialog: { kind: 'catalog', connectorId: con.id, field: 'matingPartId' } })} title="Harness mating part’ı">{mate ? `Eş: ${mate.partNumber}` : 'Mating part seç'}</button>
+        <button class="btn sm ghost" onClick={() => set({ dialog: { kind: 'catalog', connectorId: con.id, field: 'matingPartId' } })} title="Kablaj mating part’ı">{mate ? `Eş: ${mate.partNumber}` : 'Mating part seç'}</button>
         <span style="flex:1" />
         <form style="display:flex;gap:6px" onSubmit={(e) => { e.preventDefault(); addN(); }}>
           <input ref={countRef} aria-label="Eklenecek pin sayısı" placeholder="Pin sayısı" inputMode="numeric" value={n} onInput={(e) => setN((e.target as HTMLInputElement).value)} style="width:96px;height:30px;border:1px solid var(--border);border-radius:6px;padding:0 8px" />

@@ -41,8 +41,8 @@ export function deleteImpact(sel: Sel): { items: string[]; wires: number } {
   }
   if (wires.size) {
     const codes = [...wires].slice(0, 8).map((id) => ix.wireCode(p.wires[id]));
-    items.push(`${wires.size} wire: ${codes.join(', ')}${wires.size > 8 ? '…' : ''}`);
-    if (hs.size) items.push(`Etkilenen harness: ${[...hs].map((h) => p.harnesses[h]?.code).join(', ')}`);
+    items.push(`${wires.size} hat: ${codes.join(', ')}${wires.size > 8 ? '…' : ''}`);
+    if (hs.size) items.push(`Etkilenen kablaj: ${[...hs].map((h) => p.harnesses[h]?.code).join(', ')}`);
   }
   return { items, wires: wires.size };
 }
@@ -65,7 +65,7 @@ export function deleteTarget(sel: Sel | null, confirmed = false) {
     case 'connector': label = 'Connector sil'; what = ids.map((id) => ix.connectorPath(id)).join(', '); act(label, (w) => ids.forEach((id) => deleteConnector(w, id))); break;
     case 'pin': label = 'Pin sil'; what = `${ids.length} pin`; act(label, (w) => ids.forEach((id) => deletePin(w, id))); break;
     case 'wire': label = 'Wire sil'; what = ids.map((id) => p.wires[id] ? ix.wireCode(p.wires[id]) : '').join(', '); act(label, (w) => ids.forEach((id) => deleteWire(w, id))); break;
-    case 'harness': label = 'Harness sil'; what = `${p.harnesses[sel.id]?.code} (${ix.wiresOfHarness(sel.id).length} wire)`; act(label, (w) => deleteHarness(w, sel.id)); break;
+    case 'harness': label = 'Kablaj sil'; what = `${p.harnesses[sel.id]?.code} (${ix.wiresOfHarness(sel.id).length} hat)`; act(label, (w) => deleteHarness(w, sel.id)); break;
     case 'splice': label = 'Splice sil'; what = `${p.splices[sel.id]?.code} ve bağlı segmentleri`; act(label, (w) => deleteSplice(w, sel.id)); break;
     case 'branch': label = 'Branch sil'; what = `${p.harnesses[p.harnessEnds[sel.id]?.harnessId]?.code}/${p.harnessEnds[sel.id]?.branchCode}`; act(label, (w) => deleteBranch(w, sel.id)); break;
     case 'net': label = 'Net sil'; what = p.nets[sel.id]?.label ?? ''; act(label, (w) => ix.traceNet(sel.id).wires.forEach((x) => deleteWire(w, x.id))); break;
@@ -73,8 +73,8 @@ export function deleteTarget(sel: Sel | null, confirmed = false) {
       if (sel.id.startsWith('hub|')) { const hId = sel.id.split('|')[1]; const e = ix.endsOf(hId).find((x) => x.connectorId === sel.id.split('|')[2]); if (e) { label = 'Branch sil'; what = `${p.harnesses[hId].code}/${e.branchCode}`; act(label, (w) => deleteBranch(w, e.id)); } break; }
       const parts = sel.id.split('|');
       const wires = Object.values(p.wires).filter((w) => w.harnessId === parts[0] && [w.a, w.b].every((e) => parts.includes(e.kind === 'pin' ? e.connectorId : e.spliceId)));
-      if (!wires.length) { toast('Bu görünümde hat işlevsel arayüzdür; silmek için Physical veya Harness map görünümünü kullanın.', 'warn'); return; }
-      label = 'Wire’ları sil'; what = `${wires.length} wire`; act(label, (w) => wires.forEach((x) => deleteWire(w, x.id))); break;
+      if (!wires.length) { toast('Bu görünümde hat işlevsel arayüzdür; silmek için Physical veya Kablaj map görünümünü kullanın.', 'warn'); return; }
+      label = 'Wire’ları sil'; what = `${wires.length} hat`; act(label, (w) => wires.forEach((x) => deleteWire(w, x.id))); break;
     }
     default: return;
   }
@@ -93,6 +93,17 @@ export function layoutAct(label: string, fn: Parameters<typeof act>[1], note?: s
 export function toggleSnap() {
   const on = !S.project!.layout.flags?.snap;
   layoutAct(on ? 'Snap açık' : 'Snap kapalı', (w) => w.view('flags', 'snap', on || undefined), on ? 'Snap açık: kartlar ve hatlar 16 px ızgaraya oturur. Geri almak için Ctrl+Z.' : 'Snap kapalı. Geri almak için Ctrl+Z.');
+}
+
+/** Connector'ları gizle/göster: gizliyken kartlar yalnız ad gösterir (ekran ve dışa aktarım aynı) */
+export function toggleConnectors() {
+  const on = !S.project!.layout.flags?.hideConnectors;
+  layoutAct(on ? 'Connector’ları gizle' : 'Connector’ları göster', (w) => w.view('flags', 'hideConnectors', on || undefined), on ? 'Connector’lar gizlendi; kartlar yalnız ad gösteriyor. Geri almak için Ctrl+Z.' : 'Connector’lar gösteriliyor.');
+}
+/** Branch adlarını gizle/göster: gizliyken kablaj haritasında yalnız kablaj adları kalır */
+export function toggleBranches() {
+  const on = !S.project!.layout.flags?.hideBranches;
+  layoutAct(on ? 'Branch adlarını gizle' : 'Branch adlarını göster', (w) => w.view('flags', 'hideBranches', on || undefined), on ? 'Branch adları gizlendi; yalnız kablaj adları görünüyor.' : 'Branch adları gösteriliyor.');
 }
 
 /** Connector port tarafı: -1 sol, 1 sağ, undefined otomatik */
@@ -128,6 +139,16 @@ export function runAutoLayout() {
 }
 
 /** Schematic bağlam menüsü (sağ tık): hedefe göre işlemler. */
+/** Bu görünümde kartın uzatma (satır boşluğu) ve port konumu kayıtları */
+function shapeKeys(unitId: Id): ['rowGap' | 'portOff', string][] {
+  const p = S.project!; const v = S.schemaView;
+  const cs = new Set(idx().connectors(unitId).map((c) => c.id));
+  const out: ['rowGap' | 'portOff', string][] = [];
+  for (const k of Object.keys(p.layout.rowGap ?? {})) if (k.startsWith(v + ':') && cs.has(k.slice(v.length + 1))) out.push(['rowGap', k]);
+  for (const k of Object.keys(p.layout.portOff ?? {})) if (k.startsWith(v + ':') && cs.has(k.slice(k.lastIndexOf('|') + 1))) out.push(['portOff', k]);
+  return out;
+}
+
 export function contextItems(t: { unit?: Id; conn?: Id; edge?: string; node?: string; pt?: { x: number; y: number } }): MenuItem[] {
   const p = S.project!; const ix = idx();
   if (t.conn) {
@@ -158,6 +179,7 @@ export function contextItems(t: { unit?: Id; conn?: Id; edge?: string; node?: st
       { label: l?.pinned ? 'Konumu serbest bırak' : 'Konumu sabitle', hint: 'otomatik düzende', run: () => act(l?.pinned ? 'Konum serbest' : 'Konum sabit', (w) => w.layout(u.id, { x: l?.x ?? 0, y: l?.y ?? 0, pinned: !l?.pinned }), 'layout') },
       { label: 'Yatay çevir', hint: 'port tarafları', run: () => flipUnit(u.id) },
       { label: 'Port tarafları otomatik', disabled: !ix.connectors(u.id).some((c) => p.layout.sides?.[c.id]), run: () => setConnectorSide(ix.connectors(u.id).map((c) => c.id), undefined) },
+      { label: 'Kart boyu ve portlar varsayılan', hint: 'bu görünüm', disabled: !shapeKeys(u.id).length, run: () => { const ks = shapeKeys(u.id); layoutAct('Kart boyu varsayılan', (w) => { for (const [kind, k] of ks) w.view(kind, k, undefined); }); } },
       { sep: true },
       { label: 'Unit sil', danger: true, hint: 'Del', run: () => deleteTarget({ type: 'unit', id: u.id }) },
     ];
@@ -166,12 +188,12 @@ export function contextItems(t: { unit?: Id; conn?: Id; edge?: string; node?: st
     const h = p.harnesses[t.node.slice(4)];
     return [
       { head: `${h.code} · ${h.name}` },
-      { label: 'Harness’ı aç', run: () => { select({ type: 'harness', id: h.id }); set({ view: 'harness' }); } },
+      { label: 'Kablajı aç', run: () => { select({ type: 'harness', id: h.id }); set({ view: 'harness' }); } },
       { label: 'Drawing (önizleme)', run: () => set({ preview: { kind: 'harness', id: h.id } }) },
       { label: 'Üretim paketi (ZIP)', run: () => downloadHarnessPackage(h.id) },
       { label: 'Konumu sıfırla', disabled: !p.layout.nodes?.[t.node], run: () => act('Konum sıfırla', (w) => w.node(t.node!, undefined), 'layout') },
       { sep: true },
-      { label: 'Harness sil', danger: true, run: () => deleteTarget({ type: 'harness', id: h.id }) },
+      { label: 'Kablaj sil', danger: true, run: () => deleteTarget({ type: 'harness', id: h.id }) },
     ];
   }
   if (t.node) {
@@ -191,7 +213,7 @@ export function contextItems(t: { unit?: Id; conn?: Id; edge?: string; node?: st
     const rk = routeKey(S.schemaView, t.edge);
     items.push({ label: 'Güzergâhı otomatiğe döndür', hint: 'elle çizim', disabled: !p.layout.routes?.[rk], run: () => layoutAct('Güzergâh otomatik', (w) => w.view('routes', rk, undefined)) });
     items.push({ label: 'Etiketi yerine koy', disabled: !p.layout.labels?.[rk], run: () => layoutAct('Etiket konumu sıfırla', (w) => w.view('labels', rk, undefined)) });
-    if (hId) items.push({ label: 'Harness’ı aç', run: () => { select({ type: 'harness', id: hId }); set({ view: 'harness' }); } }, { label: 'Drawing (önizleme)', run: () => set({ preview: { kind: 'harness', id: hId } }) });
+    if (hId) items.push({ label: 'Kablajı aç', run: () => { select({ type: 'harness', id: hId }); set({ view: 'harness' }); } }, { label: 'Drawing (önizleme)', run: () => set({ preview: { kind: 'harness', id: hId } }) });
     if (hId) items.push({ sep: true }, { label: t.edge.startsWith('hub|') ? 'Branch sil' : 'Bu segmentin wire’larını sil', danger: true, run: () => deleteTarget({ type: 'edge', id: t.edge! }) });
     return items;
   }
@@ -204,7 +226,7 @@ export function contextItems(t: { unit?: Id; conn?: Id; edge?: string; node?: st
     { label: p.layout.flags?.snap ? 'Snap kapat' : 'Snap aç (ızgara)', hint: 'G', run: toggleSnap },
     { label: 'Tüm elle güzergâhları sıfırla', disabled: !Object.keys(p.layout.routes ?? {}).some((k) => k.startsWith(S.schemaView + ':')), run: () => layoutAct('Elle güzergâhlar sıfırlandı', (w) => { for (const k of Object.keys(p.layout.routes ?? {})) if (k.startsWith(S.schemaView + ':')) w.view('routes', k, undefined); }) },
     { sep: true },
-    { label: 'Harness map', run: () => set({ schemaView: 'harness' }) }, { label: 'Physical', run: () => set({ schemaView: 'physical' }) }, { label: 'Avionics', run: () => set({ schemaView: 'general' }) },
+    { label: 'Kablaj map', run: () => set({ schemaView: 'harness' }) }, { label: 'Physical', run: () => set({ schemaView: 'physical' }) }, { label: 'Avionics', run: () => set({ schemaView: 'general' }) },
     { sep: true },
     { label: 'Dışa aktar / görseli kopyala…', run: () => set({ preview: { kind: 'arch' } }) },
   ];

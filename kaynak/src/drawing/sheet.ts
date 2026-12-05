@@ -70,7 +70,7 @@ function titleBlock(b: B, c: Ctx, pageNo: number, subtitle: string) {
   b.rect(L, T, R - L, th, { lw: 0.5 });
   const cells: [string, string, number, boolean?][] = [
     ['PROJE', `${p.name} · ${p.number}`, 0.24],
-    ['HARNESS', `${h.code} — ${h.name}`, 0.2],
+    ['KABLAJ', `${h.code} — ${h.name}`, 0.2],
     ['PARÇA NO', h.partNumber || 'GİRİLMEDİ', 0.13],
     ['SHEET NO', h.drawingNo || '—', 0.13],
     ['REV', h.revision || p.revision, 0.05],
@@ -149,7 +149,7 @@ function endBox(b: B, c: Ctx, e: HarnessEnd, label: string, x: number, y: number
   yy += 5.5;
   b.text(x + 2, yy, `Cihaz: ${idx.connectorPath(con.id)}  ${dev ? dev.partNumber : '(cihaz parça no yok)'}`, BODY, { maxW: w - 4 });
   yy += lh(BODY);
-  b.text(x + 2, yy, `Harness side: ${mate ? `${mate.partNumber} rev ${mate.revision}` : 'MATING PART SEÇİLMEDİ'}`, BODY, { maxW: w - 4, bold: !mate, c: mate ? '#000' : '#A61B2B' });
+  b.text(x + 2, yy, `Kablaj side: ${mate ? `${mate.partNumber} rev ${mate.revision}` : 'MATING PART SEÇİLMEDİ'}`, BODY, { maxW: w - 4, bold: !mate, c: mate ? '#000' : '#A61B2B' });
   yy += lh(BODY);
   const rows = endPins(p, c.hId, e);
   const used = new Map(rows.map((r) => [r.cavity, r.wire.number]));
@@ -294,7 +294,7 @@ export function buildHarnessSheet(p: Project, harnessId: Id, m: MeasureMm, opts:
     const x1 = L + boxW, x2 = R - boxW;
     b1.rect(x1, by - 1.6, x2 - x1, 3.2, { fill: '#D9D9D9', lw: 0.4 });
     b1.line(x1, by - 6, x1, by + 6, 0.35); b1.line(x2, by - 6, x2, by + 6, 0.35);
-    b1.text((x1 + x2) / 2, by - 4, `${h.code} · ${rows.length} wire`, 10, { anchor: 'middle', bold: true, ref: h.id });
+    b1.text((x1 + x2) / 2, by - 4, `${h.code} · ${rows.length} hat`, 10, { anchor: 'middle', bold: true, ref: h.id });
     const len = ea.branchLengthMm ?? eb.branchLengthMm;
     if (anyLength && len !== null && len !== undefined) {
       const src = ea.lengthSource || eb.lengthSource || 'kaynak belirtilmedi';
@@ -323,7 +323,7 @@ export function buildHarnessSheet(p: Project, harnessId: Id, m: MeasureMm, opts:
     const n = Math.max(1, ends.length);
     const slot = (tx2 - tx1) / n;
     b1.rect(tx1, trunkY - 1.8, tx2 - tx1, 3.6, { fill: '#D9D9D9', lw: 0.4 });
-    b1.text(tx1, trunkY - 3.2, `${h.code} · ${rows.length} wire`, 9, { bold: true, ref: h.id, maxW: slot / 2 - 6 });
+    b1.text(tx1, trunkY - 3.2, `${h.code} · ${rows.length} hat`, 9, { bold: true, ref: h.id, maxW: slot / 2 - 6 });
     const boxW = Math.min(slot - 4, opts.paper === 'A3' ? 82 : 66);
     const pos = new Map<Id, number>();
     ends.forEach((e, i) => {

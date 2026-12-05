@@ -14,6 +14,7 @@ const P: Record<string, string> = {
   trace: 'M2 8h3l2-4 2 8 2-4h3',
   warn: 'M8 2 15 14H1zM8 6v4M8 12v.5',
   close: 'M3 3l10 10M13 3 3 13',
+  down: 'M4 6l4 4 4-4',
   layout: 'M2 2h5v5H2zM9 2h5v3H9zM9 7h5v7H9zM2 9h5v5H2z',
   grid: 'M2 2h12v12H2zM6 2v12M10 2v12M2 6h12M2 10h12',
   undo: 'M5 3 2 6l3 3M2 6h8a4 4 0 0 1 0 8H7',

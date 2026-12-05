@@ -5,7 +5,7 @@ export const natCmp = (a: string, b: string) => a.localeCompare(b, 'tr', { numer
 export interface SearchEntry { id: Id; type: SearchType; text: string; path: string; label: string }
 export type SearchType = 'unit' | 'connector' | 'pin' | 'wire' | 'harness' | 'net' | 'splice' | 'branch' | 'part';
 export const SEARCH_TYPE_LABEL: Record<SearchType, string> = {
-  unit: 'Unit', connector: 'Connector', pin: 'Pin', wire: 'Wire', harness: 'Harness', net: 'Net',
+  unit: 'Unit', connector: 'Connector', pin: 'Pin', wire: 'Wire', harness: 'Kablaj', net: 'Net',
   splice: 'Splice', branch: 'Branch', part: 'Part',
 };
 

@@ -1,8 +1,60 @@
-# Demet 2.1.0 — Kabul özeti
+# Demet 2.2.0 — Kabul özeti
 
 Tarih: 01.12.2026 (2.0 bölümü) · 27.11.2026 (önceki bölümler) · Donanım: 12th Gen Intel Core i5-1235U, 12 iş parçacığı, 15,7 GB RAM, Windows 11 Enterprise · Tarayıcı: Claude masaüstü uygulamasının gömülü Chromium motoru, 1024×768 ve 1366×768 görüntü alanı · Node 22.11.0 (yalnız derleme ve çekirdek ölçümü).
 
 Tüm ölçümler **otomasyonla** alınmıştır. İnsan kullanıcı testi, fiziksel baskı ve Microsoft Edge üzerinde deneme **yapılmamıştır**.
+
+## 2.2.0'da değişenler — Sade şema ve düz hatlar
+
+Tarih: 05.12.2026 · Ölçüm ortamı: Linux, Node 22.23 (rota ölçümleri ve testler), başsız Google Chrome + puppeteer-core (arayüz duman testi), 1600×1000 görüntü alanı.
+
+- **Terim: Harness → Kablaj.** Arayüzde, bildirimlerde ve çıktı metinlerinde (drawing başlığı, BOM/ICD sütunu, MANIFEST, paket klasörü `2-kablaj/`) “Harness” yerine **Kablaj**: adım “3 Kablaj”, görünüm “Kablaj map”, “Kablajlar”. Sayıyla birlikte “5 wire” yerine **“5 hat”**. “Wire list”, “Wire type” gibi terimler İngilizce kaldı. Koddaki tür ve alan adları (`Harness`, `harnessId`) ve proje dosya biçimi değişmedi.
+- **Kablaj map: kablaj adı kutu değil, etiket.** İki uçlu kablaj iki connector arasında **tek hat** olarak çizilir; adı (ör. “W1 · D1–D2”) hattın üstünde yazar ve hat yeniden rotalanınca etiket hatla birlikte gider. Çok uçlu kablajda uçlar küçük renkli bir ayrılma noktasında (hub) birleşir; kablaj adı bu noktanın üstünde yazar. Hub hâlâ sürüklenir; tıklayınca kablaj açılır. Tüm görünümlerde hat etiketleri çerçevesiz metindir (zemin rengi kenarla okunur). Sığmayan etiket önce segment ortasına, olmazsa numaralı işaretçiye gider.
+- **Hatlar kesiksiz.** Hiçbir görünümde (ekran, SVG, PDF) hat kesikli çizilmez; tür yalnız **renk** ve kalınlıkla ayrışır. Analog (`--analog`) ve bilinmeyen (`--unknown`) türlere ayrı renk verildi; renkler `:root` değişkenlerinde, mevcut kablaj paletinden. Lejant gizlenebilir (önceki gibi).
+- **Dönüşleri azalt (üst çubuk).** Hatları olabildiğince düz yapar:
+  1. sabitlenmemiş kartları dikeyde kaydırır,
+  2. kartı uzatır: connector satırının üstüne boşluk ekler (`layout.rowGap`),
+  3. bağlantı noktalarını kart kenarı boyunca kaydırır; satır gerektiği kadar uzar (`layout.portOff`),
+  4. splice/hub portlarını karşı connector portuyla aynı yüksekliğe alır (`layout.flags.alignSplices`).
+  Böylece karşılıklı connector'lar karşı karşıya gelir. Arama, şema geometrisinin sanal kopyasında yapılır; adaylar gerçek rotalamayla doğrulanır ve yalnız dönüş azalırsa uygulanır (rotasız artmaz, kesişim en çok %25+2 artabilir). Tek adımda geri alınır. Unit sağ tık → “Kart boyu ve portlar varsayılan” bu görünümdeki uzatmayı sıfırlar. Kayıtlar görünüme özgüdür ve yalnız çizim katmanıdır.
+- **Connector gizle/göster (üst çubuk, tüm şemalar).** Gizliyken kart yalnız etiket ve adı gösterir; bağlantısız connector yer kaplamaz, kart kısalır. Bayrak projeye kaydedilir (`layout.flags.hideConnectors`), dışa aktarım ve PDF aynı görünümü kullanır.
+- **Branch adı gizle/göster (üst çubuk).** Gizliyken Kablaj map'te yalnız kablaj adları kalır (`layout.flags.hideBranches`).
+- **Kablaj sekmesi liste görünümünde.** Kart ızgarası yerine tablo: kod, ad, statü, hat, branch, splice, uçlar, durum (engel, mating, açık madde), Aç / Üretim paketi / Haritada göster. Satıra tıklayınca kablaj açılır.
+- **Inspector'da Geri.** Inspector ve drawing yan panelindeki listelerden tıklanarak gidilen sayfada (ör. kablaj → branch, wire → pin) X'in yanında **Geri** düğmesi çıkar ve önceki sayfaya döner. Dışarıdan yapılan seçim (şema, sol ağaç, arama) Geri yığınını temizler.
+- **Açılır listede vurgu.** Hat (wire) ucunu değiştirirken Connector ve Pin listeleri artık menü olarak açılır; üzerinde durulan connector, pin (ve bağlı hatları) şemada geçici vurgulanır, drawing'de ilgili satır işaretlenir. Inspector'daki connector, pin, hat, kablaj ve branch satırlarının üzerine gelince de aynı vurgu olur. Pin listesinde dolu pinin hangi hatla dolu olduğu yazar.
+- **Kaldırılan:** hat Inspector'ındaki “Test Connector’a çıkar” ve “Umbilical’a çıkar” düğmeleri (model komutu `breakoutNet` duruyor; arayüzden çağrılmıyor).
+
+**Ölçülen (Node):**
+
+`scripts/route-bench.ts` (6 örnek proje × 6 görünüm). Kablaj map dışındaki görünümlerin varsayılan çizimi 2.1.0 ile aynı (bayraklar kapalıyken). Kablaj map'te iki uçlu kablaj artık tek hat olduğu için hat sayısı 765 → 712:
+
+| | 2.1.0 | 2.2.0 |
+|---|---|---|
+| Toplam kesişim | 1368 | 1340 |
+| Toplam dönüş | 2086 | 1870 |
+| Rotasız hat | 2 | 2 |
+| Örnek İHA Kablaj map (kesişim / dönüş) | 129 / 218 (72 hat) | 110 / 146 (55 hat) |
+
+`scripts/bend-bench.ts` — “Dönüşleri azalt”, önce → sonra (dönüş · düz hat · kesişim):
+
+| Örnek / görünüm | Dönüş | Düz hat | Kesişim | Süre |
+|---|---|---|---|---|
+| İHA Comm | 50 → 38 | 0 → 6 | 27 → 27 | 0,8 s |
+| İHA Ground/Return | 78 → 66 | 0 → 9 | 49 → 56 | 1,1 s |
+| İHA Physical | 198 → 194 | 0 → 0 | 188 → 193 | 4,5 s |
+| İHA Avionics, Kablaj map | değişmedi | | | 0,7 s / 2,6 s |
+| Dallı W1 Avionics | 12 → 4 | 0 → 3 | 2 → 0 | 0,05 s |
+| Dallı W1 Comm | 8 → 0 | 0 → 4 | 0 → 0 | 0,04 s |
+| Yoğun fan-out Physical | 16 → 8 | 0 → 4 | 3 → 3 | 0,03 s |
+| İki uçlu W2 (tüm görünümler) | 2–6 → 0 | tümü düz | 0 → 0 | < 0,01 s |
+
+**Dürüst notlar:** Büyük örnek İHA projesinin Physical, Avionics ve Kablaj map görünümlerinde “Dönüşleri azalt” az ya da hiç iyileşme bulmadı: bu görünümlerde hatların çoğu splice'tan geçiyor ya da bir connector birden çok birime gidiyor; tek kart kaydırması hepsini birden düzleyemiyor. Bu durumda düğme “daha az dönüşlü yerleşim bulunamadı” der ve hiçbir şeyi değiştirmez. Physical görünümde arama 4–5 s sürebilir (gerçek rotalama doğrulaması). Kart genişliği değiştirilmez; yalnız yükseklik ve port konumu.
+
+**Arayüzde otomasyonla denenen (başsız Chrome, örnek İHA, konsol hatası 0):** Kablaj map etiketleri, Branch adı gizle, Connector gizle, Comm görünümünde Dönüşleri azalt (Dönüş 50 → 38), Kablaj sekmesi listesi (27 satır), açık madde → branch → Geri ile kablaja dönüş.
+
+**2.2'de doğrulanmayanlar:** insan kullanıcı testi yapılmadı; Microsoft Edge ve Windows'ta denenmedi; açılır liste vurgusu arayüz otomasyonuyla denenmedi (yalnız tip denetimi); `ciktilar/` örnek çıktıları yeniden üretilmedi.
+
+- Testler: **59/59** (yeni `tests/schematic-simplify.test.ts`: kesiksiz hatlar ve ayrı tür renkleri, Kablaj map etiketleri ve branch adı gizleme, connector gizleme, satır boşluğu ve port konumu (undo ve dosya gidiş-dönüşü dahil), Dönüşleri azalt (dönüş azalır, rotasız artmaz, uygulanınca aynı ölçü, deterministik, sabit kart yerinde kalır), Inspector Geri yığını).
 
 ## 2.1.0'da değişenler — Schematic düzenleme
 

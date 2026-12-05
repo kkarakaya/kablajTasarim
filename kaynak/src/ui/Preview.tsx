@@ -37,7 +37,12 @@ export function HarnessPreview({ id, focus, embedded }: { id: Id; focus?: Id; em
   const st = effectiveStatus(p, id);
   const pagesRef = useRef<HTMLDivElement>(null);
   const fontCss = useMemo(() => fontFaceCss(), []);
-  const hlIds = hl ? [hl] : [];
+  // Inspector açılır listesinde üzerinde durulan nesne drawing'de de vurgulanır
+  const pk = s.peek;
+  const peekIds: Id[] = !pk ? [] : pk.type === 'wire' || pk.type === 'branch' || pk.type === 'splice' || pk.type === 'harness' ? [pk.id]
+    : pk.type === 'pin' ? ix.wiresOfPin(pk.id).map((w) => w.id)
+    : pk.type === 'connector' ? ix.endsOf(id).filter((e) => e.connectorId === pk.id).map((e) => e.id) : [];
+  const hlIds = [...(hl ? [hl] : []), ...peekIds];
   // seçili wire/branch/splice'ın sayfasına git
   useEffect(() => {
     if (!hl) return;
@@ -46,7 +51,7 @@ export function HarnessPreview({ id, focus, embedded }: { id: Id; focus?: Id; em
     el?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [hl, sheet]);
   const pdf = async () => {
-    const bytes = await pagesToPdf(sheet.pages, { title: `${p.name} — ${h.code} harness drawing`, subject: `Kaynak model ${modelHash(p)} · ${st.status}`, keywords: [h.code, p.number], creationDate: new Date() });
+    const bytes = await pagesToPdf(sheet.pages, { title: `${p.name} — ${h.code} kablaj drawing`, subject: `Kaynak model ${modelHash(p)} · ${st.status}`, keywords: [h.code, p.number], creationDate: new Date() });
     downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${h.code}-${s.paper}-${st.status === 'TASLAK' ? 'TASLAK' : 'URETIM'}.pdf`);
     toast(`PDF indirildi: ${h.code} ${s.paper}, ${sheet.pages.length} sayfa, durum ${st.status}`);
   };
@@ -56,14 +61,14 @@ export function HarnessPreview({ id, focus, embedded }: { id: Id; focus?: Id; em
     const e = ix.endsOf(id).find((x) => x.branchCode.toLocaleUpperCase('tr') === t || `${h.code}/${x.branchCode}`.toLocaleUpperCase('tr') === t);
     const sp = ix.splicesOf(id).find((x) => x.code.toLocaleUpperCase('tr') === t);
     const hit = w?.id ?? e?.id ?? sp?.id;
-    if (hit) setHl(hit); else toast(`${txt} bu harness’ta bulunamadı.`, 'warn');
+    if (hit) setHl(hit); else toast(`${txt} bu kablajda bulunamadı.`, 'warn');
   };
   const wireRow = hl && p.wires[hl] ? p.wires[hl] : null;
   return (
     <div class={embedded ? 'preview embedded' : 'preview'} role={embedded ? 'region' : 'dialog'} aria-modal={embedded ? undefined : true} aria-label={`${h.code} drawing önizlemesi`}>
       <header class="top">
-        {embedded && <button class="btn ghost sm" onClick={() => select(null)} title="Tüm harness'lar"><Icon n="back" /><span class="lbl">Harnesses</span></button>}
-        <b style="font-size:16px">{h.code} · Harness drawing</b>
+        {embedded && <button class="btn ghost sm" onClick={() => select(null)} title="Tüm kablajlar"><Icon n="back" /><span class="lbl">Kablajlar</span></button>}
+        <b style="font-size:16px">{h.code} · Kablaj drawing</b>
         <span class={`chip ${st.status === 'TASLAK' ? 'warn' : 'ok'}`}>{st.status}</span>
         <span class="small muted hide-narrow">{sheet.pages.length} sayfa · {ms.toFixed(0)} ms</span>
         <div class="spacer" />
@@ -90,7 +95,7 @@ export function HarnessPreview({ id, focus, embedded }: { id: Id; focus?: Id; em
           </div>
           <div class="insp-s"><h4>Açık üretim maddeleri ({items.length})</h4>
             <div class="small muted" style="margin-bottom:6px">Taslak çıktı her zaman alınabilir. Üretime esas statü yalnız açık engel kalmadığında ve onay kaydı bu model revizyonuna bağlıysa verilir.</div>
-            {items.map((it) => <div class={`finding ${it.severity === 'block' ? 'block' : ''}`} role="button" tabIndex={0} style="cursor:pointer" onClick={() => { set({ preview: null }); it.refType === 'wire' ? select({ type: 'wire', id: it.refId }) : it.refType === 'branch' ? select({ type: 'branch', id: it.refId }) : select({ type: 'harness', id: it.refId }); }}>{it.text}</div>)}
+            {items.map((it) => <div class={`finding ${it.severity === 'block' ? 'block' : ''}`} role="button" tabIndex={0} style="cursor:pointer" onClick={() => { set({ preview: null }); it.refType === 'wire' ? select({ type: 'wire', id: it.refId }, { push: true }) : it.refType === 'branch' ? select({ type: 'branch', id: it.refId }, { push: true }) : select({ type: 'harness', id: it.refId }, { push: true }); }}>{it.text}</div>)}
           </div>
           <Approval id={id} blocking={items.filter((i) => i.severity === 'block').length} />
           <div class="insp-s"><h4>Test kapsamı</h4>
@@ -214,7 +219,7 @@ function ArchPreview() {
         <select aria-label="Kapsam" value={scope} onChange={(e) => setScope((e.target as HTMLSelectElement).value)} class="sel-sm">
           <option value="">Tüm proje</option>
           {Object.values(p.subsystems).map((x) => <option value={'s:' + x.id}>Alt sistem: {x.name}</option>)}
-          {ix.harnesses.map((h) => <option value={'h:' + h.id}>Harness: {h.code}</option>)}
+          {ix.harnesses.map((h) => <option value={'h:' + h.id}>Kablaj: {h.code}</option>)}
         </select>
         <div class="spacer" />
         <button class="btn primary" onClick={copy} title="Dokümana yapıştırmak için yüksek çözünürlüklü PNG'yi panoya kopyalar">Görseli kopyala</button>

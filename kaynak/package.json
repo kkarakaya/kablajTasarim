@@ -1,6 +1,6 @@
 {
   "name": "demet",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "scripts": {
     "test": "node scripts/run-tests.mjs",
     "build": "node scripts/build.mjs",

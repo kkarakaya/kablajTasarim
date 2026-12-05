@@ -63,7 +63,7 @@ export function testPlanPages(p: Project, tp: TestPlan, m: MeasureMm, paper: Pap
   const newPage = (title: string) => {
     pr = []; pages.push({ wMm: W, hMm: H, prims: pr, refs: {}, title });
     pr.push({ t: 'rect', x: L - 3, y: T - 3, w: R - L + 6, h: B - T + 6, lw: 0.5 });
-    pr.push({ t: 'text', x: L, y: T + 5, s: `${tp.harness} harness test prosedürü — TASLAK`, pt: 12, bold: true });
+    pr.push({ t: 'text', x: L, y: T + 5, s: `${tp.harness} kablaj test prosedürü — TASLAK`, pt: 12, bold: true });
     pr.push({ t: 'text', x: R, y: T + 5, s: `${p.name} · ${p.number} rev ${p.revision} · model ${modelHash(p)} · sayfa ${pages.length}`, pt: 7, anchor: 'end', c: '#555555' });
     pr.push({ t: 'text', x: L, y: T + 11, s: `Kapsam: ${tp.scope}. Beklenen sonuç, test tipi limitleri, teçhizat ve uygulama koşulu kurumun onaylı şablonuyla belirlenir; bu taslakta açık bırakılmıştır.`, pt: 8, c: '#8A5200' });
     y = T + 19;

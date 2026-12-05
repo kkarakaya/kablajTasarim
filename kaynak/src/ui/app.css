@@ -2,7 +2,7 @@
   --bg:#F6F8FB;--canvas:#FBFCFE;--surface:#FFFFFF;--border:#D8E0E9;--border-strong:#B9C6D6;
   --text:#182230;--text2:#4B5D72;--primary:#2459D3;--primary-hover:#1C47AE;--sel:#EAF0FF;
   --ok:#126548;--warn:#8A5200;--err:#A61B2B;--ok-bg:#E7F4EE;--warn-bg:#FFF4E0;--err-bg:#FCEBEC;
-  --comm:#2459D3;--power:#985000;--ground:#126548;--discrete:#6941AB;--shield:#526178;
+  --comm:#2459D3;--power:#985000;--ground:#126548;--discrete:#6941AB;--shield:#526178;--analog:#0E7490;--unknown:#9D174D;
   --r:10px;--r-sm:8px;--sh:0 1px 2px rgba(24,34,48,.06),0 4px 16px rgba(24,34,48,.06);
   --t-panel:160ms;--t-focus:200ms;
   font-family:"Noto Sans","Segoe UI",system-ui,sans-serif;font-size:14px;color:var(--text);
@@ -460,3 +460,27 @@ button.pinst{background:var(--ok-bg);font:inherit;font-size:12px;text-align:left
 .legend.compact .leg-list{flex-direction:row;flex-wrap:wrap}
 .legend.compact .leg{padding:2px 5px;gap:4px}
 .schema svg.stage{user-select:none;-webkit-user-select:none}
+.insp-back{float:right;height:32px;padding:0 10px 0 6px;gap:4px;border:1px solid var(--border);background:var(--surface);margin:-4px 0 0 8px}
+/* kablaj listesi */
+.hlist .hrow{cursor:pointer}
+.hlist .hrow:hover td{background:var(--sel)}
+.hlist .hrow td:first-child{border-left:4px solid var(--hc)}
+.hlist .code{font-weight:800;color:var(--hc)}
+.hlist .hname{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hlist .num{text-align:right;font-variant-numeric:tabular-nums}
+.hlist .hends span{display:block;line-height:1.35}
+.hlist .hstate{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:32px}
+.hlist .acts{white-space:nowrap}
+.hlist .acts .btn{margin-right:4px}
+.pickbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font:inherit;text-align:left;cursor:pointer}
+.pickbtn:hover{border-color:var(--border-strong)}
+.pickbtn:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.pickbtn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pickbtn:disabled{opacity:.5;cursor:default}
+.menu-item.warn .menu-hint{color:var(--warn)}
+/* açılır listede üzerinde durulan nesne şemada vurgulanır */
+.stage g.conn.peek .conn-bg{fill:#FFE58A;stroke:var(--primary);stroke-width:2.5}
+.stage g.card.peek .card-bg{stroke:var(--primary);stroke-width:3;fill:#FFF8DB}
+.stage g.edge.peek .line{stroke-width:5}
+.stage.peeking g.edge:not(.peek){opacity:.35}
+.stage g.hub.peek rect,.stage g.splice.peek rect{stroke:var(--primary);stroke-width:3}

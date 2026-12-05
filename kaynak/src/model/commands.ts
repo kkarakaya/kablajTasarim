@@ -165,9 +165,9 @@ export function applyGroup(w: Writer, pinIds: Id[], profile: GroupProfile, chann
 
 export function createHarness(w: Writer, fields: Partial<Harness> = {}): Harness {
   const code = fields.code?.trim() || suggestNumbered('W', Object.values(w.p.harnesses).map((h) => h.code));
-  if (Object.values(w.p.harnesses).some((h) => h.code === code)) throw new Error(`"${code}" harness’ı zaten var.`);
+  if (Object.values(w.p.harnesses).some((h) => h.code === code)) throw new Error(`"${code}" kablajı zaten var.`);
   // Parça ve sheet numarası proje numarasından önerilir; gerektiğinde düzenlenir
-  return w.put('harnesses', { name: `${code} harness’ı`, status: 'draft', partNumber: `${w.p.number}-${code}`, drawingNo: `${w.p.number}-${code}-TR`, revision: w.p.revision, ...fields, id: newId('har'), code });
+  return w.put('harnesses', { name: `${code} kablajı`, status: 'draft', partNumber: `${w.p.number}-${code}`, drawingNo: `${w.p.number}-${code}-TR`, revision: w.p.revision, ...fields, id: newId('har'), code });
 }
 
 export function ensureHarnessEnd(w: Writer, harnessId: Id, connectorId: Id): HarnessEnd {
