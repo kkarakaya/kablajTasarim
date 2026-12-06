@@ -28,6 +28,7 @@ Demet, çevrimdışı çalışan bir aviyonik architecture ve harness (kablaj) t
 - Renkler `kaynak/src/ui/app.css` `:root` değişkenlerinden gelir (`--primary`, `--ok/--warn/--err`, hat türleri `--comm/--power/--ground/--discrete/--shield`). Yeni sabit renk eklenmez; metin/zemin kontrastı ≥ 4,5:1.
 - Durum rozetleri: yeşil uyumlu, sarı eksik, kırmızı uyumsuz/engel.
 - Şemada hatlar daima düz (kesiksiz) çizgidir; hat türü yalnız renk ve kalınlıkla ayrışır, açıklaması gizlenebilir lejanttadır. Kablaj adı kutu değil, hattın üstünde etikettir.
+- **Düz çizim (2.3.0, kaan kararı):** varsayılan olarak her hat iki ucu arasında tek düz çizgidir, dönüş yoktur (çip yerleşimi gibi); hatlar birbirinin üstünden geçebilir. Splice/hub tek noktadır. “Hatları düzle” karşılıklı connector'ları aynı hizaya getirir. Dik açılı rotalama yalnız `layout.flags.ortho` ile.
 - Inspector içinde tıklanarak gidilen sayfada **Geri** düğmesi bulunur. Açılır listede üzerinde durulan nesne şemada vurgulanır.
 - Yazı tipi gömülü Noto Sans alt kümesi. Sheet metinlerinde ok ve geometrik simge glifleri kullanılmaz.
 - Çevrimdışı: CDN, uzak font ve telemetri kullanılmaz. CSP `connect-src 'none'` korunur.

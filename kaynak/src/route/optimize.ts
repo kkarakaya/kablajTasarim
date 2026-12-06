@@ -4,16 +4,29 @@ import { autoLayoutPositions } from './autolayout';
 import { buildScene, CARD_W, HEADER_C, HEADER_H, placeExplicit, portOffKey, rowGapKey, rowHeight, Scene, SceneOpts, SceneScope, ViewKind } from './schematic';
 import { Pt, Rect, segments } from './router';
 
-/** Sahne kalite ölçüsü: kesişim, dönüş (bend), rotasız hat ve toplam uzunluk. */
-export interface Quality { crossings: number; bends: number; unrouted: number; length: number }
+/**
+ * Sahne kalite ölçüsü: kesişim, dönüş (bend), rotasız hat ve toplam uzunluk.
+ * Düz çizimde ayrıca: eğik (yatay olmayan) hat ve başka bir kartın içinden geçen hat sayısı.
+ */
+export interface Quality { crossings: number; bends: number; unrouted: number; length: number; slanted: number; through: number }
 export function sceneQuality(s: Scene): Quality {
   const ok = s.edges.filter((e) => e.ok);
   const bends = ok.reduce((n, e) => n + Math.max(0, e.points.length - 2), 0);
-  const length = Math.round(segments(ok.map((e) => ({ id: e.id, points: e.points }))).reduce((n, g) => n + Math.abs(g.a.x - g.b.x) + Math.abs(g.a.y - g.b.y), 0));
-  return { crossings: s.crossings.length, bends, unrouted: s.unrouted.length, length };
+  const length = Math.round(segments(ok.map((e) => ({ id: e.id, points: e.points }))).reduce((n, g) => n + Math.hypot(g.a.x - g.b.x, g.a.y - g.b.y), 0));
+  const slanted = ok.filter((e) => e.points.length === 2 && e.points[0].y !== e.points[1].y).length;
+  let through = 0;
+  if (s.straight) {
+    const unitOf = (n: { connectorId?: Id }) => (n.connectorId ? s.cards.find((c) => c.rows.some((r) => r.connectorId === n.connectorId))?.unitId : undefined);
+    for (const e of ok) {
+      const own = new Set([unitOf(e.from), unitOf(e.to)]);
+      const a = e.points[0], b = e.points[e.points.length - 1];
+      if (s.cards.some((c) => !own.has(c.unitId) && segRect(a.x, a.y, b.x, b.y, { x: c.x + 2, y: c.y + 2, w: c.w - 4, h: c.h - 4 }))) through++;
+    }
+  }
+  return { crossings: s.crossings.length, bends, unrouted: s.unrouted.length, length, slanted, through };
 }
-/** Küçük olan iyi: önce rotasız, sonra kesişim, sonra dönüş, sonra uzunluk. */
-export const qualityScore = (q: Quality) => q.unrouted * 1e7 + q.crossings * 1e4 + q.bends * 40 + q.length / 100;
+/** Küçük olan iyi: önce rotasız, sonra kart içinden geçiş, kesişim, dönüş / eğik hat, sonra uzunluk. */
+export const qualityScore = (q: Quality) => q.unrouted * 1e7 + q.through * 3e4 + q.crossings * 1e4 + (q.bends + q.slanted) * 40 + q.length / 100;
 
 interface Link { a: Id; b: Id; oa: number; ob: number; w: number }
 
@@ -49,6 +62,9 @@ function segX(a: number, b: number, c: number, d: number, e: number, f: number, 
   return orient(a, b, c, d, e, f) * orient(a, b, c, d, g, h) < 0 && orient(e, f, g, h, a, b) * orient(e, f, g, h, c, d) < 0;
 }
 function segRect(x1: number, y1: number, x2: number, y2: number, r: Rect) {
+  // segmentin bir ucu dikdörtgenin içindeyse de geçer
+  const inside = (x: number, y: number) => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h;
+  if (inside(x1, y1) || inside(x2, y2)) return true;
   if (Math.max(x1, x2) < r.x || Math.min(x1, x2) > r.x + r.w || Math.max(y1, y2) < r.y || Math.min(y1, y2) > r.y + r.h) return false;
   const c = [[r.x, r.y, r.x + r.w, r.y], [r.x + r.w, r.y, r.x + r.w, r.y + r.h], [r.x, r.y + r.h, r.x + r.w, r.y + r.h], [r.x, r.y, r.x, r.y + r.h]];
   return c.some(([a, b, cc, d]) => segX(x1, y1, x2, y2, a, b, cc, d));

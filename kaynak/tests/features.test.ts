@@ -72,7 +72,7 @@ test('dosya eki ve düğüm konumu proje dosyasıyla taşınır', () => {
 });
 
 test('kablaj map: iki uçlu kablaj tek düz hat, çok uçlu kablajda her uç bir dal; tümü rotalı, örtüşme 0; otomatik düzen dönüşü azaltır', () => {
-  const p = sampleAvionics(); const ix = indexOf(p);
+  const p = sampleAvionics(); const ix = indexOf(p); p.layout.flags = { ...p.layout.flags, ortho: true }; // 2.2 dik açılı rotalama davranışı
   const s = buildScene(p, 'harness');
   const two = ix.harnesses.filter((h) => ix.endsOf(h.id).length === 2), multi = ix.harnesses.filter((h) => ix.endsOf(h.id).length > 2);
   assert.ok(two.length > 0 && multi.length > 0);
