@@ -100,7 +100,7 @@ test('Kartı uzat ve portu kaydır: satır boşluğu ve port konumu sahneye uygu
 test('Dönüşleri azalt: dönüş azalır, düz hat artar; rotasız ve kesişim artmaz; deterministik', () => {
   for (const [name, mk] of [['offset', () => offset().p], ['two', sampleTwoEnded], ['dense', sampleDense], ['branched', sampleBranched]] as const) {
     for (const v of ['physical', 'general'] as const) {
-      const p = mk();
+      const p = mk(); p.layout.flags = { ...p.layout.flags, ortho: true }; // 2.2 dik açılı rotalama davranışı
       const r = reduceBends(p, v, {}, {}, 3000);
       assert.ok(bendScore(r.after) <= bendScore(r.before), `${name}/${v} kötüleşmedi`);
       if (!r.improved) continue;

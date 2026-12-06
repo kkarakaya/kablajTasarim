@@ -98,7 +98,7 @@ test('umbilical’a / test connector’a çıkar: RS-422 ucu alıcı olur, net k
 });
 
 test('örnek: görünümler çakışmasız ve rotalı, sheet’ler ve doküman paketi üretilir', async () => {
-  const p = p0;
+  const p = structuredClone(p0); p.layout.flags = { ...p.layout.flags, ortho: true }; // 2.2 dik açılı rotalama davranışı
   for (const v of ['physical', 'general', 'comm', 'power', 'ground'] as const) {
     const s = buildScene(p, v);
     console.log(`  ${v}: ${s.edges.length} kenar, rotasız ${s.unrouted.length} ${s.unrouted.slice(0, 4).map((u) => u.from + '>' + u.to).join(', ')}`);

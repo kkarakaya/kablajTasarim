@@ -51,7 +51,7 @@ test('moveSegment: ara segment kayar, hat dik açılı kalır, uçlar yerinde', 
 });
 
 test('elle güzergâh: kaydedilir, sahnede aynen kullanılır, undo/redo ve dosya gidiş-dönüşü korunur', () => {
-  const { p, h } = abc();
+  const { p, h } = abc(); p.layout.flags = { ...p.layout.flags, ortho: true }; // 2.2 dik açılı rotalama davranışı
   const s0 = buildScene(p, 'physical');
   const e = edgeAC(s0, p);
   const i = e.points.findIndex((q, k) => k < e.points.length - 1 && q.y !== e.points[k + 1].y && q.x === e.points[k + 1].x);
@@ -74,7 +74,7 @@ test('elle güzergâh: kaydedilir, sahnede aynen kullanılır, undo/redo ve dosy
 });
 
 test('elle güzergâh: kart taşınınca uçlar yeni porta uyar; kart içinden geçerse otomatiğe döner', () => {
-  const { p, h } = abc();
+  const { p, h } = abc(); p.layout.flags = { ...p.layout.flags, ortho: true }; // 2.2 dik açılı rotalama davranışı
   const e = edgeAC(buildScene(p, 'physical'), p);
   const pts = moveSegment(e.points, Math.floor(e.points.length / 2) - 1, 400, 24);
   h.run('g', (w) => w.view('routes', routeKey('physical', e.id), pts), 'layout');
@@ -143,7 +143,7 @@ test('Etiket kayması saklanır ve uygulanır', () => {
 test('Port sıralama ve sök-yeniden-çiz: örneklerde kesişim azalır, çakışma ve rotasız artmaz', () => {
   let a = 0, b = 0;
   for (const mk of [sampleAvionics, sampleBranched, sampleDense]) for (const v of ['physical', 'harness', 'general'] as const) {
-    const p = mk();
+    const p = mk(); p.layout.flags = { ...p.layout.flags, ortho: true }; // 2.2 dik açılı rotalama davranışı
     const s0 = buildScene(p, v, {}, undefined, { improve: false });
     const s1 = buildScene(p, v);
     a += s0.crossings.length; b += s1.crossings.length;
@@ -161,7 +161,7 @@ test('Rotalama deterministik: aynı girdi iki kez aynı geometri', () => {
 });
 
 test('Demetleme: aynı harness paralel hatları ortak koridorda 16 px aralıkla yan yana', () => {
-  const { p } = abc({ A: [80, 80], B: [800, 400], C: [800, 800] });
+  const { p } = abc({ A: [80, 80], B: [800, 400], C: [800, 800] }); p.layout.flags = { ...p.layout.flags, ortho: true }; // 2.2 dik açılı rotalama davranışı
   // A/J1→B/J1 tek kenar (iki wire); A/J2→C/J1 aynı harness: dikey koridorda yan yana gitmeli
   const s = buildScene(p, 'physical');
   const vs = s.edges.flatMap((e) => e.points.slice(1).map((q, i) => ({ id: e.id, a: e.points[i], b: q })).filter((x) => x.a.x === x.b.x && Math.abs(x.a.y - x.b.y) > 100));
@@ -232,7 +232,7 @@ test('Kesişimleri azalt: sonuç hiçbir zaman kötüleşmez; çapraz yerleşimd
 });
 
 test('sceneQuality tutarlı: kesişim sayısı crossings() ile aynı', () => {
-  const s = buildScene(sampleBranched(), 'physical');
+  const s = buildScene(sampleBranched(), 'physical', {}, undefined, { style: 'ortho' });
   assert.equal(sceneQuality(s).crossings, crossings(s.edges.filter((e) => e.ok).map((e) => ({ id: e.id, points: e.points }))).length);
   for (const e of s.edges.filter((x) => x.ok)) for (let i = 2; i < e.points.length - 1; i++) for (const c of s.cards) assert.ok(!segmentHitsRect(e.points[i - 1], e.points[i], { x: c.x + 1, y: c.y + 1, w: c.w - 2, h: c.h - 2 }));
 });
