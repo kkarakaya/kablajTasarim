@@ -3,12 +3,12 @@ import { planAutoConnect } from '../model/autowire';
 import { ProjectFinding, RULE_TEXT } from '../rules/check';
 import { findingKey, splitResolved } from '../rules/resolved';
 import { Icon } from './icons';
-import { act, idx, projectChecks, S, select, set, useStore } from './store';
+import { act, idx, projectChecks, S, Sel, select, set, useStore } from './store';
 
 type Show = 'block' | 'review' | 'all' | 'resolved';
 
 /**
- * Denetim paneli: sağ sütunda açılır, liste görünür kalır. Bulguya tıklamak hattı şemada seçer; panel kapanmaz.
+ * Denetim paneli: sağ sütunda açılır, liste görünür kalır. Bulguya tıklamak ilgili sayfayı solda (Inspector) açar ve nesneyi şemada / Units'te seçer; panel kapanmaz.
  * Süzgeç (Engel / İncele / Tümü / Çözüldü ve kural kodu) tek tıkla; Önceki/Sonraki ile gezilir.
  * Kutu işaretlenen bulgu “çözüldü” sayılır ve sayılara girmez (geri alınabilir, proje dosyasıyla saklanır).
  */
@@ -27,14 +27,23 @@ export function ChecksPanel() {
   const pending = planAutoConnect(p);
   const unusedSig = Object.values(p.pins).filter((x) => x.signal && !ix.wiresOfPin(x.id).length && x.state === 'open').length;
 
+  /** Bulgunun ilgili sayfası: hat varsa hat (şemada), yoksa gerekçedeki uç / connector / kablaj kimliği. */
+  const target = (x: ProjectFinding): Sel | null => {
+    const wires = x.refs.filter((id) => p.wires[id]);
+    if (wires.length) return { type: 'wire', id: wires[0], ids: wires };
+    const cands = [/\(([^)]+)\)/.exec(x.a)?.[1], x.a, x.b].filter(Boolean) as string[];
+    for (const c of cands) { const hit = ix.find(c, 5).find((r) => r.path === c); if (hit) return { type: hit.type, id: hit.id }; }
+    return null;
+  };
   const goTo = (x: ProjectFinding | undefined) => {
     if (!x) { setCur(null); return; }
     setCur(findingKey(x));
-    const wid = x.refs[0];
-    if (wid && p.wires[wid]) {
-      if (S.view !== 'schema' && S.view !== 'harness') set({ view: 'schema', schemaView: 'physical' });
-      select({ type: 'wire', id: wid }, { focus: true });
-    }
+    const t = target(x);
+    if (!t) return;
+    if (t.type === 'wire' || t.type === 'net' || t.type === 'splice') { if (S.view !== 'schema' && S.view !== 'harness') set({ view: 'schema', schemaView: 'physical' }); }
+    else if (t.type === 'unit' || t.type === 'connector' || t.type === 'pin') set({ view: 'units' });
+    else if (t.type === 'harness' || t.type === 'branch') set({ view: 'harness' });
+    select(t, { focus: true });
   };
   const step = (d: 1 | -1) => { if (!list.length) return; goTo(list[curIdx < 0 ? (d > 0 ? 0 : list.length - 1) : (curIdx + d + list.length) % list.length]); };
   const toggle = (x: ProjectFinding, done: boolean) => {

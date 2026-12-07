@@ -8,7 +8,7 @@ Tüm ölçümler **otomasyonla** alınmıştır. İnsan kullanıcı testi, fizik
 
 Tarih: 07.12.2026 · Taban: main (2.5.0). Ölçüm ortamı: Linux, Node 22, başsız Google Chrome.
 
-- **Denetim sağ panelde.** “Denetim” artık diyalog değil; sağ sütunda Inspector yerine açılır. Bulguya tıklamak hattı şemada seçer ve odaklar; panel ve liste açık kalır. Çarpı (✕) veya Esc paneli kapatır; seçili hat Inspector'da görünür.
+- **Denetim sağ panelde.** “Denetim paneli” (dosya menüsü, komut kutusu, Publish) artık diyalog açmaz; panel en sağ sütunda açılır ve açık kalır. Bulguya tıklamak ilgili sayfayı panelin solunda açar (Inspector: wire, connector, pin, kablaj) ve nesneyi şemada / Units'te seçer. Hat dışı bulgularda (ör. mating part seçilmemiş) gerekçedeki connector yolu aranır. Çarpı (✕) paneli kapatır. Esc önce açılan sayfayı, sonra paneli kapatır.
 - **Önceki / Sonraki.** Süzülmüş listede sıradaki bulguya geçer ve hattı şemada gösterir (ör. “2 / 10”).
 - **Tek tık süzgeç.** Engel / İncele / Tümü / Çözüldü ve kural kodu (R-*) çipleri. Çipe ikinci tık süzgeci kaldırır.
 - **Çözüldü işareti.** Bulgunun başındaki kutu işaretlenince bulgu “Çözüldü” listesine geçer; Engel/İncele sayılarına ve üst gezinme / Publish rozetlerine girmez. Kutu kaldırılınca geri gelir. Ctrl+Z ile geri alınır; `layout.resolved` içinde proje dosyasıyla saklanır (anahtar: kural + hat id + gerekçe). Gerekçe metni değişirse bulgu yeniden açık sayılır.
@@ -17,7 +17,7 @@ Tarih: 07.12.2026 · Taban: main (2.5.0). Ölçüm ortamı: Linux, Node 22, baş
 ### Ölçülen
 
 - `npm run typecheck`, `npm test` (72/72, yeni `tests/checks-panel.test.ts`), `npm run build` geçti.
-- Başsız Chrome ile İHA örneği: panel açıldı (11 incele), Sonraki iki kez seçimi şemadaki hatta taşıdı, bir bulgu çözüldü işaretlendi (İncele 11 → 10, Çözüldü 1), Esc paneli kapattı; konsol hatası yok.
+- Başsız Chrome ile İHA örneği: panel açıldı (11 incele), bulguya tıklama hattın sayfasını panelin solunda açtı (panel açık kaldı), Sonraki seçimi şemadaki hatta taşıdı, bir bulgu çözüldü işaretlendi (İncele 11 → 10, Çözüldü 1), Esc paneli kapattı; konsol hatası yok.
 
 ### Doğrulanmayan
 
