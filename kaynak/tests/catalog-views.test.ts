@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument } from 'pdf-lib';
-import { addMate, matesOf, partIndex, removeMate, setLibraryForTest, suggestMates } from '../src/catalog/library';
+import { addMate, withViews, matesOf, partIndex, removeMate, setLibraryForTest, suggestMates } from '../src/catalog/library';
 import { buildHarnessSheet, catalogView } from '../src/drawing/sheet';
 import { pageToSvg } from '../src/drawing/display';
 import { fontMeasure } from '../src/export/fonts';
@@ -99,4 +99,27 @@ test('görünüm: PDF dosyası PDF çıktısına gömülür, SVG önizlemede yer
   assert.match(pageToSvg(r.pages[fi]), /PDF görünüm: rear\.pdf/);
   const out = await PDFDocument.load(await pagesToPdf(r.pages, { title: 't' }));
   assert.equal(out.getPageCount(), r.pages.length);
+});
+
+test('yüz doğrulaması: görünüm eklenince “yok” kalmaz, onay korunur, görünüm kalkınca “yok” olur', () => {
+  const a = part('a');
+  assert.equal(a.verification.face, 'none');
+  const b = withViews(a, [view('front')]);
+  assert.equal(b.verification.face, 'unverified');
+  const c = withViews({ ...b, verification: { ...b.verification, face: 'verified' } }, [view('front'), view('rear')]);
+  assert.equal(c.verification.face, 'verified', 'kurum onayı korunur');
+  const d = withViews(c, []);
+  assert.equal(d.verification.face, 'none'); assert.equal(d.views, undefined);
+  const e = withViews({ ...a, face: { view: 'mating', cavities: [{ cavity: '1', x: 0, y: 0 }] } }, []);
+  assert.equal(e.verification.face, 'unverified', 'cavity yüz verisi varsa yok olmaz');
+});
+
+test('teknik resim: parça doğrulanmış ama görünüm doğrulanmamışsa uyarı yazılır', () => {
+  const p = sampleTwoEnded();
+  const h = indexOf(p).harnesses.find((x) => x.code === 'W2')!;
+  const ydx = p.catalog['cat_YDX9S'];
+  p.catalog['cat_YDX9S'] = { ...ydx, views: [view('front')], verification: { ...ydx.verification, partNumber: 'verified', face: 'unverified' } };
+  const r = buildHarnessSheet(p, h.id, m, { paper: 'A3' });
+  const txt = r.pages.filter((_, i) => r.kinds[i] === 'faces').flatMap((pg) => pg.prims.filter((x) => x.t === 'text').map((x: any) => x.s)).join(' ');
+  assert.match(txt, /Görünüm doğrulanmadı/);
 });

@@ -575,7 +575,8 @@ function faceCard(c: Ctx, e: HarnessEnd, w: number, rows: ReturnType<typeof endP
       b.text(tx, ty, view.side === 'front' ? 'Ön yüz görünümü (eşleşme yüzü)' : 'Arka yüz görünümü (kablo girişi)', BODY, { bold: true, maxW: tw }); ty += lh(BODY);
       b.text(tx, ty, `${mate.partNumber} rev ${mate.revision}`, BODY, { c: GRAY, maxW: tw }); ty += lh(BODY);
       b.text(tx, ty, `Katalog dosyası: ${view.name}`, BODY, { c: GRAY, maxW: tw }); ty += lh(BODY);
-      if (mate.verification.partNumber !== 'verified') b.wrap('Parça doğrulanmadı. Görseli datasheet ile kontrol edin.', BODY, tw).forEach((ln, i) => b.text(tx, ty + i * lh(BODY), ln, BODY, { c: WARN }));
+      const unv = mate.verification.partNumber !== 'verified' ? 'Parça doğrulanmadı.' : mate.verification.face !== 'verified' ? 'Görünüm doğrulanmadı.' : '';
+      if (unv) b.wrap(`${unv} Görseli datasheet ile kontrol edin.`, BODY, tw).forEach((ln, i) => b.text(tx, ty + i * lh(BODY), ln, BODY, { c: WARN }));
     };
   }
   if (!cont && (verified || !view)) {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { familyOf, FAMILIES } from '../catalog/families';
-import { addMate, importLibraryParts, libraryError, libraryParts, matesOf, partIndex, PartIndex, partsFromJson, partsToCsv, partsToJson, removeLibraryPart, removeMate, suggestMates, upsertLibraryPart } from '../catalog/library';
+import { withViews, addMate, importLibraryParts, libraryError, libraryParts, matesOf, partIndex, PartIndex, partsFromJson, partsToCsv, partsToJson, removeLibraryPart, removeMate, suggestMates, upsertLibraryPart } from '../catalog/library';
 import { generatePins, updateConnector } from '../model/commands';
 import { CatalogFile, CatalogPart, CatalogView, Id } from '../model/types';
 import { parseDelimited, previewCatalogImport } from '../io/table';
@@ -173,7 +173,7 @@ export function CatalogEdit({ partId, onDone }: { partId?: Id; onDone?: () => vo
   const pix = useMemo(() => partIndex(S.project!.catalog), []);
   const src = pix.get(partId);
   const isLib = !!src && libraryParts().some((x) => x.id === src.id);
-  const [c, setC] = useState<CatalogPart>(src ? { ...src, id: isLib ? src.id : 'lib_' + src.partNumber.replace(/[^A-Za-z0-9]/g, '_'), catalogPackage: 'kurum-kutuphanesi' }
+  const [c, setC] = useState<CatalogPart>(src ? withViews({ ...src, id: isLib ? src.id : 'lib_' + src.partNumber.replace(/[^A-Za-z0-9]/g, '_'), catalogPackage: 'kurum-kutuphanesi' }, src.views)
     : { id: 'lib_' + Date.now().toString(36), partNumber: '', revision: 'A', name: '', kind: 'connector', verification: { partNumber: 'unverified', mating: 'none', contactLimit: 'unverified', face: 'none' }, source: { document: 'Kurum kataloğu' }, catalogPackage: 'kurum-kutuphanesi' });
   const f = (k: keyof CatalogPart, v: any) => setC({ ...c, [k]: v });
   const num = (v: string) => (v.trim() === '' ? null : Number(v.replace(',', '.')));
@@ -211,6 +211,9 @@ export function CatalogEdit({ partId, onDone }: { partId?: Id; onDone?: () => vo
       {row('PN doğrulama', <select value={c.verification.partNumber} onChange={(e) => f('verification', { ...c.verification, partNumber: (e.target as HTMLSelectElement).value })}><option value="unverified">Doğrulanmadı</option><option value="verified">Doğrulandı (kurum onayı)</option></select>)}
       {row('Onay', <input value={c.source.approval ?? ''} placeholder="Onaylayan / tarih" onInput={(e) => f('source', { ...c.source, approval: (e.target as HTMLInputElement).value })} />)}
       {row('Mating doğrulama', <select value={c.verification.mating} onChange={(e) => f('verification', { ...c.verification, mating: (e.target as HTMLSelectElement).value })}><option value="none">Yok</option><option value="unverified">Doğrulanmadı</option><option value="verified">Doğrulandı (kurum onayı)</option></select>)}
+      {row('Kontak sınırı doğrulama', <select value={c.verification.contactLimit} onChange={(e) => f('verification', { ...c.verification, contactLimit: (e.target as HTMLSelectElement).value })}><option value="unverified">Doğrulanmadı</option><option value="verified">Doğrulandı (kurum onayı)</option></select>)}
+      {row('Yüz doğrulama', <select value={c.verification.face} title="Görünüm dosyası ya da cavity yüz verisi eklenince “Doğrulanmadı” olur" onChange={(e) => f('verification', { ...c.verification, face: (e.target as HTMLSelectElement).value })}>
+        {!(c.views?.length || c.face?.cavities.length) && <option value="none">Yok (görünüm dosyası yok)</option>}<option value="unverified">Doğrulanmadı</option><option value="verified">Doğrulandı (kurum onayı)</option></select>)}
       <div />
       <MateEditor part={c} pix={pix} onChange={setC} />
       <FilesEditor part={c} onChange={setC} />
@@ -268,8 +271,8 @@ function FilesEditor({ part, onChange }: { part: CatalogPart; onChange: (c: Cata
   const sideLbl = (s: CatalogView['side']) => (s === 'front' ? 'Ön yüz (eşleşme yüzü)' : 'Arka yüz (kablo girişi)');
   const kb = (n: number) => `${(n / 1024).toFixed(0)} KB`;
   const addDs = async () => { const f = await pickCatalogFile(); if (f) onChange({ ...part, datasheet: f }); };
-  const addView = async () => { const v = await pickCatalogView(side); if (v) onChange({ ...part, views: [...views, v] }); };
-  const setViews = (vs: CatalogView[]) => onChange({ ...part, views: vs.length ? vs : undefined });
+  const addView = async () => { const v = await pickCatalogView(side); if (v) onChange(withViews(part, [...views, v])); };
+  const setViews = (vs: CatalogView[]) => onChange(withViews(part, vs));
   return (
     <div class="cat-section" style="grid-column:1/-1">
       <h4>Datasheet</h4>

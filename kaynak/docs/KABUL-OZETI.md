@@ -15,10 +15,11 @@ Tarih: 07.12.2026 · Ölçüm ortamı: Linux, Node 22.23 (testler), Chrome 1366�
 - **Arama:** sonuç satırında “Mates with: …” bağlantıları; arama yapılınca ilk sonuçların eşleri öneri şeridinde görünür. Tıklanınca eş aramaya alınır. Mating part seçerken cihaz parçasının eşleri (iki yön) üstte sıralanır.
 - **Düzenle:** parça düzenleyici katalog penceresinin içinde açılır. Kaydet ya da Vazgeç sonrası katalog, arama, filtre ve seçim hedefi (connector) korunur.
 - **Kütüphane deposu:** kurum kütüphanesi IndexedDB'ye taşındı (dosyalar localStorage sınırını aşar). Eski localStorage kaydı ilk açılışta taşınır. Kaydetme hatası bildirilir. Kütüphaneye kaydedilen parça, projede aynı PN ve rev ile duran anlık görüntüyü de günceller (geri alınabilir).
+- **Doğrulama alanları:** düzenleyicide “Yüz doğrulama” ve “Kontak sınırı doğrulama” seçimleri eklendi. Görünüm dosyası eklenince yüz “yok” durumundan “doğrulanmadı” durumuna geçer; kurum onayı seçilince “doğrulandı” olur; tüm görünümler kalkınca “yok” olur. Teknik resimde parça doğrulanmış ama görünüm doğrulanmamışsa “Görünüm doğrulanmadı” notu yazılır.
 - **Kimlik çözümü:** standart parça kütüphaneye kopyalanınca (yeni kimlik) eski kimliğe bağlı eşler kopyaya çözülür.
 - **Kod:** `src/catalog/library.ts` (depo, `partIndex`, `matesOf`, `suggestMates`, `addMate`, `removeMate`), yeni `src/ui/catalogFiles.ts`, `src/ui/CatalogDialog.tsx`, `src/drawing/sheet.ts` (`catalogView`), yeni çizim öğesi `pdf` (`display.ts`, `export/pdf.ts`). Proje dosya biçimi geriye uyumlu: yeni alanlar (`CatalogPart.views`, `CatalogPart.datasheet`) isteğe bağlıdır.
 
-**Ölçülen:** testler **76/76** (yeni 5: çoklu eş ve iki yön, kopya parçada kimlik çözümü, eş önerisi, önden görünümde görsel, PDF görünümün PDF'e gömülmesi). Chrome'da: Düzenle sonrası katalog açık kalır ve arama metni korunur; eş arama ve görünüm ekleme çalışır; kütüphane sayfa yenilemesinden sonra kalır.
+**Ölçülen:** testler **78/78** (yeni 7: yüz doğrulama geçişi, görünüm doğrulanmadı notu, çoklu eş ve iki yön, kopya parçada kimlik çözümü, eş önerisi, önden görünümde görsel, PDF görünümün PDF'e gömülmesi). Chrome'da: Düzenle sonrası katalog açık kalır ve arama metni korunur; eş arama ve görünüm ekleme çalışır; kütüphane sayfa yenilemesinden sonra kalır.
 
 **2.6'da doğrulanmayanlar:** büyük (> 5 MB) datasheet ile IndexedDB kotası denenmedi; Edge'de denenmedi; insan kullanıcı testi yapılmadı; `ciktilar/` yenilenmedi (örnek projelerde görünüm dosyası yok, çıktı değişmez).
 

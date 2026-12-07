@@ -90,6 +90,17 @@ export function removeMate(part: CatalogPart, mateId: string, ix?: PartIndex): C
   return { ...part, matingPartIds: ids, verification: { ...part.verification, mating: ids.length ? part.verification.mating : 'none' } };
 }
 
+/**
+ * Görünüm listesini ayarla. Yüz doğrulaması: görünüm dosyası ya da cavity yüz verisi varsa “yok” olamaz
+ * (eklenince “doğrulanmadı” olur); ikisi de yoksa “yok” olur. Kurum onayı (“doğrulandı”) korunur.
+ */
+export function withViews(part: CatalogPart, views: CatalogPart['views']): CatalogPart {
+  const vs = views?.length ? views : undefined;
+  const hasFace = !!vs || !!part.face?.cavities.length;
+  const face = !hasFace ? 'none' : part.verification.face === 'none' ? 'unverified' : part.verification.face;
+  return { ...part, views: vs, verification: { ...part.verification, face } };
+}
+
 export const PART_CSV_HEADERS = ['id', 'Part number', 'Rev', 'Name', 'Family', 'Series', 'Shell', 'Insert', 'Pin count', 'Contact size', 'AWG min', 'AWG max', 'Gender', 'Shell type', 'Termination', 'Keying', 'Manufacturer', 'Mating ids', 'Kind', 'Source'];
 export function partsToCsv(parts: CatalogPart[]): string {
   return toCsv([PART_CSV_HEADERS, ...parts.map((c) => [c.id, c.partNumber, c.revision, c.name, c.family ?? '', c.series ?? '', c.shell ?? '', c.insert ?? '', c.pinCount ?? null, c.contactSize ?? '', c.awgMin ?? null, c.awgMax ?? null, c.gender ?? '', c.shellType ?? '', c.termination ?? '', c.keying ?? '', c.manufacturer ?? '', (c.matingPartIds ?? []).join(' '), c.kind, c.source.document])]);
