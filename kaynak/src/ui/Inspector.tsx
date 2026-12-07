@@ -237,7 +237,7 @@ function EndEditor({ w, side }: { w: Wire; side: 'a' | 'b' }) {
     <button type="button" class="pickbtn" aria-haspopup="menu" onClick={(e) => openMenu(e.currentTarget as Element, conns.map((c) => ({
       label: ix.connectorPath(c.id), current: c.id === conn, peek: { type: 'connector', id: c.id }, run: () => { setConn(c.id); setPin(''); },
     })), 260)}><span>{conn ? ix.connectorPath(conn) : 'Seçin…'}</span><Icon n="down" /></button>
-    <span class="small muted">Pin (cavity)</span>
+    <span class="small muted">Pin yuvası</span>
     <button type="button" class="pickbtn" aria-haspopup="menu" disabled={!conn} onClick={(e) => openMenu(e.currentTarget as Element, pins.map((pid) => {
       const x = p.pins[pid]; const vv = verdictOf(pid); const used = ix.wiresOfPin(pid).filter((q) => q.id !== w.id);
       return { label: `${x.cavity}${x.signal ? ' · ' + x.signal : ''}`, hint: [used.length ? 'dolu · ' + used.map((q) => ix.wireCode(q)).join(', ') : '', vv.v === 'block' ? 'engel' : vv.v === 'review' ? 'incele' : ''].filter(Boolean).join(' · '),

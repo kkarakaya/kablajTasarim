@@ -8,6 +8,6 @@ M39029/56-348;—;MIL-DTL-39029;Kıvrık soket kontak #22D;unverified;none;unver
 M39029/58-360;—;MIL-DTL-39029;Kıvrık pin kontak #22D;unverified;none;unverified;none;MIL-DTL-39029/58 (DLA detay föyü);demet-baslangic-2026.1
 M83513/01-*;—;MIL-DTL-83513;"Micro-D fiş, pin kontak — dash no föyden seçilecek";unverified;unverified;unverified;none;MIL-DTL-83513/01 (DLA detay föyü);demet-baslangic-2026.1
 M83513/02-*;—;MIL-DTL-83513;"Micro-D priz, soket kontak — dash no föyden seçilecek";unverified;unverified;unverified;none;MIL-DTL-83513/02 (DLA detay föyü);demet-baslangic-2026.1
-YDX-ÖRNEK-9S;A;Demet örnek;"ÖRNEK harness fişi, 9 soket — gerçek parça değil";verified;verified;verified;verified;Demet örnek katalog (gerçek parça değildir);demet-ornek
+YDX-ÖRNEK-9S;A;Demet örnek;"ÖRNEK kablaj fişi, 9 soket — gerçek parça değil";verified;verified;verified;verified;Demet örnek katalog (gerçek parça değildir);demet-ornek
 YDX-ÖRNEK-9P;A;Demet örnek;"ÖRNEK cihaz prizi, 9 pin — gerçek parça değil";verified;verified;verified;none;Demet örnek katalog (gerçek parça değildir);demet-ornek
 YDX-ÖRNEK-C22;A;Demet örnek;ÖRNEK soket kontak #22 — gerçek parça değil;verified;none;verified;none;Demet örnek katalog (gerçek parça değildir);demet-ornek

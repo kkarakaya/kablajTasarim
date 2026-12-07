@@ -344,7 +344,7 @@ export function addBranch(w: Writer, wireId: Id, targetPinId: Id): { splice: Spl
 
 // --- Umbilical ve test connector -----------------------------------------
 
-/** Umbilical (harici sistem arayüzü) veya test connector unit’i: boş cavity'lerle hazır. */
+/** Umbilical (harici sistem arayüzü) veya test connector unit’i: boş pin yuvalarıyla hazır. */
 export function addSpecialUnit(w: Writer, role: 'umbilical' | 'test', pos?: { x: number; y: number }): Unit {
   const used = Object.values(w.p.units).map((u) => u.tag);
   const base = role === 'umbilical' ? 'UMB' : 'TST';
@@ -358,7 +358,7 @@ export function addSpecialUnit(w: Writer, role: 'umbilical' | 'test', pos?: { x:
   return u;
 }
 
-/** Seçili wire’ın netini hedef unit’in ilk boş cavity'sine splice'lı dalla çıkarır. RS-422'de uç alıcı olur. */
+/** Seçili wire’ın netini hedef unit’in ilk boş pin yuvasına splice'lı dalla çıkarır. RS-422'de uç alıcı olur. */
 export function breakoutNet(w: Writer, wireId: Id, unitId: Id): { pinId: Id; splice: Splice } {
   const p = w.p;
   const idx = indexOf(p);
@@ -456,7 +456,7 @@ export function diffTemplate(p: Project, unitId: Id, t: UnitTemplate): TemplateD
   return d;
 }
 
-/** Unit’i yeni şablon revizyonuna açıkça geçir. Pin kimlikleri cavity eşleşmesiyle korunur. */
+/** Unit’i yeni şablon revizyonuna açıkça geçir. Pin kimlikleri pin yuvası eşleşmesiyle korunur. */
 export function migrateToTemplate(w: Writer, unitId: Id, t: UnitTemplate) {
   const idx = indexOf(w.p);
   const cur = new Map(idx.connectors(unitId).map((c) => [c.label, c]));

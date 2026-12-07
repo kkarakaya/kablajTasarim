@@ -4,23 +4,29 @@ Tarih: 01.12.2026 (2.0 bölümü) · 27.11.2026 (önceki bölümler) · Donanım
 
 Tüm ölçümler **otomasyonla** alınmıştır. İnsan kullanıcı testi, fiziksel baskı ve Microsoft Edge üzerinde deneme **yapılmamıştır**.
 
-## 2.6.0'da değişenler — Düzenlenebilir kural paketi
+## 2.6.0'da değişenler — Düzenlenebilir kural paketi, pin yuvası
 
-Tarih: 07.12.2026 · Taban: 2.5.0. Ölçüm ortamı: Linux, Node 22.
+Tarih: 07.12.2026 · Taban: 2.5.0. Ölçüm ortamı: Linux, Node 22, başsız Google Chrome.
 
-- **Kural listesi tamamen düzenlenebilir** (Ayarlar → Kural paketi…). Her kuralın **kodu, adı ve açıklaması** tabloda değiştirilir. Kural iç kimliği (`id`) sabit kalır; bulgular, istisnalar ve çıktılar yeni kodu gösterir.
-- **Kural silinir.** Silinen yerleşik kural (ör. R-KIND) bağlantı denetiminde ve proje denetiminde bulgu vermez. Silinen yerleşik kurallar “Geri ekle” ile geri gelir. Her değişiklik tek adımda geri alınır (Ctrl+Z).
-- **Kullanıcı kuralı eklenir.** Kod, ad, açıklama ve basit bağlantı koşulu girilir: uç A hat türü, uç B hat türü (ya da “Herhangi”), isteğe bağlı protokol, düzey (İncele / Engel). Koşulu sağlayan her bağlantı (doğrudan ve splice üzerinden) bulgu verir; bulgu metni iki tam ucu ve kural açıklamasını içerir. Koşulsuz kural yalnız listede durur, denetlenmez. İstisnalar kullanıcı kuralına da uygulanır.
-- Kod ve ad zorunludur; kod benzersiz olmalıdır (büyük/küçük harf ayrımı yok). Geçersiz değişiklik kaydedilmez ve gerekçe gösterilir.
-- Kayıt: `rulePack.rules` (isteğe bağlı). Alan yoksa yerleşik kuralların tümü varsayılan kodla geçerlidir; eski dosyalar değişmeden açılır. Biçim sürümü değişmedi.
+- **Kural listesi tamamen düzenlenebilir** (Ayarlar → Kural paketi…). Her kural aynı sütunları taşır, sütunlar aynı hizadadır: Kod, Ad, Açıklama, Uç A, Uç B, Protokol, Düzey. Yeni kural satırı tablonun son satırıdır ve aynı sütunları kullanır. Kural iç kimliği (`id`) sabit kalır; bulgular, istisnalar ve çıktılar yeni kodu gösterir.
+- **Düzey her kural için seçilir:** İncele ya da Engel. Yerleşik kuralda “Kurala göre” kuralın kendi düzeyini korur (ör. R-DIR haberleşmede engel, diğerlerinde incele). İstisnalı bulgu düzey ayarıyla yeniden engele dönmez.
+- **Uç koşulu:** yeni kuralda tetikleyicidir; koşula uyan her bağlantı (doğrudan ve splice üzerinden) bulgu verir. Yerleşik kuralda kapsamdır: kural yalnız koşula uyan iki pin arası bağlantıda bulgu verir. Net, mating ve akım bulgularına uç koşulu uygulanmaz. Koşulu olmayan yeni kural yalnız listede durur.
+- **Kural silinir ve eklenir.** Silinen kural bulgu vermez; “Geri ekle” silinen yerleşik kuralları geri getirir. Kod ve ad zorunlu, kod benzersiz; geçersiz değişiklik kaydedilmez ve gerekçe gösterilir. Her değişiklik Ctrl+Z ile geri alınır.
+- **Referansa belge eklenir** (PDF, görsel, metin; en çok 15 MB). Belge proje dosyasında taşınır. “Aç: dosya adı” belgeyi uygulama içi görüntüleyicide açar; görüntüleyici kapanınca Kural paketi geri gelir. Referans ve belge silinir.
+- **Ampasiteye en büyük uzunluk (m) girilir.** Ampasite satırları tabloda düzenlenir ve silinir. Uzunluğu sınırı aşan power wire R-CURRENT engel, uzunluğu girilmemiş wire İncele verir.
+- **“Cavity” yerine “Pin yuvası”** (kaan kararı): arayüz, kural metni, teknik resim (tablo başlığı, notlar, önden görünüm açıklaması), BOM notu ve test procedure. Pin tablosu içe aktarımında “pin yuvası” ve “yuva” başlıkları tanınır. Kodda `cavity` alan adı değişmez.
+- Kayıt: `rulePack.rules`, `references[].fileId`, `ampacity[].maxLengthM` (hepsi isteğe bağlı). Eski dosyalar değişmeden açılır. Biçim sürümü değişmedi.
 
-Testler: `npm run typecheck` temiz, `npm test` 71/71 (yeni: `tests/rulepack.test.ts`, 5 test).
+Testler: `npm run typecheck` temiz, `npm test` 78/78 (yeni: `tests/rulepack.test.ts`, 7 test). `ciktilar/` içindeki PDF, CSV, XLSX ve SVG örnekleri `npm run outputs` ile yenilendi (ZIP ve ölçüm JSON'ları yenilenmedi).
+
+Başsız Chrome otomasyonu (örnek İHA projesi): kod değiştirme, çift kodun reddi, kural ekleme, silme, “Geri ekle”, referansa PDF ekleme, PDF'i açma ve görüntüleyiciden Kural paketine dönüş çalıştı.
 
 ### Doğrulanmadı
 
 - İnsan kullanıcı testi, Edge/Windows.
-- Kural paketi diyaloğu insan eliyle denenmedi. Başsız Chrome ile otomasyon yapıldı: örnek projede kod değiştirme, çift kodun reddi, kural ekleme, silme ve “Geri ekle” düğmesi çalıştı.
-- Kullanıcı kuralı yalnız hat türü ve protokol koşulu destekler; başka koşul (yön, polarite, akım) yoktur.
+- Yeni kural yalnız hat türü ve protokol koşulu destekler; başka koşul (yön, polarite, akım) yoktur.
+- Ampasite uzunluk sınırı wire segmentinin `lengthMm` değerini kullanır; branch boyundan uzunluk türetilmez.
+- `ciktilar/ornek-iha-dokuman-paketi.zip` yeniden üretilmedi; içinde eski “cavity” metni kalır.
 
 ## 2.5.0'da değişenler — Teknik resim seti
 

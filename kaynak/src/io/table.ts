@@ -25,7 +25,7 @@ export const PIN_FIELD_LABEL: Record<Exclude<PinField, ''>, string> = {
   polarity: 'Polarite', voltageMin: 'Gerilim min (V)', voltageMax: 'Gerilim maks (V)', currentA: 'Akım (A)', func: 'İşlev', source: 'Kaynak', state: 'Durum',
 };
 const SYN: Record<Exclude<PinField, ''>, string[]> = {
-  cavity: ['pin', 'pin no', 'pinno', 'cavity', 'kontak', 'no', 'contact'],
+  cavity: ['pin', 'pin no', 'pinno', 'pin yuvası', 'yuva', 'cavity', 'kontak', 'no', 'contact'],
   signal: ['sinyal', 'signal', 'sinyal adı', 'signal name', 'net', 'ad', 'name'],
   kind: ['tür', 'tur', 'type', 'hat türü', 'kind', 'sınıf'],
   direction: ['yön', 'yon', 'direction', 'dir', 'i/o'],

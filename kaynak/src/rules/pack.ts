@@ -1,5 +1,5 @@
 import { indexOf } from '../model/index';
-import { Id, KIND_LABEL, Project, RuleDef } from '../model/types';
+import { Id, KIND_LABEL, Project, RuleDef, RuleWhen } from '../model/types';
 import type { Finding } from './check';
 
 /** Yerleşik kuralların açıklaması. Görünen kod, ad ve açıklama kural paketinde değiştirilebilir. */
@@ -7,7 +7,7 @@ export const RULE_TEXT: Record<string, string> = {
   'R-KIND': 'Hat türleri uyumlu olmalı',
   'R-PROTO': 'Protokoller aynı olmalı',
   'R-POL': 'Belgelendirilmiş polarite eşleşmeli',
-  'R-TERM': 'Bir cavity için izin verilen sonlandırma sayısı',
+  'R-TERM': 'Bir pin yuvası için izin verilen sonlandırma sayısı',
   'R-STATE': 'NC/Ayrılmış pinler bağlanmaz',
   'R-MATE': 'Kablaj mating part’ı katalogdaki doğrulanmış eşleşmeyle uyumlu olmalı',
   'R-DIR': 'İki çıkış birbirine bağlanmamalı',
@@ -58,12 +58,24 @@ export function validateRules(rules: RuleDef[]): string | null {
   return null;
 }
 
-/** Kullanıcı kuralı denetlenir mi: en az bir koşul gerekir. */
-export const hasCondition = (r: RuleDef) => !!r.custom && (r.custom.aKind !== 'any' || r.custom.bKind !== 'any' || !!r.custom.protocol?.trim());
+export const isBuiltin = (id: string) => id in RULE_TEXT;
+
+/** Koşulda en az bir kısıt var mı (hepsi “Herhangi” ise koşul yok sayılır). */
+export const hasCondition = (r: RuleDef) => !!r.when && (r.when.aKind !== 'any' || r.when.bKind !== 'any' || !!r.when.protocol?.trim());
 
 const normP = (s: string) => s.toLocaleLowerCase('tr').replace(/[\s\-_]/g, '');
 
-/** Kullanıcı kurallarını iki pin için uygular (uç sırası önemsiz). */
+/** İki pin koşula uyuyor mu (uç sırası önemsiz). */
+export function matchWhen(p: Project, w: RuleWhen, aId: Id, bId: Id): boolean {
+  const a = p.pins[aId], b = p.pins[bId];
+  if (!a || !b) return false;
+  const k = (x: typeof a, want: string) => want === 'any' || x.kind === want;
+  const kindOk = (k(a, w.aKind) && k(b, w.bKind)) || (k(b, w.aKind) && k(a, w.bKind));
+  const protoOk = !w.protocol?.trim() || [a, b].some((x) => x.protocol && normP(x.protocol) === normP(w.protocol!));
+  return kindOk && protoOk;
+}
+
+/** Kullanıcı kurallarını iki pin için uygular. */
 export function customPairFindings(p: Project, aId: Id, bId: Id): Finding[] {
   const a = p.pins[aId], b = p.pins[bId];
   if (!a || !b) return [];
@@ -71,24 +83,24 @@ export function customPairFindings(p: Project, aId: Id, bId: Id): Finding[] {
   const idx = indexOf(p);
   const A = idx.pinPath(aId), B = idx.pinPath(bId);
   for (const r of packRules(p)) {
-    if (!r.custom || !hasCondition(r)) continue;
-    const { aKind, bKind, protocol, verdict } = r.custom;
-    const k = (x: typeof a, want: string) => want === 'any' || x.kind === want;
-    const kindOk = (k(a, aKind) && k(b, bKind)) || (k(b, aKind) && k(a, bKind));
-    const protoOk = !protocol?.trim() || [a, b].some((x) => x.protocol && normP(x.protocol) === normP(protocol));
-    if (kindOk && protoOk) out.push({ ruleId: r.id, verdict, a: A, b: B, message: `${A} (${KIND_LABEL[a.kind]}) ile ${B} (${KIND_LABEL[b.kind]}): ${r.description || r.name}`, inputs: { [A]: KIND_LABEL[a.kind], [B]: KIND_LABEL[b.kind] } });
+    if (isBuiltin(r.id) || !hasCondition(r) || !matchWhen(p, r.when!, aId, bId)) continue;
+    out.push({ ruleId: r.id, verdict: r.verdict ?? 'review', a: A, b: B, message: `${A} (${KIND_LABEL[a.kind]}) ile ${B} (${KIND_LABEL[b.kind]}): ${r.description || r.name}`, inputs: { [A]: KIND_LABEL[a.kind], [B]: KIND_LABEL[b.kind] } });
   }
   return out;
 }
 
-/** Silinmiş yerleşik kuralların bulgularını çıkarır, görünen kodu ekler. */
-export function applyPack<T extends Finding>(p: Project, f: T[]): T[] {
-  const rules = packRules(p);
-  const byId = new Map(rules.map((r) => [r.id, r]));
+/**
+ * Paketi bulgulara uygular: silinmiş yerleşik kuralın bulgusu çıkar; `pair` verilirse yerleşik kuralın koşulu (kapsam) uygulanır;
+ * düzey (verdict) ayarı uygulanır (istisnalı bulgu hariç); görünen kod eklenir.
+ */
+export function applyPack<T extends Finding>(p: Project, f: T[], pair?: [Id, Id]): T[] {
+  const byId = new Map(packRules(p).map((r) => [r.id, r]));
   const out: T[] = [];
   for (const x of f) {
     const r = byId.get(x.ruleId);
-    if (!r && x.ruleId in RULE_TEXT) continue;
+    if (!r && isBuiltin(x.ruleId)) continue;
+    if (r && pair && isBuiltin(r.id) && hasCondition(r) && !matchWhen(p, r.when!, pair[0], pair[1])) continue;
+    if (r?.verdict && !x.exception) x.verdict = r.verdict;
     x.code = r?.code ?? x.ruleId;
     out.push(x);
   }

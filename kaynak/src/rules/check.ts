@@ -84,8 +84,9 @@ export function checkPair(p: Project, aId: Id, bId: Id, opts: { ignoreWireId?: I
 }
 
 function finalize(p: Project, f0: Finding[], scope: Id[]): PairResult {
-  if (scope.length === 2 && scope[0] !== scope[1]) f0.push(...customPairFindings(p, scope[0], scope[1]));
-  const f = applyPack(p, f0);
+  const pair = scope.length === 2 && scope[0] !== scope[1] ? [scope[0], scope[1]] as [Id, Id] : undefined;
+  if (pair) f0.push(...customPairFindings(p, pair[0], pair[1]));
+  const f = applyPack(p, f0, pair);
   for (const x of f) {
     const ex = p.rulePack.exceptions.find((e) => e.ruleId === x.ruleId && (e.scope.length === 0 || scope.some((s) => e.scope.includes(s))));
     if (ex && x.verdict === 'block') { x.verdict = 'review'; x.exception = `İstisna: ${ex.reason}${ex.approvedBy ? ' (' + ex.approvedBy + ')' : ''}`; }
@@ -212,6 +213,12 @@ export function checkProject(p: Project, harnessId?: Id): ProjectFinding[] {
           const load = downstreamLoad(p, w);
           if (load === null) out.push({ ruleId: 'R-CURRENT', verdict: 'review', a: idx.wireCode(w), b: '', message: `${idx.wireCode(w)}: yük akımı verisi eksik.`, inputs: {}, refs: [w.id] });
           else if (load > lim.maxA) out.push({ ruleId: 'R-CURRENT', verdict: 'block', a: idx.wireCode(w), b: '', message: `${idx.wireCode(w)}: ${load} A toplam yük, ${w.gauge} için ${lim.maxA} A sınırını aşıyor (${lim.source}).`, inputs: { yük: `${load} A`, sınır: `${lim.maxA} A` }, refs: [w.id] });
+          // Uzunluk sınırı: ampasite değeri yalnız verilen en büyük uzunluğa kadar geçerlidir
+          if (lim.maxLengthM !== undefined && lim.maxLengthM !== null) {
+            const code = idx.wireCode(w);
+            if (w.lengthMm === null || w.lengthMm === undefined) out.push({ ruleId: 'R-CURRENT', verdict: 'review', a: code, b: '', message: `${code}: wire uzunluğu girilmemiş. ${w.gauge} AWG için ${lim.maxA} A sınırı en çok ${lim.maxLengthM} m uzunlukta geçerli; uzunluk değerlendirilemedi.`, inputs: { sınır: `${lim.maxLengthM} m` }, refs: [w.id] });
+            else if (w.lengthMm > lim.maxLengthM * 1000) out.push({ ruleId: 'R-CURRENT', verdict: 'block', a: code, b: '', message: `${code}: ${(w.lengthMm / 1000).toLocaleString('tr-TR')} m uzunluk, ${w.gauge} AWG ${lim.maxA} A sınırının geçerli olduğu ${lim.maxLengthM} m uzunluğu aşıyor (${lim.source}).`, inputs: { uzunluk: `${w.lengthMm / 1000} m`, sınır: `${lim.maxLengthM} m` }, refs: [w.id] });
+          }
         }
       }
     }

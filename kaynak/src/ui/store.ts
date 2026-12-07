@@ -25,7 +25,7 @@ export type Dialog =
   | { kind: 'projectInfo' }
   | { kind: 'autoConnect' }
   | { kind: 'checks' }
-  | { kind: 'viewer'; fileId: Id }
+  | { kind: 'viewer'; fileId: Id; /** Kapatınca dönülecek diyalog (ör. Kural paketi) */ back?: Dialog }
   | { kind: 'catalogEdit'; partId?: Id }
   | { kind: 'rules' }
   | { kind: 'help' }

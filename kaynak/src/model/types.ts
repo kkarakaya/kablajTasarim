@@ -164,9 +164,9 @@ export interface RulePack {
   id: string;
   version: number;
   name: string;
-  references: { standard: string; scope: string; approval?: string }[];
+  references: { standard: string; scope: string; approval?: string; /** Ekli belge (PDF vb.), Project.files kimliği */ fileId?: Id }[];
   maxTerminationsPerCavity: number;
-  ampacity: { gauge: string; maxA: number; source: string }[];
+  ampacity: { gauge: string; maxA: number; source: string; /** Bu sınırın geçerli olduğu en büyük wire uzunluğu (m); yoksa uzunluk sınırı yok */ maxLengthM?: number }[];
   exceptions: RuleException[];
   /** Kurum wire varsayılanları: hat türüne göre tip/gauge/renk. Kullanıcı wire başına girmek zorunda kalmaz. */
   wireDefaults?: Partial<Record<SignalKind, WireDefault>>;
@@ -176,13 +176,20 @@ export interface RulePack {
    */
   rules?: RuleDef[];
 }
-/** Kural tanımı. Yerleşik kuralda `id` = iç kural kimliği (R-KIND…); kullanıcı kuralında `when` ile basit bağlantı koşulu verilir. */
+/** Kural koşulu: iki uç hat türü ve isteğe bağlı protokol (uç sırası önemsiz). */
+export interface RuleWhen { aKind: SignalKind | 'any'; bKind: SignalKind | 'any'; protocol?: string }
+/**
+ * Kural tanımı. Yerleşik kuralda `id` = iç kural kimliği (R-KIND…), diğerleri kullanıcı kuralıdır.
+ * `when`: yerleşik kuralda kapsam (yalnız koşula uyan iki pin arası bulgu kalır); kullanıcı kuralında tetikleyici.
+ * `verdict`: düzey; yoksa yerleşik kuralda kuralın kendi düzeyi, kullanıcı kuralında İncele.
+ */
 export interface RuleDef {
   id: string;
   code: string;
   name: string;
   description: string;
-  custom?: { aKind: SignalKind | 'any'; bKind: SignalKind | 'any'; protocol?: string; verdict: 'block' | 'review' };
+  when?: RuleWhen;
+  verdict?: 'block' | 'review';
 }
 export interface WireDefault { wireType: string; gauge: string; color: string; colorMinus?: string }
 

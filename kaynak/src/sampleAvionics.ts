@@ -55,7 +55,7 @@ type Con = { label: string; part: { dev: string; mate: string; n: number }; note
 function unit(w: Writer, f: Partial<Unit> & { tag: string; name: string }, pos: { x: number; y: number }, cons: Con[]) {
   const u = addUnit(w, { manufacturer: 'Örnek', revision: 'A', role: 'avionics', ...f }, pos);
   for (const c of cons) {
-    if (c.rows.length > c.part.n) throw new Error(`${f.tag}/${c.label}: ${c.rows.length} sinyal ${c.part.n} cavity'ye sığmıyor`);
+    if (c.rows.length > c.part.n) throw new Error(`${f.tag}/${c.label}: ${c.rows.length} sinyal ${c.part.n} pin yuvasına sığmıyor`);
     const con = addConnector(w, u.id, { label: c.label, catalogPartId: c.part.dev, matingPartId: c.part.mate, note: c.note });
     const pins: PinInput[] = [];
     for (let k = 1; k <= c.part.n; k++) {

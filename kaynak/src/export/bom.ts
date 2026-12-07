@@ -41,7 +41,7 @@ export function buildBom(p: Project, scope: { harnessId?: Id; includeUnits?: boo
         const used = idx.wiresOfHarness(h.id).filter((w) => [w.a, w.b].some((x) => x.kind === 'pin' && x.connectorId === con.id)).length;
         if (!mate.contactsIncluded && mate.contactPartId && p.catalog[mate.contactPartId]) {
           const ct = p.catalog[mate.contactPartId];
-          add(`part:${ct.id}`, { partNumber: ct.partNumber, revision: ct.revision, name: ct.name, qty: used, unit: 'adet', harness: h.code, source: srcText(ct.source), note: `${h.code}/${e.branchCode} kullanılan cavity` }, e.id);
+          add(`part:${ct.id}`, { partNumber: ct.partNumber, revision: ct.revision, name: ct.name, qty: used, unit: 'adet', harness: h.code, source: srcText(ct.source), note: `${h.code}/${e.branchCode} kullanılan pin yuvası` }, e.id);
         } else if (!mate.contactsIncluded && !mate.contactPartId) {
           add(`contact-open:${h.id}:${e.id}`, { partNumber: 'AÇIK', revision: '', name: `${mate.partNumber} için kontak`, qty: used, unit: 'adet', harness: h.code, source: '—', note: 'Kontak parça no tanımlı değil' }, e.id);
         }

@@ -64,7 +64,7 @@ test('kural paketi: kullanıcı kuralı koşulu sağlayan bağlantıda bulgu ver
   const a = pin(p, aj1.id, '1'), b = pin(p, bj1.id, '1');
   p.pins[a].kind = 'discrete'; p.pins[b].kind = 'discrete';
   assert.equal(checkPair(p, a, b).verdict, 'ok');
-  const custom: RuleDef = { id: 'rule_x', code: 'K-DSC', name: 'Discrete onayı', description: 'Discrete bağlantı sistem onayı ister', custom: { aKind: 'discrete', bKind: 'any', verdict: 'block' } };
+  const custom: RuleDef = { id: 'rule_x', code: 'K-DSC', name: 'Discrete onayı', description: 'Discrete bağlantı sistem onayı ister', when: { aKind: 'discrete', bKind: 'any' }, verdict: 'block' };
   setRules([...builtinRules(), custom]);
   const r = checkPair(p, a, b);
   assert.equal(r.verdict, 'block');
@@ -76,7 +76,7 @@ test('kural paketi: kullanıcı kuralı koşulu sağlayan bağlantıda bulgu ver
   assert.ok(!checkPair(p, a, b).findings.some((x) => x.ruleId === 'rule_x'));
   // koşulsuz kural denetlenmez
   p.pins[a].kind = 'discrete'; p.pins[b].kind = 'discrete';
-  setRules([...builtinRules(), { ...custom, custom: { aKind: 'any', bKind: 'any', verdict: 'block' } }]);
+  setRules([...builtinRules(), { ...custom, when: { aKind: 'any', bKind: 'any' } }]);
   assert.equal(checkPair(p, a, b).verdict, 'ok');
   // istisna kullanıcı kuralına da uygulanır
   setRules([...builtinRules(), custom]);
@@ -90,7 +90,47 @@ test('kural paketi: kod zorunlu ve benzersiz; kayıtta korunur', () => {
   assert.match(validateRules([...rules, { ...rules[0], id: 'x' }])!, /benzersiz/);
   assert.match(validateRules([{ ...rules[0], code: ' ' }])!, /boş/);
   const { p, setRules } = ab();
-  setRules([...rules.slice(1), { id: 'rule_y', code: 'K-9', name: 'Yeni', description: 'd', custom: { aKind: 'comm', bKind: 'power', verdict: 'review' } }]);
+  setRules([...rules.slice(1), { id: 'rule_y', code: 'K-9', name: 'Yeni', description: 'd', when: { aKind: 'comm', bKind: 'power' }, verdict: 'review' }]);
   const q = parseProjectText(serialize(p));
   assert.deepEqual(q.project.rulePack.rules, p.rulePack.rules);
+});
+
+test('kural paketi: her kuralda düzey seçilir; yerleşik kuralda uç koşulu kapsamdır', () => {
+  const { p, aj1, bj1, setRules } = ab();
+  const a = pin(p, aj1.id, '1'), b = pin(p, bj1.id, '1');
+  p.pins[a].kind = 'comm'; p.pins[b].kind = 'power';
+  // düzey: R-KIND engel → incele
+  setRules(builtinRules().map((r) => (r.id === 'R-KIND' ? { ...r, verdict: 'review' as const } : r)));
+  assert.equal(checkPair(p, a, b).verdict, 'review');
+  // düzey: R-UNKNOWN incele → engel
+  p.pins[a].kind = 'unknown';
+  setRules(builtinRules().map((r) => (r.id === 'R-UNKNOWN' ? { ...r, verdict: 'block' as const } : r)));
+  assert.equal(checkPair(p, a, b).verdict, 'block');
+  // kapsam: R-KIND yalnız comm–ground bağlantısında; comm–power bulgu vermez
+  p.pins[a].kind = 'comm';
+  setRules(builtinRules().map((r) => (r.id === 'R-KIND' ? { ...r, when: { aKind: 'comm' as const, bKind: 'ground' as const } } : r)));
+  assert.ok(!checkPair(p, a, b).findings.some((x) => x.ruleId === 'R-KIND'));
+  p.pins[b].kind = 'ground';
+  assert.ok(checkPair(p, a, b).findings.some((x) => x.ruleId === 'R-KIND'));
+  // istisnalı bulguda düzey ayarı istisnayı ezmez
+  setRules(builtinRules().map((r) => (r.id === 'R-KIND' ? { ...r, verdict: 'block' as const } : r)));
+  p.rulePack.exceptions.push({ id: 'e2', ruleId: 'R-KIND', scope: [], reason: 'Onaylı' });
+  assert.equal(checkPair(p, a, b).verdict, 'review');
+});
+
+test('ampasite: uzunluk sınırı aşılırsa engel, uzunluk yoksa incele', () => {
+  const { p, h, aj1, bj1 } = ab();
+  const a = pin(p, aj1.id, '1'), b = pin(p, bj1.id, '1');
+  h.run('tür', (w) => { w.patch('pins', a, { kind: 'power', direction: 'out' }); w.patch('pins', b, { kind: 'power', direction: 'in', currentA: 2 }); });
+  const W = h.run('k', (w) => createHarness(w));
+  h.run('b', (w) => connectPairs(w, W.id, [{ a, b }]));
+  const wire = Object.values(p.wires)[0];
+  h.run('g', (w) => w.patch('wires', wire.id, { gauge: '20', lengthMm: null }));
+  p.rulePack.ampacity = [{ gauge: '20', maxA: 5, source: 'Kurum tablosu', maxLengthM: 3 }];
+  const cur = () => checkProject(p).filter((x) => x.ruleId === 'R-CURRENT');
+  assert.ok(cur().some((x) => x.verdict === 'review' && /uzunluğu girilmemiş/.test(x.message)));
+  h.run('l', (w) => w.patch('wires', wire.id, { lengthMm: 4500 }));
+  assert.ok(cur().some((x) => x.verdict === 'block' && /3 m/.test(x.message)));
+  h.run('l', (w) => w.patch('wires', wire.id, { lengthMm: 2000 }));
+  assert.equal(cur().length, 0);
 });

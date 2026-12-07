@@ -16,9 +16,9 @@ Demet, çevrimdışı çalışan bir aviyonik architecture ve harness (kablaj) t
 
 ## Terimler
 
-- Arayüzdeki terimler **İngilizce**: Unit, Connector, Pin, Wire, Branch, Splice, Hub, Net, Mating part, Device, Wire list, BOM, ICD, Test procedure, Schematic, Inspector, Publish. **İstisna (2.2.0, kaan kararı):** “Harness” yerine her yerde **Kablaj** (Kablaj map, Kablajlar, kablajı…); sayıyla birlikte “N wire” yerine **“N hat”** (ör. “5 hat”). Kodda tür ve alan adları (`Harness`, `harnessId`) değişmez.
+- Arayüzdeki terimler **İngilizce**: Unit, Connector, Pin, Wire, Branch, Splice, Hub, Net, Mating part, Device, Wire list, BOM, ICD, Test procedure, Schematic, Inspector, Publish. **İstisna (2.2.0, kaan kararı):** “Harness” yerine her yerde **Kablaj** (Kablaj map, Kablajlar, kablajı…); sayıyla birlikte “N wire” yerine **“N hat”** (ör. “5 hat”). **İstisna (2.6.0, kaan kararı):** “Cavity” yerine her yerde **Pin yuvası** (connector gövdesinde kontağın oturduğu yuva; krimp değildir). Kodda tür ve alan adları (`Harness`, `harnessId`, `cavity`) değişmez.
 - Türkçe yalnız açıklama cümlelerinde, uyarı gerekçelerinde, kod yorumlarında ve dokümanlarda kullanılır. Örnek: “A/J1/2 haberleşme, C/J1/2 güç. Hat türleri uyuşmuyor.”
-- Kimlik biçimleri: kablaj (harness) `W1…`, splice `SP1…`, branch çağrısı `D1…`, wire `W1-23`, uç `Unit/Connector/Cavity` (ör. `TST/J1/16`).
+- Kimlik biçimleri: kablaj (harness) `W1…`, splice `SP1…`, branch çağrısı `D1…`, wire `W1-23`, uç `Unit/Connector/Pin yuvası` (ör. `TST/J1/16`).
 - Unit rolleri: `avionics`, `umbilical`, `test`. Sinyal türleri: `comm`, `power`, `ground`, `discrete`, `shield`, `analog`, `unknown`.
 
 ## Arayüz ve tasarım dili
