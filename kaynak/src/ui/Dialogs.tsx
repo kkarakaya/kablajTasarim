@@ -10,8 +10,9 @@ import { useEffect } from 'preact/hooks';
 import { applyAutoConnect, planAutoConnect } from '../model/autowire';
 import { DEFAULT_WIRES } from '../model/project';
 import { downloadDocPackage } from './Preview';
-import { CatalogPart, Id, KIND_LABEL, Project } from '../model/types';
-import { checkPair, RULE_TEXT } from '../rules/check';
+import { CatalogPart, Id, KIND_LABEL, Project, RuleDef, SignalKind } from '../model/types';
+import { checkPair } from '../rules/check';
+import { builtinRules, hasCondition, packRules, validateRules } from '../rules/pack';
 import { connectorCompat, evaluateRow, MappingRow, suggestMapping } from '../rules/suggest';
 import { previewCatalogImport, parseDelimited } from '../io/table';
 import { readXlsx } from '../export/xlsx';
@@ -119,7 +120,7 @@ function MappingDialog({ left, right }: { left: Id; right: Id }) {
                   {R.map((x) => <option value={x.id} disabled={(used.has(x.id) && x.id !== r.right) || x.state === 'nc'}>{x.cavity} {x.signal}{r.candidates.includes(x.id) ? ' ★' : ''}</option>)}
                 </select>)}</td>
               <td><span class={`chip ${V[r.verdict][0]}`}>{V[r.verdict][1]}</span></td>
-              <td class="why">{r.reason}{r.findings.filter((f) => f.verdict !== 'ok').map((f) => <div class={`finding ${f.verdict === 'block' ? 'block' : ''}`}><span class="rid">{f.ruleId}</span>{f.message}</div>)}</td>
+              <td class="why">{r.reason}{r.findings.filter((f) => f.verdict !== 'ok').map((f) => <div class={`finding ${f.verdict === 'block' ? 'block' : ''}`}><span class="rid">{f.code ?? f.ruleId}</span>{f.message}</div>)}</td>
             </tr>);
         })}</tbody>
       </table>
@@ -274,7 +275,7 @@ function BranchDialog({ wireId }: { wireId: Id }) {
         <div class="finding" style="border-color:var(--ok);background:var(--ok-bg)">Korunan: {pv.keeps}</div>
         {pv.segments.map((sg) => <div class="finding" style="border-color:var(--primary);background:var(--sel)">Yeni segment: {sg}</div>)}
         <div class="small muted">Elektriksel net kimliği korunur; fiziksel segmentler ayrı izlenir. Yeni uç: {pv.newEnd}</div>
-        {pv.findings.filter((f) => f.verdict !== 'ok').map((f) => <div class={`finding ${f.verdict === 'block' ? 'block' : ''}`}><span class="rid">{f.ruleId}</span>{f.message}</div>)}
+        {pv.findings.filter((f) => f.verdict !== 'ok').map((f) => <div class={`finding ${f.verdict === 'block' ? 'block' : ''}`}><span class="rid">{f.code ?? f.ruleId}</span>{f.message}</div>)}
       </div>}
     </div>
     <div class="dlg-f"><button class="btn primary" disabled={!pv || pv.verdict === 'block'} onClick={() => {
@@ -296,7 +297,7 @@ function ConnectPin({ pinId }: { pinId: Id }) {
       <PinPicker onPick={setTarget} value={target} exclude={[pinId]} />
       {chk && <div style="margin-top:10px">
         <span class={`chip ${V[chk.verdict][0]}`}>{V[chk.verdict][1]}</span> {ix.pinPath(pinId)} ↔ {ix.pinPath(target!)}
-        {chk.findings.map((f) => <div class={`finding ${f.verdict === 'block' ? 'block' : ''}`}><span class="rid">{f.ruleId}</span>{f.message}</div>)}
+        {chk.findings.map((f) => <div class={`finding ${f.verdict === 'block' ? 'block' : ''}`}><span class="rid">{f.code ?? f.ruleId}</span>{f.message}</div>)}
         <div style="margin-top:8px"><label class="small">Kablaj: <select value={hsel} onChange={(e) => setHarness((e.target as HTMLSelectElement).value)}>{hs.map((h) => <option value={h.id}>{h.code}</option>)}<option value="new">Yeni kablaj</option></select></label></div>
       </div>}
     </div>
@@ -363,15 +364,14 @@ function ProjectInfo() {
 function RulesDialog() {
   const s = useStore(); const p = s.project!; const rp = p.rulePack;
   const upd = (f: Partial<typeof rp>) => act('Kural paketi', (w) => w.meta('rulePack', { ...rp, ...f, version: rp.version + 1 }));
-  const [ex, setEx] = useState({ ruleId: 'R-TERM', scope: '', reason: '', approvedBy: '' });
+  const [ex, setEx] = useState({ ruleId: packRules(p)[0]?.id ?? 'R-TERM', scope: '', reason: '', approvedBy: '' });
   const [amp, setAmp] = useState({ gauge: '', maxA: '', source: '' });
   const [ref, setRef] = useState({ standard: '', scope: '', approval: '' });
   const ix = idx();
   return (<div class="dlg-b">
     <p class="small muted">{rp.name} · {rp.id} v{rp.version}. Bağlantı denetimi ve çıktı denetimi aynı kural sonucunu kullanır. Standart uygunluğu iddiası yalnız kaynak, kapsam ve onay girildiğinde çıktıya yansır.</p>
     <div class="field"><label for="r-term">Cavity başına sonlandırma</label><input id="r-term" type="number" min={1} max={4} value={rp.maxTerminationsPerCavity} onChange={(e) => upd({ maxTerminationsPerCavity: Number((e.target as HTMLInputElement).value) || 1 })} /></div>
-    <h4>Kural listesi</h4>
-    {Object.entries(RULE_TEXT).map(([k, v]) => <div class="small"><b>{k}</b> {v}</div>)}
+    <RuleList />
     <h4>Referanslar</h4>
     {rp.references.map((r) => <div class="small">{r.standard} · {r.scope} · {r.approval || 'onay yok'}</div>)}
     <div class="actions"><input placeholder="Standart (ör. SAE AS50881 rev …)" value={ref.standard} onInput={(e) => setRef({ ...ref, standard: (e.target as HTMLInputElement).value })} /><input placeholder="Kapsam" value={ref.scope} onInput={(e) => setRef({ ...ref, scope: (e.target as HTMLInputElement).value })} /><input placeholder="Kurum onayı" value={ref.approval} onInput={(e) => setRef({ ...ref, approval: (e.target as HTMLInputElement).value })} />
@@ -393,19 +393,82 @@ function RulesDialog() {
     <div class="actions"><input placeholder="AWG" style="width:70px" value={amp.gauge} onInput={(e) => setAmp({ ...amp, gauge: (e.target as HTMLInputElement).value })} /><input placeholder="Maks A" style="width:80px" value={amp.maxA} onInput={(e) => setAmp({ ...amp, maxA: (e.target as HTMLInputElement).value })} /><input placeholder="Kaynak belge / koşul" value={amp.source} onInput={(e) => setAmp({ ...amp, source: (e.target as HTMLInputElement).value })} />
       <button class="btn sm" disabled={!amp.gauge || parseDecimal(amp.maxA) === null || !amp.source} onClick={() => { upd({ ampacity: [...rp.ampacity, { gauge: amp.gauge, maxA: parseDecimal(amp.maxA)!, source: amp.source }] }); setAmp({ gauge: '', maxA: '', source: '' }); }}>Ekle</button></div>
     <h4>İstisnalar</h4>
-    {rp.exceptions.map((e) => <div class="finding"><span class="rid">{e.ruleId}</span>{e.reason} · kapsam: {e.scope.map((id) => S.project!.pins[id] ? ix.pinPath(id) : id).join(', ') || 'tüm proje'} · {e.approvedBy || 'onaysız'} <button class="btn sm ghost" onClick={() => upd({ exceptions: rp.exceptions.filter((x) => x.id !== e.id) })}>Kaldır</button></div>)}
+    {rp.exceptions.map((e) => <div class="finding"><span class="rid">{packRules(p).find((r) => r.id === e.ruleId)?.code ?? e.ruleId}</span>{e.reason} · kapsam: {e.scope.map((id) => S.project!.pins[id] ? ix.pinPath(id) : id).join(', ') || 'tüm proje'} · {e.approvedBy || 'onaysız'} <button class="btn sm ghost" onClick={() => upd({ exceptions: rp.exceptions.filter((x) => x.id !== e.id) })}>Kaldır</button></div>)}
     <div class="actions">
-      <select value={ex.ruleId} onChange={(e) => setEx({ ...ex, ruleId: (e.target as HTMLSelectElement).value })}>{Object.keys(RULE_TEXT).map((k) => <option>{k}</option>)}</select>
+      <select value={ex.ruleId} onChange={(e) => setEx({ ...ex, ruleId: (e.target as HTMLSelectElement).value })}>{packRules(p).map((r) => <option value={r.id}>{r.code} · {r.name}</option>)}</select>
       <input placeholder="Kapsam: pin yolları (A/J1/2, …) boş = tümü" value={ex.scope} onInput={(e) => setEx({ ...ex, scope: (e.target as HTMLInputElement).value })} />
       <input placeholder="Gerekçe (zorunlu)" value={ex.reason} onInput={(e) => setEx({ ...ex, reason: (e.target as HTMLInputElement).value })} />
       <input placeholder="Onaylayan" value={ex.approvedBy} onInput={(e) => setEx({ ...ex, approvedBy: (e.target as HTMLInputElement).value })} />
       <button class="btn sm" disabled={!ex.reason} onClick={() => {
         const scope = ex.scope.split(',').map((x) => x.trim()).filter(Boolean).map((path) => ix.find(path, 5).find((r) => r.type === 'pin' && r.path === path)?.id).filter(Boolean) as Id[];
         upd({ exceptions: [...rp.exceptions, { id: newId('exc'), ruleId: ex.ruleId, scope, reason: ex.reason, approvedBy: ex.approvedBy || undefined }] });
-        setEx({ ruleId: 'R-TERM', scope: '', reason: '', approvedBy: '' });
+        setEx({ ruleId: packRules(p)[0]?.id ?? 'R-TERM', scope: '', reason: '', approvedBy: '' });
       }}>İstisna ekle</button>
     </div>
   </div>);
+}
+
+const KINDS: (SignalKind | 'any')[] = ['any', 'comm', 'power', 'ground', 'discrete', 'shield', 'analog', 'unknown'];
+const kindText = (k: SignalKind | 'any') => (k === 'any' ? 'Herhangi' : KIND_LABEL[k]);
+
+/** Kural listesi: kod, ad ve açıklama düzenlenir; kural silinir ya da eklenir. Her değişiklik geri alınabilir (Ctrl+Z). */
+function RuleList() {
+  const s = useStore(); const p = s.project!; const rp = p.rulePack;
+  const rules = packRules(p);
+  const [err, setErr] = useState('');
+  const [rev, setRev] = useState(0);
+  const save = (next: RuleDef[], label = 'Kural paketi') => {
+    const e = validateRules(next); setErr(e ?? '');
+    if (e) { setRev(rev + 1); return false; } // reddedilen değer kutuda kalmasın
+    act(label, (w) => w.meta('rulePack', { ...rp, rules: next, version: rp.version + 1 }));
+    return true;
+  };
+  const edit = (id: string, f: Partial<RuleDef>) => save(rules.map((r) => (r.id === id ? { ...r, ...f } : r)));
+  const editC = (r: RuleDef, f: Partial<NonNullable<RuleDef['custom']>>) => edit(r.id, { custom: { ...r.custom!, ...f } });
+  const missing = builtinRules().filter((b) => !rules.some((r) => r.id === b.id));
+  const blank = { code: '', name: '', description: '', aKind: 'any' as SignalKind | 'any', bKind: 'any' as SignalKind | 'any', protocol: '', verdict: 'review' as 'block' | 'review' };
+  const [nr, setNr] = useState(blank);
+  const inp = (k: keyof typeof blank) => (e: Event) => setNr({ ...nr, [k]: (e.target as HTMLInputElement).value });
+  return (<>
+    <h4>Kural listesi</h4>
+    <p class="small muted" style="margin:0 0 6px">Kod, ad ve açıklama değiştirilebilir. Silinen kural denetlenmez. Kullanıcı kuralı, koşulu sağlayan her bağlantıda bulgu verir; koşulsuz kural yalnız listede durur. Değişiklik Ctrl+Z ile geri alınır.</p>
+    <table class="maptable" style="margin-bottom:8px">
+      <thead><tr><th style="width:110px">Kod</th><th style="width:150px">Ad</th><th>Açıklama</th><th style="width:70px">Tür</th><th style="width:44px"></th></tr></thead>
+      <tbody key={rev}>{rules.map((r) => <><tr>
+        <td><Txt class="cell" aria-label={`${r.code} kod`} value={r.code} onCommit={(v: string) => edit(r.id, { code: v.trim() })} /></td>
+        <td><Txt class="cell" aria-label={`${r.code} ad`} value={r.name} onCommit={(v: string) => edit(r.id, { name: v })} /></td>
+        <td><Txt class="cell" aria-label={`${r.code} açıklama`} value={r.description} onCommit={(v: string) => edit(r.id, { description: v })} /></td>
+        <td class="small muted">{r.custom ? 'Kullanıcı' : 'Yerleşik'}</td>
+        <td><button class="btn sm ghost" aria-label={`${r.code} sil`} title="Kuralı sil" onClick={() => save(rules.filter((x) => x.id !== r.id), 'Kural sil')}>Sil</button></td>
+      </tr>
+        {r.custom && <tr><td></td><td colSpan={4}><span class="small" style="display:flex;gap:6px;align-items:center"><span class="muted">Koşul: uç A</span>
+          <select style="width:auto;min-width:0" aria-label={`${r.code} uç A türü`} value={r.custom.aKind} onChange={(e) => editC(r, { aKind: (e.target as HTMLSelectElement).value as any })}>{KINDS.map((k) => <option value={k}>{kindText(k)}</option>)}</select>
+          <span class="muted">uç B</span>
+          <select style="width:auto;min-width:0" aria-label={`${r.code} uç B türü`} value={r.custom.bKind} onChange={(e) => editC(r, { bKind: (e.target as HTMLSelectElement).value as any })}>{KINDS.map((k) => <option value={k}>{kindText(k)}</option>)}</select>
+          <span class="muted">protokol</span>
+          <Txt class="cell" style="width:84px" placeholder="—" aria-label={`${r.code} protokol`} value={r.custom.protocol ?? ''} onCommit={(v: string) => editC(r, { protocol: v.trim() || undefined })} />
+          <span class="muted">düzey</span>
+          <select style="width:auto;min-width:0" aria-label={`${r.code} düzey`} value={r.custom.verdict} onChange={(e) => editC(r, { verdict: (e.target as HTMLSelectElement).value as any })}><option value="review">İncele</option><option value="block">Engel</option></select>
+          {!hasCondition(r) && <span class="muted"> koşul yok</span>}
+        </span></td></tr>}</>)}</tbody>
+    </table>
+    {err && <div class="finding block" role="alert">{err}</div>}
+    <div class="actions">
+      <input placeholder="Kod (ör. R-K1)" style="width:100px" value={nr.code} onInput={inp('code')} />
+      <input placeholder="Ad" style="width:140px" value={nr.name} onInput={inp('name')} />
+      <input placeholder="Açıklama / gerekçe" value={nr.description} onInput={inp('description')} />
+      <select aria-label="Yeni kural uç A türü" value={nr.aKind} onChange={inp('aKind')}>{KINDS.map((k) => <option value={k}>{kindText(k)}</option>)}</select>
+      <select aria-label="Yeni kural uç B türü" value={nr.bKind} onChange={inp('bKind')}>{KINDS.map((k) => <option value={k}>{kindText(k)}</option>)}</select>
+      <input placeholder="Protokol (isteğe bağlı)" style="width:110px" value={nr.protocol} onInput={inp('protocol')} />
+      <select aria-label="Yeni kural düzey" value={nr.verdict} onChange={inp('verdict')}><option value="review">İncele</option><option value="block">Engel</option></select>
+      <button class="btn sm" disabled={!nr.code.trim() || !nr.name.trim()} onClick={() => {
+        const r: RuleDef = { id: newId('rule'), code: nr.code.trim(), name: nr.name.trim(), description: nr.description.trim(), custom: { aKind: nr.aKind, bKind: nr.bKind, protocol: nr.protocol.trim() || undefined, verdict: nr.verdict } };
+        if (save([...rules, r], 'Kural ekle')) setNr(blank);
+      }}>Kural ekle</button>
+    </div>
+    {missing.length > 0 && <div class="actions"><span class="small muted">Silinen yerleşik kural: {missing.map((m) => m.code).join(', ')}</span>
+      <button class="btn sm ghost" onClick={() => save([...rules, ...missing], 'Yerleşik kuralları geri ekle')}>Geri ekle</button></div>}
+  </>);
 }
 
 function Checks() {
@@ -414,7 +477,7 @@ function Checks() {
   const [show, setShow] = useState<'all' | 'block' | 'review'>('block');
   const blocks = f.filter((x) => x.verdict === 'block'), reviews = f.filter((x) => x.verdict === 'review');
   const list = show === 'block' ? blocks : show === 'review' ? reviews : f;
-  const byRule = new Map<string, number>(); for (const x of f) byRule.set(x.ruleId, (byRule.get(x.ruleId) ?? 0) + 1);
+  const byRule = new Map<string, number>(); for (const x of f) byRule.set(x.code ?? x.ruleId, (byRule.get(x.code ?? x.ruleId) ?? 0) + 1);
   const pending = planAutoConnect(p);
   const unusedSig = Object.values(p.pins).filter((x) => x.signal && !ix.wiresOfPin(x.id).length && x.state === 'open').length;
   return (<div class="dlg-b">
@@ -424,14 +487,14 @@ function Checks() {
         <button aria-pressed={show === 'review'} onClick={() => setShow('review')}>İncele ({reviews.length})</button>
         <button aria-pressed={show === 'all'} onClick={() => setShow('all')}>Tümü ({f.length})</button>
       </div>
-      {[...byRule.entries()].map(([k, n]) => <span class="chip" title={RULE_TEXT[k] ?? ''}>{k} {n}</span>)}
+      {[...byRule.entries()].map(([k, n]) => <span class="chip" title={packRules(p).find((r) => r.code === k)?.description ?? ''}>{k} {n}</span>)}
     </div>
     <div class="small muted" style="margin-bottom:8px">Bağlantı ve çıktı denetimi aynı kuralları kullanır. {pending.groups.length > 0 ? `${pending.groups.length} net henüz bağlanmamış (Otomatik bağla).` : 'Bağlanmayı bekleyen net yok.'} Bağlanmamış adlandırılmış pin: {unusedSig}.</div>
     {list.length === 0 && <div class="finding" style="border-color:var(--ok);background:var(--ok-bg)">Bu süzgeçte bulgu yok.</div>}
     {list.slice(0, 300).map((x) => (
       <div class={`finding ${x.verdict === 'block' ? 'block' : ''}`} role={x.refs[0] ? 'button' : undefined} tabIndex={x.refs[0] ? 0 : undefined} style={x.refs[0] ? 'cursor:pointer' : ''}
         onClick={() => { if (x.refs[0] && p.wires[x.refs[0]]) { set({ dialog: null, view: 'schema', schemaView: 'physical' }); select({ type: 'wire', id: x.refs[0] }, { focus: true }); } }}>
-        <span class="rid">{x.ruleId}</span>{x.message}{x.exception && <div class="small">{x.exception}</div>}
+        <span class="rid">{x.code ?? x.ruleId}</span>{x.message}{x.exception && <div class="small">{x.exception}</div>}
       </div>
     ))}
     {list.length > 300 && <div class="small muted">… {list.length - 300} bulgu daha</div>}

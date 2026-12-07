@@ -1,8 +1,26 @@
-# Demet 2.4.0 — Kabul özeti
+# Demet 2.6.0 — Kabul özeti
 
 Tarih: 01.12.2026 (2.0 bölümü) · 27.11.2026 (önceki bölümler) · Donanım: 12th Gen Intel Core i5-1235U, 12 iş parçacığı, 15,7 GB RAM, Windows 11 Enterprise · Tarayıcı: Claude masaüstü uygulamasının gömülü Chromium motoru, 1024×768 ve 1366×768 görüntü alanı · Node 22.11.0 (yalnız derleme ve çekirdek ölçümü).
 
 Tüm ölçümler **otomasyonla** alınmıştır. İnsan kullanıcı testi, fiziksel baskı ve Microsoft Edge üzerinde deneme **yapılmamıştır**.
+
+## 2.6.0'da değişenler — Düzenlenebilir kural paketi
+
+Tarih: 07.12.2026 · Taban: 2.4.0 (2.5.0 teknik resim seti ayrı PR'da). Ölçüm ortamı: Linux, Node 22.
+
+- **Kural listesi tamamen düzenlenebilir** (Ayarlar → Kural paketi…). Her kuralın **kodu, adı ve açıklaması** tabloda değiştirilir. Kural iç kimliği (`id`) sabit kalır; bulgular, istisnalar ve çıktılar yeni kodu gösterir.
+- **Kural silinir.** Silinen yerleşik kural (ör. R-KIND) bağlantı denetiminde ve proje denetiminde bulgu vermez. Silinen yerleşik kurallar “Geri ekle” ile geri gelir. Her değişiklik tek adımda geri alınır (Ctrl+Z).
+- **Kullanıcı kuralı eklenir.** Kod, ad, açıklama ve basit bağlantı koşulu girilir: uç A hat türü, uç B hat türü (ya da “Herhangi”), isteğe bağlı protokol, düzey (İncele / Engel). Koşulu sağlayan her bağlantı (doğrudan ve splice üzerinden) bulgu verir; bulgu metni iki tam ucu ve kural açıklamasını içerir. Koşulsuz kural yalnız listede durur, denetlenmez. İstisnalar kullanıcı kuralına da uygulanır.
+- Kod ve ad zorunludur; kod benzersiz olmalıdır (büyük/küçük harf ayrımı yok). Geçersiz değişiklik kaydedilmez ve gerekçe gösterilir.
+- Kayıt: `rulePack.rules` (isteğe bağlı). Alan yoksa yerleşik kuralların tümü varsayılan kodla geçerlidir; eski dosyalar değişmeden açılır. Biçim sürümü değişmedi.
+
+Testler: `npm run typecheck` temiz, `npm test` 71/71 (yeni: `tests/rulepack.test.ts`, 5 test).
+
+### Doğrulanmadı
+
+- İnsan kullanıcı testi, Edge/Windows.
+- Kural paketi diyaloğu arayüzde elle denenmedi; çekirdek davranış test ile doğrulandı.
+- Kullanıcı kuralı yalnız hat türü ve protokol koşulu destekler; başka koşul (yön, polarite, akım) yoktur.
 
 ## 2.4.0'da değişenler — Az dönüşlü şema, nokta düğüm, kart boyutu
 

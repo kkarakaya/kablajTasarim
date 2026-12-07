@@ -284,7 +284,7 @@ function WireInspector({ id, close }: { id: Id; close: any }) {
       <Field id="w-ls" label="Boy kaynağı" value={w.lengthSource ?? ''} placeholder="belge, rev" onChange={(v) => upd({ lengthSource: v || undefined })} />
       <div class="small muted">AWG tek başına akım yeterliliği kanıtı değildir.</div>
     </div>
-    {f.length > 0 && <div class="insp-s"><h4>Kural bulguları</h4>{f.map((x) => <div class={`finding ${x.verdict === 'block' ? 'block' : ''}`}><span class="rid">{x.ruleId}</span>{x.message}{x.exception && <div class="small">{x.exception}</div>}</div>)}</div>}
+    {f.length > 0 && <div class="insp-s"><h4>Kural bulguları</h4>{f.map((x) => <div class={`finding ${x.verdict === 'block' ? 'block' : ''}`}><span class="rid">{x.code ?? x.ruleId}</span>{x.message}{x.exception && <div class="small">{x.exception}</div>}</div>)}</div>}
     <div class="insp-s actions">
       <button class="btn" onClick={() => traceWire(id)}><Icon n="trace" />Uçları izle</button>
       <button class="btn" onClick={() => set({ dialog: { kind: 'branch', wireId: id } })}>Branch ekle…</button>

@@ -1,4 +1,5 @@
 import { checkPair, Finding } from '../rules/check';
+import { applyPack } from '../rules/pack';
 import { indexOf, natCmp } from './index';
 import { newId, suggestLetterTag, suggestNumbered, wireDefaultsFor } from './project';
 import { Writer } from './tx';
@@ -300,7 +301,7 @@ export function previewBranch(p: Project, wireId: Id, targetPinId: Id): BranchPr
   const findings: Finding[] = [];
   for (const pin of net.pins) findings.push(...checkPair(p, pin, targetPinId, { viaSplice: true }).findings.filter((f) => f.ruleId !== 'R-TERM'));
   const term = idx.wiresOfPin(targetPinId).length;
-  if (term >= p.rulePack.maxTerminationsPerCavity) findings.push({ ruleId: 'R-TERM', verdict: 'block', a: idx.pinPath(targetPinId), b: '', message: `${idx.pinPath(targetPinId)} zaten sonlandırılmış.`, inputs: {} });
+  if (term >= p.rulePack.maxTerminationsPerCavity) findings.push(...applyPack(p, [{ ruleId: 'R-TERM', verdict: 'block', a: idx.pinPath(targetPinId), b: '', message: `${idx.pinPath(targetPinId)} zaten sonlandırılmış.`, inputs: {} }]));
   const next = nextWireNumber(p, h.id);
   const code = idx.wireCode(wire);
   const verdict = findings.some((f) => f.verdict === 'block') ? 'block' : findings.some((f) => f.verdict === 'review') ? 'review' : 'ok';

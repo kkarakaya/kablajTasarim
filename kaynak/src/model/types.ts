@@ -170,6 +170,19 @@ export interface RulePack {
   exceptions: RuleException[];
   /** Kurum wire varsayılanları: hat türüne göre tip/gauge/renk. Kullanıcı wire başına girmek zorunda kalmaz. */
   wireDefaults?: Partial<Record<SignalKind, WireDefault>>;
+  /**
+   * Kural listesi (2.x, kaan kararı: tamamen düzenlenebilir). Yoksa yerleşik kuralların tümü varsayılan kod/ad/açıklama ile geçerlidir.
+   * Listede olmayan yerleşik kural silinmiş sayılır ve denetlenmez. `id` kararlıdır; görünen `code` değiştirilebilir.
+   */
+  rules?: RuleDef[];
+}
+/** Kural tanımı. Yerleşik kuralda `id` = iç kural kimliği (R-KIND…); kullanıcı kuralında `when` ile basit bağlantı koşulu verilir. */
+export interface RuleDef {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  custom?: { aKind: SignalKind | 'any'; bKind: SignalKind | 'any'; protocol?: string; verdict: 'block' | 'review' };
 }
 export interface WireDefault { wireType: string; gauge: string; color: string; colorMinus?: string }
 

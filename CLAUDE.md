@@ -40,6 +40,7 @@ Demet, çevrimdışı çalışan bir aviyonik architecture ve harness (kablaj) t
 - Eksik sayı `null`, sıfır `0` olarak saklanır.
 - Proje dosyası `.demet.json` (`FORMAT = 'demet.project'`, sürümlü). `.orgu.json`, `.yada.json` ve `.ulgen.json` açılmaya devam etmelidir.
 - Kural kodları `R-*` biçimindedir (`src/rules/check.ts`): R-KIND, R-PROTO, R-POL, R-TERM, R-STATE, R-MATE, R-DIR, R-UNKNOWN, R-CURRENT, R-SAME, R-AWG, R-RS, R-REF. Sonuç düzeyleri: engel ve incele.
+- Kural paketi düzenlenebilir (2.6.0, kaan kararı): kod, ad, açıklama değişir; kural silinir ve kullanıcı kuralı eklenir (`rulePack.rules`, `src/rules/pack.ts`). Bulgu `ruleId` iç kimliği sabittir; arayüz `code` gösterir.
 - RS-422: TX+/TX−, RX+/RX−. Aynı bağ adı taşıyan uçlar otomatik çaprazlanır; belirsiz durumda bağlanmaz ve gerekçe yazılır.
 - Dürüstlük ilkesi: doğrulanmamış veri “doğrulanmadı” ya da “İncele” olarak işaretlenir ve çizim TASLAK statüsünde kalır. Tahmini parça numarası üretilmez.
 
