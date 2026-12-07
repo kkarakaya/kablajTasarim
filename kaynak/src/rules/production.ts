@@ -27,7 +27,7 @@ export function openItems(p: Project, harnessId: Id): OpenItem[] {
     if (w.lengthMm === null || w.lengthMm === undefined) miss.push('cut length');
     if (miss.length) out.push({ id: 'w-' + w.id, severity: miss.length === 1 && miss[0] === 'cut length' ? 'review' : 'block', text: `${idx.wireCode(w)}: ${miss.join(', ')} eksik.`, refType: 'wire', refId: w.id });
   }
-  for (const f of checkProject(p, h.id)) out.push({ id: 'r-' + f.ruleId + f.refs.join(), severity: f.verdict === 'block' ? 'block' : 'review', text: `${f.ruleId}: ${f.message}${f.exception ? ' — ' + f.exception : ''}`, refType: 'wire', refId: f.refs[0] });
+  for (const f of checkProject(p, h.id)) out.push({ id: 'r-' + f.ruleId + f.refs.join(), severity: f.verdict === 'block' ? 'block' : 'review', text: `${f.code ?? f.ruleId}: ${f.message}${f.exception ? ' — ' + f.exception : ''}`, refType: 'wire', refId: f.refs[0] });
   if (h.approval && h.approval.modelHash !== modelHash(p)) out.push({ id: 'appr', severity: 'block', text: `Onay kaydı ${h.approval.revision} revizyonuna ait; model o tarihten sonra değişti. Statü yeniden değerlendirilmeli.`, refType: 'harness', refId: h.id });
   return out;
 }

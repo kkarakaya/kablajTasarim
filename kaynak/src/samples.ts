@@ -43,7 +43,7 @@ export function sampleTwoEnded(): Project {
       w.patch('pins', pinId(p, c.id, '9'), { state: 'nc', signal: '' });
     }
     const W2 = createHarness(w, { code: 'W2', name: 'Görev bilgisayarı – ekran', partNumber: 'YDA-W2-001' });
-    // B tarafında RX 1–2, TX 3–4 cavity'lerinde: A/TX+ (1) → B/RX+ (1)
+    // B tarafında RX 1–2, TX 3–4 pin yuvalarında: A/TX+ (1) → B/RX+ (1)
     const pairs = ['1', '2', '3', '4', '5', '6'].map((cv) => ({ a: pinId(p, aj1.id, cv), b: pinId(p, bj1.id, cv) }));
     connectPairs(w, W2.id, pairs);
     connectPairs(w, W2.id, [{ a: pinId(p, aj1.id, '7'), b: pinId(p, bj1.id, '7') }]);

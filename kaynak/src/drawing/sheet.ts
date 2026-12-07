@@ -551,7 +551,7 @@ function faceCard(c: Ctx, e: HarnessEnd, w: number, rows: ReturnType<typeof endP
   const mate = mateOf(c, e);
   const verified = !!(mate?.face && mate.verification.face === 'verified' && mate.verification.partNumber === 'verified');
   const used = new Set(rows.map((r) => r.cavity));
-  const cols: TableCol[] = [{ title: 'Cavity', w: w * 0.15, bold: true }, { title: 'Wire', w: w * 0.19, bold: true, ref: (i) => rows[i]?.wire.id }, { title: 'Sinyal', w: w * 0.3 }, { title: 'Karşı uç', w: w * 0.36 }];
+  const cols: TableCol[] = [{ title: 'Pin yuvası', w: w * 0.15, bold: true }, { title: 'Wire', w: w * 0.19, bold: true, ref: (i) => rows[i]?.wire.id }, { title: 'Sinyal', w: w * 0.3 }, { title: 'Karşı uç', w: w * 0.36 }];
   const data = rows.map((r) => [r.cavity, c.idx.wireCode(r.wire), r.signal, r.other]);
   const tH = tableHeight(new B(c.m), cols, data);
   // yüz çizimi boyutu
@@ -600,7 +600,7 @@ function faceCard(c: Ctx, e: HarnessEnd, w: number, rows: ReturnType<typeof endP
         b.text(tx, y + 4, face.view === 'mating' ? 'Eşleşme yüzünden bakış' : 'Kablo giriş (arka) yüzünden bakış', BODY, { bold: true, maxW: w - faceSz - 4 });
         b.text(tx, y + 4 + lh(BODY), `${mate!.partNumber} rev ${mate!.revision}`, BODY, { c: GRAY, maxW: w - faceSz - 4 });
         b.text(tx, y + 4 + 2 * lh(BODY), 'Üçgen: anahtar konumu', BODY, { c: GRAY });
-        b.text(tx, y + 4 + 3 * lh(BODY), 'Dolu daire: kullanılan cavity', BODY, { c: GRAY });
+        b.text(tx, y + 4 + 3 * lh(BODY), 'Dolu daire: kullanılan pin yuvası', BODY, { c: GRAY });
       };
     } else {
       const cav = [...used].sort(natCmp);
@@ -616,9 +616,9 @@ function faceCard(c: Ctx, e: HarnessEnd, w: number, rows: ReturnType<typeof endP
           b.text(cx + pts[i][0], cy + pts[i][1] + 1.1, cv, BODY, { anchor: 'middle', maxW: 5.6 });
         });
         const tx = x + 2 * rr + 4, tw = w - 2 * rr - 6;
-        const msg = b.wrap('ŞEMATİK DİZİLİM: gerçek cavity konumu değil. Doğrulanmış parça yüzü yok; cavity numarasına göre takın.', BODY, tw);
+        const msg = b.wrap('ŞEMATİK DİZİLİM: gerçek pin yuvası konumu değil. Doğrulanmış parça yüzü yok; pin yuvası numarasına göre takın.', BODY, tw);
         msg.forEach((ln, i) => b.text(tx, y + 4 + i * lh(BODY), ln, BODY, { c: WARN, bold: i === 0 }));
-        if (cav.length > pts.length) b.text(tx, y + 4 + msg.length * lh(BODY), `+${cav.length - pts.length} cavity tabloda`, BODY, { c: GRAY });
+        if (cav.length > pts.length) b.text(tx, y + 4 + msg.length * lh(BODY), `+${cav.length - pts.length} pin yuvası tabloda`, BODY, { c: GRAY });
       };
     }
   }
@@ -645,7 +645,7 @@ function buildNotes(c: Ctx): { notes: { n: number; text: string }[]; procs: { te
   const add = (k: NoteKey | null, text: string) => { const n = notes.length + 1; notes.push({ n, text }); if (k) c.note[k] = n; };
   const ex = c.ends[0] ? endLabel(c.ends[0]) : 'P1';
   add('cut', `Wire'lar wire listesindeki (Sayfa ${TOK.WL}) cut length değerine göre kesilir. Boyu AÇIK olan wire üretimden önce girilir.`);
-  add('pins', `Kontaklar, connector önden görünümündeki (Sayfa ${TOK.FV}) cavity numarasına göre yerleştirilir.`);
+  add('pins', `Kontaklar, connector önden görünümündeki (Sayfa ${TOK.FV}) pin yuvası numarasına göre yerleştirilir.`);
   if (c.splices.length) add('splice', `Splice'lar detay görünümüne (Sayfa ${TOK.SD}) göre yapılır ve yalıtılır.`);
   add('label', `Her uç, connector'a yakın konumda uç etiketi (ör. ${ex}) ile işaretlenir. Etiket metni kablaj görünümündedir (Sayfa ${TOK.HV}).`);
   add('dims', 'Ölçüler mm’dir. Boylar branch kayıtlarındaki kaynaklı değerlerdir; kaynağı olmayan boy doğrulanmadı kabul edilir.');

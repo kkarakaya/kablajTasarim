@@ -1,17 +1,18 @@
 import { Txt } from './inputs';
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { searchCatalog, SEED_CATALOG } from '../catalog/seed';
 import { addBranch, connectPairs, createHarness, diffTemplate, importUnits, migrateToTemplate, previewBranch, updateConnector } from '../model/commands';
 import { newId, parseDecimal } from '../model/project';
 import { indexOf } from '../model/index';
 import { CatalogDialog, CatalogEdit } from './CatalogDialog';
-import { downloadFile, fileBlob } from './files';
+import { downloadFile, fileBlob, MAX_ATTACH, mimeOf, toBase64 } from './files';
 import { useEffect } from 'preact/hooks';
 import { applyAutoConnect, planAutoConnect } from '../model/autowire';
 import { DEFAULT_WIRES } from '../model/project';
 import { downloadDocPackage } from './Preview';
-import { CatalogPart, Id, KIND_LABEL, Project } from '../model/types';
-import { checkPair, RULE_TEXT } from '../rules/check';
+import { Attachment, CatalogPart, Id, KIND_LABEL, Project, RuleDef, SignalKind } from '../model/types';
+import { checkPair } from '../rules/check';
+import { builtinRules, isBuiltin, packRules, validateRules } from '../rules/pack';
 import { connectorCompat, evaluateRow, MappingRow, suggestMapping } from '../rules/suggest';
 import { previewCatalogImport, parseDelimited } from '../io/table';
 import { readXlsx } from '../export/xlsx';
@@ -24,7 +25,7 @@ const V = { ok: ['ok', 'Uygun'], review: ['warn', 'İncele'], block: ['err', 'En
 export function Dialogs() {
   const s = useStore();
   const d = s.dialog!;
-  const close = () => set({ dialog: null });
+  const close = () => set({ dialog: d.kind === 'viewer' && d.back ? d.back : null });
   const wrap = (title: string, body: any, narrow = false, size = '') => (
     <div class="scrim" onMouseDown={(e) => e.target === e.currentTarget && close()}>
       <div class={`dlg ${narrow ? 'narrow' : ''} ${size}`} role="dialog" aria-modal="true" aria-label={title}>
@@ -47,7 +48,7 @@ export function Dialogs() {
     case 'connectPin': return wrap(`Bağla: ${ix!.pinPath(d.pinId)}`, <ConnectPin pinId={d.pinId} />, true);
     case 'pickConnector': return wrap(`${ix!.connectorPath(d.sourceId)} hangi connector’a bağlanacak?`, <PickConnector src={d.sourceId} />, true);
     case 'projectInfo': return wrap('Proje bilgileri', <ProjectInfo />, true);
-    case 'rules': return wrap('Kural paketi', <RulesDialog />);
+    case 'rules': return wrap('Kural paketi', <RulesDialog />, false, 'wide');
     case 'help': return wrap('Kısayollar ve yardım', <Help />, true);
     case 'autoConnect': return wrap('Otomatik bağla', <AutoConnect />);
     case 'confirm': return wrap(d.title, <ConfirmDialog d={d} />, true);
@@ -118,7 +119,7 @@ function MappingDialog({ left, right }: { left: Id; right: Id }) {
                   {R.map((x) => <option value={x.id} disabled={(used.has(x.id) && x.id !== r.right) || x.state === 'nc'}>{x.cavity} {x.signal}{r.candidates.includes(x.id) ? ' ★' : ''}</option>)}
                 </select>)}</td>
               <td><span class={`chip ${V[r.verdict][0]}`}>{V[r.verdict][1]}</span></td>
-              <td class="why">{r.reason}{r.findings.filter((f) => f.verdict !== 'ok').map((f) => <div class={`finding ${f.verdict === 'block' ? 'block' : ''}`}><span class="rid">{f.ruleId}</span>{f.message}</div>)}</td>
+              <td class="why">{r.reason}{r.findings.filter((f) => f.verdict !== 'ok').map((f) => <div class={`finding ${f.verdict === 'block' ? 'block' : ''}`}><span class="rid">{f.code ?? f.ruleId}</span>{f.message}</div>)}</td>
             </tr>);
         })}</tbody>
       </table>
@@ -273,7 +274,7 @@ function BranchDialog({ wireId }: { wireId: Id }) {
         <div class="finding" style="border-color:var(--ok);background:var(--ok-bg)">Korunan: {pv.keeps}</div>
         {pv.segments.map((sg) => <div class="finding" style="border-color:var(--primary);background:var(--sel)">Yeni segment: {sg}</div>)}
         <div class="small muted">Elektriksel net kimliği korunur; fiziksel segmentler ayrı izlenir. Yeni uç: {pv.newEnd}</div>
-        {pv.findings.filter((f) => f.verdict !== 'ok').map((f) => <div class={`finding ${f.verdict === 'block' ? 'block' : ''}`}><span class="rid">{f.ruleId}</span>{f.message}</div>)}
+        {pv.findings.filter((f) => f.verdict !== 'ok').map((f) => <div class={`finding ${f.verdict === 'block' ? 'block' : ''}`}><span class="rid">{f.code ?? f.ruleId}</span>{f.message}</div>)}
       </div>}
     </div>
     <div class="dlg-f"><button class="btn primary" disabled={!pv || pv.verdict === 'block'} onClick={() => {
@@ -295,7 +296,7 @@ function ConnectPin({ pinId }: { pinId: Id }) {
       <PinPicker onPick={setTarget} value={target} exclude={[pinId]} />
       {chk && <div style="margin-top:10px">
         <span class={`chip ${V[chk.verdict][0]}`}>{V[chk.verdict][1]}</span> {ix.pinPath(pinId)} ↔ {ix.pinPath(target!)}
-        {chk.findings.map((f) => <div class={`finding ${f.verdict === 'block' ? 'block' : ''}`}><span class="rid">{f.ruleId}</span>{f.message}</div>)}
+        {chk.findings.map((f) => <div class={`finding ${f.verdict === 'block' ? 'block' : ''}`}><span class="rid">{f.code ?? f.ruleId}</span>{f.message}</div>)}
         <div style="margin-top:8px"><label class="small">Kablaj: <select value={hsel} onChange={(e) => setHarness((e.target as HTMLSelectElement).value)}>{hs.map((h) => <option value={h.id}>{h.code}</option>)}<option value="new">Yeni kablaj</option></select></label></div>
       </div>}
     </div>
@@ -359,22 +360,54 @@ function ProjectInfo() {
   </div>);
 }
 
+/** Referans belgesi seç (PDF, görsel, metin). Dosya proje içinde taşınır. */
+async function readDoc(): Promise<Attachment | null> {
+  const f = await pickFile('.pdf,.png,.jpg,.jpeg,.svg,.txt,application/pdf,image/*');
+  if (!f) return null;
+  if (f.bytes.length > MAX_ATTACH) { toast(`Dosya ${(f.bytes.length / 1e6).toFixed(1)} MB; sınır ${MAX_ATTACH / 1e6} MB.`, 'warn'); return null; }
+  return { id: newId('file'), name: f.name, mime: mimeOf(f.name, f.bytes), size: f.bytes.length, data: toBase64(f.bytes), addedAt: new Date().toISOString() };
+}
+/** Dosya başka bir yerde (unit, connector, referans) kullanılıyor mu. */
+function fileInUse(p: Project, fileId: Id) {
+  return [...Object.values(p.units), ...Object.values(p.connectors)].some((x: any) => x.attachments?.includes(fileId))
+    || p.rulePack.references.some((r) => r.fileId === fileId);
+}
+
 function RulesDialog() {
   const s = useStore(); const p = s.project!; const rp = p.rulePack;
   const upd = (f: Partial<typeof rp>) => act('Kural paketi', (w) => w.meta('rulePack', { ...rp, ...f, version: rp.version + 1 }));
-  const [ex, setEx] = useState({ ruleId: 'R-TERM', scope: '', reason: '', approvedBy: '' });
-  const [amp, setAmp] = useState({ gauge: '', maxA: '', source: '' });
+  const [ex, setEx] = useState({ ruleId: packRules(p)[0]?.id ?? 'R-TERM', scope: '', reason: '', approvedBy: '' });
+  const [amp, setAmp] = useState({ gauge: '', maxA: '', source: '', maxLengthM: '' });
+  const [refDoc, setRefDoc] = useState<Attachment | null>(null);
+  const setRefFile = (i: number, fileId: Id | undefined) => act(fileId ? 'Referansa belge ekle' : 'Referans belgesini kaldır', (w) => {
+    const old = rp.references[i].fileId;
+    if (fileId && !w.p.files[fileId] && pendingDoc.current?.id === fileId) w.put('files', pendingDoc.current);
+    w.meta('rulePack', { ...rp, references: rp.references.map((r, j) => (j === i ? { ...r, fileId } : r)), version: rp.version + 1 });
+    if (old && old !== fileId && !fileInUse(w.p, old)) w.del('files', old);
+  });
+  const pendingDoc = useRef<Attachment | null>(null);
+  const pickDoc = async () => { const f = await readDoc(); pendingDoc.current = f; return f?.id ?? null; };
   const [ref, setRef] = useState({ standard: '', scope: '', approval: '' });
   const ix = idx();
   return (<div class="dlg-b">
     <p class="small muted">{rp.name} · {rp.id} v{rp.version}. Bağlantı denetimi ve çıktı denetimi aynı kural sonucunu kullanır. Standart uygunluğu iddiası yalnız kaynak, kapsam ve onay girildiğinde çıktıya yansır.</p>
-    <div class="field"><label for="r-term">Cavity başına sonlandırma</label><input id="r-term" type="number" min={1} max={4} value={rp.maxTerminationsPerCavity} onChange={(e) => upd({ maxTerminationsPerCavity: Number((e.target as HTMLInputElement).value) || 1 })} /></div>
-    <h4>Kural listesi</h4>
-    {Object.entries(RULE_TEXT).map(([k, v]) => <div class="small"><b>{k}</b> {v}</div>)}
+    <div class="field"><label for="r-term">Pin yuvası başına sonlandırma</label><input id="r-term" type="number" min={1} max={4} value={rp.maxTerminationsPerCavity} onChange={(e) => upd({ maxTerminationsPerCavity: Number((e.target as HTMLInputElement).value) || 1 })} /></div>
+    <RuleList />
     <h4>Referanslar</h4>
-    {rp.references.map((r) => <div class="small">{r.standard} · {r.scope} · {r.approval || 'onay yok'}</div>)}
+    {rp.references.map((r, i) => { const f = r.fileId ? p.files[r.fileId] : undefined; return <div class="actions small">
+      <span style="flex:1">{r.standard} · {r.scope || 'kapsam yok'} · {r.approval || 'onay yok'}</span>
+      {f ? <><button class="btn sm" title={`${f.name} · ${(f.size / 1024).toFixed(0)} KB`} onClick={() => set({ dialog: { kind: 'viewer', fileId: f.id, back: { kind: 'rules' } } })}>Aç: {f.name}</button>
+        <button class="btn sm ghost" onClick={() => setRefFile(i, undefined)}>Belgeyi kaldır</button></>
+        : <button class="btn sm ghost" onClick={async () => { const id = await pickDoc(); if (id) setRefFile(i, id); }}>Belge ekle</button>}
+      <button class="btn sm ghost" onClick={() => act('Referans sil', (w) => { w.meta('rulePack', { ...rp, references: rp.references.filter((_, j) => j !== i), version: rp.version + 1 }); if (r.fileId && !fileInUse(w.p, r.fileId)) w.del('files', r.fileId); })}>Sil</button>
+    </div>; })}
     <div class="actions"><input placeholder="Standart (ör. SAE AS50881 rev …)" value={ref.standard} onInput={(e) => setRef({ ...ref, standard: (e.target as HTMLInputElement).value })} /><input placeholder="Kapsam" value={ref.scope} onInput={(e) => setRef({ ...ref, scope: (e.target as HTMLInputElement).value })} /><input placeholder="Kurum onayı" value={ref.approval} onInput={(e) => setRef({ ...ref, approval: (e.target as HTMLInputElement).value })} />
-      <button class="btn sm" disabled={!ref.standard} onClick={() => { upd({ references: [...rp.references, ref] }); setRef({ standard: '', scope: '', approval: '' }); }}>Ekle</button></div>
+      <button class="btn sm ghost" onClick={async () => { const f = await readDoc(); if (f) setRefDoc(f); }}>{refDoc ? `Belge: ${refDoc.name}` : 'Belge seç (PDF…)'}</button>
+      <button class="btn sm" disabled={!ref.standard} onClick={() => {
+        const doc = refDoc;
+        act('Referans ekle', (w) => { if (doc) w.put('files', doc); w.meta('rulePack', { ...rp, references: [...rp.references, { ...ref, approval: ref.approval || undefined, fileId: doc?.id }], version: rp.version + 1 }); });
+        setRef({ standard: '', scope: '', approval: '' }); setRefDoc(null);
+      }}>Ekle</button></div>
     <h4>Kurum wire varsayılanları</h4>
     <p class="small muted" style="margin:0 0 6px">Yeni wire’lara hat türüne göre otomatik atanır; wire başına giriş gerekmez. Mevcut wire’lar değişmez.</p>
     <table class="maptable" style="margin-bottom:8px">
@@ -387,24 +420,102 @@ function RulesDialog() {
       })}</tbody>
     </table>
     <h4>Kaynaklı ampasite (kurum tablosu)</h4>
-    {rp.ampacity.map((a) => <div class="small">AWG {a.gauge}: {a.maxA} A · {a.source}</div>)}
     {!rp.ampacity.length && <div class="small muted">Tanımlı değil: akım kontrolleri “açık” kalır.</div>}
-    <div class="actions"><input placeholder="AWG" style="width:70px" value={amp.gauge} onInput={(e) => setAmp({ ...amp, gauge: (e.target as HTMLInputElement).value })} /><input placeholder="Maks A" style="width:80px" value={amp.maxA} onInput={(e) => setAmp({ ...amp, maxA: (e.target as HTMLInputElement).value })} /><input placeholder="Kaynak belge / koşul" value={amp.source} onInput={(e) => setAmp({ ...amp, source: (e.target as HTMLInputElement).value })} />
-      <button class="btn sm" disabled={!amp.gauge || parseDecimal(amp.maxA) === null || !amp.source} onClick={() => { upd({ ampacity: [...rp.ampacity, { gauge: amp.gauge, maxA: parseDecimal(amp.maxA)!, source: amp.source }] }); setAmp({ gauge: '', maxA: '', source: '' }); }}>Ekle</button></div>
+    {rp.ampacity.length > 0 && <table class="maptable" style="margin-bottom:8px">
+      <thead><tr><th style="width:70px">AWG</th><th style="width:90px">Maks A</th><th style="width:110px">Maks uzunluk (m)</th><th>Kaynak belge / koşul</th><th style="width:60px"></th></tr></thead>
+      <tbody>{rp.ampacity.map((a, i) => {
+        const setA = (f: Partial<typeof a>) => upd({ ampacity: rp.ampacity.map((x, j) => (j === i ? { ...x, ...f } : x)) });
+        return <tr>
+          <td><Txt class="cell" aria-label={`AWG ${a.gauge} gauge`} value={a.gauge} onCommit={(v: string) => v.trim() && setA({ gauge: v.trim() })} /></td>
+          <td><Txt class="cell" aria-label={`AWG ${a.gauge} maks A`} value={String(a.maxA)} onCommit={(v: string) => { const n = parseDecimal(v); if (n !== null) setA({ maxA: n }); }} /></td>
+          <td><Txt class="cell" placeholder="sınır yok" aria-label={`AWG ${a.gauge} maks uzunluk`} value={a.maxLengthM === undefined ? '' : String(a.maxLengthM)} onCommit={(v: string) => setA({ maxLengthM: parseDecimal(v) ?? undefined })} /></td>
+          <td><Txt class="cell" aria-label={`AWG ${a.gauge} kaynak`} value={a.source} onCommit={(v: string) => v.trim() && setA({ source: v.trim() })} /></td>
+          <td><button class="btn sm ghost" onClick={() => upd({ ampacity: rp.ampacity.filter((_, j) => j !== i) })}>Sil</button></td>
+        </tr>;
+      })}</tbody></table>}
+    <div class="actions"><input placeholder="AWG" style="width:70px" value={amp.gauge} onInput={(e) => setAmp({ ...amp, gauge: (e.target as HTMLInputElement).value })} /><input placeholder="Maks A" style="width:80px" value={amp.maxA} onInput={(e) => setAmp({ ...amp, maxA: (e.target as HTMLInputElement).value })} /><input placeholder="Maks uzunluk (m)" style="width:130px" value={amp.maxLengthM} onInput={(e) => setAmp({ ...amp, maxLengthM: (e.target as HTMLInputElement).value })} /><input placeholder="Kaynak belge / koşul" value={amp.source} onInput={(e) => setAmp({ ...amp, source: (e.target as HTMLInputElement).value })} />
+      <button class="btn sm" disabled={!amp.gauge || parseDecimal(amp.maxA) === null || !amp.source || (amp.maxLengthM.trim() !== '' && parseDecimal(amp.maxLengthM) === null)} onClick={() => { upd({ ampacity: [...rp.ampacity, { gauge: amp.gauge.trim(), maxA: parseDecimal(amp.maxA)!, source: amp.source, maxLengthM: parseDecimal(amp.maxLengthM) ?? undefined }] }); setAmp({ gauge: '', maxA: '', source: '', maxLengthM: '' }); }}>Ekle</button></div>
+    <p class="small muted" style="margin:4px 0 0">Maks uzunluk: ampasite değerinin geçerli olduğu en büyük wire uzunluğu. Daha uzun wire R-CURRENT engel verir; uzunluğu girilmemiş wire İncele kalır.</p>
     <h4>İstisnalar</h4>
-    {rp.exceptions.map((e) => <div class="finding"><span class="rid">{e.ruleId}</span>{e.reason} · kapsam: {e.scope.map((id) => S.project!.pins[id] ? ix.pinPath(id) : id).join(', ') || 'tüm proje'} · {e.approvedBy || 'onaysız'} <button class="btn sm ghost" onClick={() => upd({ exceptions: rp.exceptions.filter((x) => x.id !== e.id) })}>Kaldır</button></div>)}
+    {rp.exceptions.map((e) => <div class="finding"><span class="rid">{packRules(p).find((r) => r.id === e.ruleId)?.code ?? e.ruleId}</span>{e.reason} · kapsam: {e.scope.map((id) => S.project!.pins[id] ? ix.pinPath(id) : id).join(', ') || 'tüm proje'} · {e.approvedBy || 'onaysız'} <button class="btn sm ghost" onClick={() => upd({ exceptions: rp.exceptions.filter((x) => x.id !== e.id) })}>Kaldır</button></div>)}
     <div class="actions">
-      <select value={ex.ruleId} onChange={(e) => setEx({ ...ex, ruleId: (e.target as HTMLSelectElement).value })}>{Object.keys(RULE_TEXT).map((k) => <option>{k}</option>)}</select>
+      <select value={ex.ruleId} onChange={(e) => setEx({ ...ex, ruleId: (e.target as HTMLSelectElement).value })}>{packRules(p).map((r) => <option value={r.id}>{r.code} · {r.name}</option>)}</select>
       <input placeholder="Kapsam: pin yolları (A/J1/2, …) boş = tümü" value={ex.scope} onInput={(e) => setEx({ ...ex, scope: (e.target as HTMLInputElement).value })} />
       <input placeholder="Gerekçe (zorunlu)" value={ex.reason} onInput={(e) => setEx({ ...ex, reason: (e.target as HTMLInputElement).value })} />
       <input placeholder="Onaylayan" value={ex.approvedBy} onInput={(e) => setEx({ ...ex, approvedBy: (e.target as HTMLInputElement).value })} />
       <button class="btn sm" disabled={!ex.reason} onClick={() => {
         const scope = ex.scope.split(',').map((x) => x.trim()).filter(Boolean).map((path) => ix.find(path, 5).find((r) => r.type === 'pin' && r.path === path)?.id).filter(Boolean) as Id[];
         upd({ exceptions: [...rp.exceptions, { id: newId('exc'), ruleId: ex.ruleId, scope, reason: ex.reason, approvedBy: ex.approvedBy || undefined }] });
-        setEx({ ruleId: 'R-TERM', scope: '', reason: '', approvedBy: '' });
+        setEx({ ruleId: packRules(p)[0]?.id ?? 'R-TERM', scope: '', reason: '', approvedBy: '' });
       }}>İstisna ekle</button>
     </div>
   </div>);
+}
+
+const KINDS: (SignalKind | 'any')[] = ['any', 'comm', 'power', 'ground', 'discrete', 'shield', 'analog', 'unknown'];
+const kindText = (k: SignalKind | 'any') => (k === 'any' ? 'Herhangi' : KIND_LABEL[k]);
+const sel = (e: Event) => (e.target as HTMLSelectElement).value;
+
+/** Kural listesi: her kuralda aynı alanlar (kod, ad, açıklama, uç koşulu, protokol, düzey). Kural silinir ya da eklenir. Ctrl+Z ile geri alınır. */
+function RuleList() {
+  const s = useStore(); const p = s.project!; const rp = p.rulePack;
+  const rules = packRules(p);
+  const [err, setErr] = useState('');
+  const [rev, setRev] = useState(0);
+  const save = (next: RuleDef[], label = 'Kural paketi') => {
+    const e = validateRules(next); setErr(e ?? '');
+    if (e) { setRev(rev + 1); return false; } // reddedilen değer kutuda kalmasın
+    act(label, (w) => w.meta('rulePack', { ...rp, rules: next, version: rp.version + 1 }));
+    return true;
+  };
+  const edit = (id: string, f: Partial<RuleDef>) => save(rules.map((r) => (r.id === id ? { ...r, ...f } : r)));
+  const when = (r: RuleDef) => r.when ?? { aKind: 'any' as const, bKind: 'any' as const };
+  const editW = (r: RuleDef, f: Partial<NonNullable<RuleDef['when']>>) => {
+    const w = { ...when(r), ...f };
+    edit(r.id, { when: w.aKind === 'any' && w.bKind === 'any' && !w.protocol ? undefined : w });
+  };
+  const missing = builtinRules().filter((b) => !rules.some((r) => r.id === b.id));
+  const blank = { code: '', name: '', description: '', aKind: 'any' as SignalKind | 'any', bKind: 'any' as SignalKind | 'any', protocol: '', verdict: 'review' };
+  const [nr, setNr] = useState(blank);
+  const inp = (k: keyof typeof blank) => (e: Event) => setNr({ ...nr, [k]: (e.target as HTMLInputElement).value });
+  const kindSel = (label: string, v: string, on: (e: Event) => void) => <select class="cell" aria-label={label} value={v} onChange={on}>{KINDS.map((k) => <option value={k}>{kindText(k)}</option>)}</select>;
+  const verdictSel = (label: string, v: string, on: (e: Event) => void, builtin: boolean) => <select class="cell" aria-label={label} value={v} onChange={on}>
+    {builtin && <option value="">Kurala göre</option>}<option value="review">İncele</option><option value="block">Engel</option></select>;
+  return (<>
+    <h4>Kural listesi</h4>
+    <p class="small muted" style="margin:0 0 6px">Her kuralda kod, ad, açıklama, uç koşulu ve düzey değiştirilir. Uç koşulu R-KIND gibi kurallarda kapsamdır: kural yalnız koşula uyan iki pin arası bağlantıda bulgu verir (net, mating ve akım bulgularına uygulanmaz). Yeni kural koşula uyan her bağlantıda bulgu verir; koşulu olmayan yeni kural yalnız listede durur. Silinen kural denetlenmez. Ctrl+Z ile geri alınır.</p>
+    <table class="maptable rules-t" style="margin-bottom:8px;table-layout:fixed">
+      <colgroup><col style="width:122px" /><col style="width:160px" /><col /><col style="width:140px" /><col style="width:140px" /><col style="width:96px" /><col style="width:132px" /><col style="width:64px" /></colgroup>
+      <thead><tr><th>Kod</th><th>Ad</th><th>Açıklama</th><th>Uç A</th><th>Uç B</th><th>Protokol</th><th>Düzey</th><th></th></tr></thead>
+      <tbody key={rev}>{rules.map((r) => { const b = isBuiltin(r.id); const w = when(r); return <tr>
+        <td><Txt class="cell" aria-label={`${r.code} kod`} value={r.code} onCommit={(v: string) => edit(r.id, { code: v.trim() })} /></td>
+        <td><Txt class="cell" aria-label={`${r.code} ad`} value={r.name} onCommit={(v: string) => edit(r.id, { name: v })} /></td>
+        <td><Txt class="cell" aria-label={`${r.code} açıklama`} title={r.description} value={r.description} onCommit={(v: string) => edit(r.id, { description: v })} /></td>
+        <td>{kindSel(`${r.code} uç A türü`, w.aKind, (e) => editW(r, { aKind: sel(e) as any }))}</td>
+        <td>{kindSel(`${r.code} uç B türü`, w.bKind, (e) => editW(r, { bKind: sel(e) as any }))}</td>
+        <td><Txt class="cell" placeholder="—" aria-label={`${r.code} protokol`} value={w.protocol ?? ''} onCommit={(v: string) => editW(r, { protocol: v.trim() || undefined })} /></td>
+        <td>{verdictSel(`${r.code} düzey`, r.verdict ?? (b ? '' : 'review'), (e) => edit(r.id, { verdict: (sel(e) || undefined) as any }), b)}</td>
+        <td><button class="btn sm ghost" aria-label={`${r.code} sil`} title="Kuralı sil" onClick={() => save(rules.filter((x) => x.id !== r.id), 'Kural sil')}>Sil</button></td>
+      </tr>; })}</tbody>
+      <tfoot><tr>
+        <td><input class="cell" placeholder="Yeni kod" aria-label="Yeni kural kod" value={nr.code} onInput={inp('code')} /></td>
+        <td><input class="cell" placeholder="Ad" aria-label="Yeni kural ad" value={nr.name} onInput={inp('name')} /></td>
+        <td><input class="cell" placeholder="Açıklama / gerekçe" aria-label="Yeni kural açıklama" value={nr.description} onInput={inp('description')} /></td>
+        <td>{kindSel('Yeni kural uç A türü', nr.aKind, inp('aKind'))}</td>
+        <td>{kindSel('Yeni kural uç B türü', nr.bKind, inp('bKind'))}</td>
+        <td><input class="cell" placeholder="—" aria-label="Yeni kural protokol" value={nr.protocol} onInput={inp('protocol')} /></td>
+        <td>{verdictSel('Yeni kural düzey', nr.verdict, inp('verdict'), false)}</td>
+        <td><button class="btn sm" disabled={!nr.code.trim() || !nr.name.trim()} onClick={() => {
+          const w = nr.aKind === 'any' && nr.bKind === 'any' && !nr.protocol.trim() ? undefined : { aKind: nr.aKind, bKind: nr.bKind, protocol: nr.protocol.trim() || undefined };
+          const r: RuleDef = { id: newId('rule'), code: nr.code.trim(), name: nr.name.trim(), description: nr.description.trim(), when: w, verdict: nr.verdict as 'block' | 'review' };
+          if (save([...rules, r], 'Kural ekle')) setNr(blank);
+        }}>Ekle</button></td>
+      </tr></tfoot>
+    </table>
+    {err && <div class="finding block" role="alert">{err}</div>}
+    {missing.length > 0 && <div class="actions"><span class="small muted">Silinen kural: {missing.map((m) => m.code).join(', ')}</span>
+      <button class="btn sm ghost" onClick={() => save([...rules, ...missing], 'Silinen kuralları geri ekle')}>Geri ekle</button></div>}
+  </>);
 }
 
 function AutoConnect() {

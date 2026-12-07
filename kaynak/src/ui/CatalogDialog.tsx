@@ -212,7 +212,7 @@ export function CatalogEdit({ partId, onDone }: { partId?: Id; onDone?: () => vo
       {row('Onay', <input value={c.source.approval ?? ''} placeholder="Onaylayan / tarih" onInput={(e) => f('source', { ...c.source, approval: (e.target as HTMLInputElement).value })} />)}
       {row('Mating doğrulama', <select value={c.verification.mating} onChange={(e) => f('verification', { ...c.verification, mating: (e.target as HTMLSelectElement).value })}><option value="none">Yok</option><option value="unverified">Doğrulanmadı</option><option value="verified">Doğrulandı (kurum onayı)</option></select>)}
       {row('Kontak sınırı doğrulama', <select value={c.verification.contactLimit} onChange={(e) => f('verification', { ...c.verification, contactLimit: (e.target as HTMLSelectElement).value })}><option value="unverified">Doğrulanmadı</option><option value="verified">Doğrulandı (kurum onayı)</option></select>)}
-      {row('Yüz doğrulama', <select value={c.verification.face} title="Görünüm dosyası ya da cavity yüz verisi eklenince “Doğrulanmadı” olur" onChange={(e) => f('verification', { ...c.verification, face: (e.target as HTMLSelectElement).value })}>
+      {row('Yüz doğrulama', <select value={c.verification.face} title="Görünüm dosyası ya da pin yuvası yüz verisi eklenince “Doğrulanmadı” olur" onChange={(e) => f('verification', { ...c.verification, face: (e.target as HTMLSelectElement).value })}>
         {!(c.views?.length || c.face?.cavities.length) && <option value="none">Yok (görünüm dosyası yok)</option>}<option value="unverified">Doğrulanmadı</option><option value="verified">Doğrulandı (kurum onayı)</option></select>)}
       <div />
       <MateEditor part={c} pix={pix} onChange={setC} />

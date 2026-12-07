@@ -87,7 +87,7 @@ export function testPlanPages(p: Project, tp: TestPlan, m: MeasureMm, paper: Pap
     y += 4;
   };
   newPage('Test');
-  table(`Pin kapsaması — kullanılmayan ${tp.unusedCount} pin önce`, ['Uç', 'Branch', 'Cavity', 'Sinyal', 'Durum', 'Wire'], [0.16, 0.08, 0.1, 0.3, 0.12, 0.24], tp.coverage.map((c) => [c.end, c.branch, c.cavity, c.signal, c.used ? 'kullanılıyor' : 'EKSİK', c.wire]), 4);
+  table(`Pin kapsaması — kullanılmayan ${tp.unusedCount} pin önce`, ['Uç', 'Branch', 'Pin yuvası', 'Sinyal', 'Durum', 'Wire'], [0.16, 0.08, 0.1, 0.3, 0.12, 0.24], tp.coverage.map((c) => [c.end, c.branch, c.cavity, c.signal, c.used ? 'kullanılıyor' : 'EKSİK', c.wire]), 4);
   table('Branch kapsaması', ['Branch', 'Test edildi', 'Adımlar'], [0.4, 0.2, 0.4], tp.branchCoverage.map((b) => [b.branch, b.tested ? 'evet' : 'HAYIR', b.steps.join(', ')]));
   table('Süreklilik adayları', ['Adım', 'Uç 1', 'Uç 2', 'Net', 'Splice', 'Wire’lar', 'Beklenen / limit'], [0.06, 0.15, 0.15, 0.17, 0.1, 0.17, 0.2], tp.steps.map((s) => [String(s.no), s.from, s.to, s.net, s.via, s.wires.join(' '), 'AÇIK']));
   return pages;

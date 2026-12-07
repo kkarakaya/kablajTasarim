@@ -209,7 +209,7 @@ function PinTable({ con, pins }: { con: Connector; pins: Pin[] }) {
     const ci = Math.max(0, order.indexOf(c0));
     const mapping = order.slice(ci, ci + rows[0].length) as PinField[];
     if (!mapping.includes('cavity')) {
-      // mevcut satırlara yaz: cavity'yi satırdan al
+      // mevcut satırlara yaz: pin yuvasını satırdan al
       const res = rowsToPins(rows.map((r, k) => [pins[r0 + k]?.cavity ?? String(r0 + k + 1), ...r]), ['cavity', ...mapping] as PinField[]);
       act(`Yapıştır: ${rows.length} satır`, (w) => addPins(w, con.id, res.pins));
       if (res.errors.length) toast(`${res.errors.length} satır uyarısı: ${res.errors[0].message}`, 'warn'); else toast(`${rows.length} satır yapıştırıldı. Geri almak için Ctrl+Z.`);

@@ -1,8 +1,32 @@
-# Demet 2.6.0 — Kabul özeti
+# Demet 2.7.0 — Kabul özeti
 
 Tarih: 01.12.2026 (2.0 bölümü) · 27.11.2026 (önceki bölümler) · Donanım: 12th Gen Intel Core i5-1235U, 12 iş parçacığı, 15,7 GB RAM, Windows 11 Enterprise · Tarayıcı: Claude masaüstü uygulamasının gömülü Chromium motoru, 1024×768 ve 1366×768 görüntü alanı · Node 22.11.0 (yalnız derleme ve çekirdek ölçümü).
 
 Tüm ölçümler **otomasyonla** alınmıştır. İnsan kullanıcı testi, fiziksel baskı ve Microsoft Edge üzerinde deneme **yapılmamıştır**.
+
+## 2.7.0'da değişenler — Düzenlenebilir kural paketi, pin yuvası
+
+Tarih: 07.12.2026 · Taban: 2.6.0. Ölçüm ortamı: Linux, Node 22, başsız Google Chrome.
+
+- **Kural listesi tamamen düzenlenebilir** (Ayarlar → Kural paketi…). Her kural aynı sütunları taşır, sütunlar aynı hizadadır: Kod, Ad, Açıklama, Uç A, Uç B, Protokol, Düzey. Yeni kural satırı tablonun son satırıdır ve aynı sütunları kullanır. Kural iç kimliği (`id`) sabit kalır; bulgular, istisnalar ve çıktılar yeni kodu gösterir.
+- **Düzey her kural için seçilir:** İncele ya da Engel. Yerleşik kuralda “Kurala göre” kuralın kendi düzeyini korur (ör. R-DIR haberleşmede engel, diğerlerinde incele). İstisnalı bulgu düzey ayarıyla yeniden engele dönmez.
+- **Uç koşulu:** yeni kuralda tetikleyicidir; koşula uyan her bağlantı (doğrudan ve splice üzerinden) bulgu verir. Yerleşik kuralda kapsamdır: kural yalnız koşula uyan iki pin arası bağlantıda bulgu verir. Net, mating ve akım bulgularına uç koşulu uygulanmaz. Koşulu olmayan yeni kural yalnız listede durur.
+- **Kural silinir ve eklenir.** Silinen kural bulgu vermez; “Geri ekle” silinen yerleşik kuralları geri getirir. Kod ve ad zorunlu, kod benzersiz; geçersiz değişiklik kaydedilmez ve gerekçe gösterilir. Her değişiklik Ctrl+Z ile geri alınır.
+- **Referansa belge eklenir** (PDF, görsel, metin; en çok 15 MB). Belge proje dosyasında taşınır. “Aç: dosya adı” belgeyi uygulama içi görüntüleyicide açar; görüntüleyici kapanınca Kural paketi geri gelir. Referans ve belge silinir.
+- **Ampasiteye en büyük uzunluk (m) girilir.** Ampasite satırları tabloda düzenlenir ve silinir. Uzunluğu sınırı aşan power wire R-CURRENT engel, uzunluğu girilmemiş wire İncele verir.
+- **“Cavity” yerine “Pin yuvası”** (kaan kararı): arayüz, kural metni, teknik resim (tablo başlığı, notlar, önden görünüm açıklaması), BOM notu ve test procedure. Pin tablosu içe aktarımında “pin yuvası” ve “yuva” başlıkları tanınır. Kodda `cavity` alan adı değişmez.
+- Kayıt: `rulePack.rules`, `references[].fileId`, `ampacity[].maxLengthM` (hepsi isteğe bağlı). Eski dosyalar değişmeden açılır. Biçim sürümü değişmedi.
+
+Testler: `npm run typecheck` temiz, `npm test` 86/86 (yeni: `tests/rulepack.test.ts`, 7 test). `ciktilar/` içindeki PDF, CSV, XLSX ve SVG örnekleri `npm run outputs` ile yenilendi (ZIP ve ölçüm JSON'ları yenilenmedi).
+
+Başsız Chrome otomasyonu (örnek İHA projesi): kod değiştirme, çift kodun reddi, kural ekleme, silme, “Geri ekle”, referansa PDF ekleme, PDF'i açma ve görüntüleyiciden Kural paketine dönüş çalıştı.
+
+### Doğrulanmadı
+
+- İnsan kullanıcı testi, Edge/Windows.
+- Yeni kural yalnız hat türü ve protokol koşulu destekler; başka koşul (yön, polarite, akım) yoktur.
+- Ampasite uzunluk sınırı wire segmentinin `lengthMm` değerini kullanır; branch boyundan uzunluk türetilmez.
+- `ciktilar/ornek-iha-dokuman-paketi.zip` yeniden üretilmedi; içinde eski “cavity” metni kalır.
 
 ## 2.6.0'da değişenler — Katalog: eşler, datasheet, görünüm dosyaları
 
@@ -22,7 +46,7 @@ Tarih: 07.12.2026 · Ölçüm ortamı: Linux, Node 22.23 (testler), Chrome 1366�
 **Ölçülen:** testler **78/78** (yeni 7: yüz doğrulama geçişi, görünüm doğrulanmadı notu, çoklu eş ve iki yön, kopya parçada kimlik çözümü, eş önerisi, önden görünümde görsel, PDF görünümün PDF'e gömülmesi). Chrome'da: Düzenle sonrası katalog açık kalır ve arama metni korunur; eş arama ve görünüm ekleme çalışır; kütüphane sayfa yenilemesinden sonra kalır.
 
 **2.6'da doğrulanmayanlar:** büyük (> 5 MB) datasheet ile IndexedDB kotası denenmedi; Edge'de denenmedi; insan kullanıcı testi yapılmadı; `ciktilar/` yenilenmedi (örnek projelerde görünüm dosyası yok, çıktı değişmez).
-## Denetim paneli değişiklikleri (sürüm numarası merge sırasında verilir)
+## 2.6.0'da değişenler — Denetim paneli
 
 Tarih: 07.12.2026 · Taban: main (2.5.0). Ölçüm ortamı: Linux, Node 22, başsız Google Chrome.
 
@@ -74,6 +98,7 @@ Kablaj drawing artık kurum teknik resim düzeninde, **çok sayfalı bir set** o
 **Dürüst notlar:** Kablaj görünümü ölçeksizdir; modelde ana güzergâh segment boyları yok, yalnız branch boyu var. Backshell, ısıl daralan ve etiket parçaları modelde olmadığı için bunlara BOM balonu çizilmez; yalnız BOM'da olan kalemler (mating part, kontak, wire, splice) balonlanır. Onay satırlarına yalnız ONAYLAYAN (onay kaydı) yazılır; diğer roller elle doldurulur. CAGE kodu modelde yok (“—”).
 
 **2.5'te doğrulanmayanlar:** arayüz önizlemesi tarayıcıda denenmedi (yalnız tip denetimi ve SVG üretim testi); fiziksel baskı yapılmadı; insan kullanıcı testi yapılmadı; `ciktilar/ornek-iha-dokuman-paketi.zip` yeniden üretilmedi (kablaj PDF'leri yenilendi).
+
 ## 2.4.0'da değişenler — Az dönüşlü şema, nokta düğüm, kart boyutu
 
 Tarih: 07.12.2026 · Taban: 2.2.0 (2.3.0 geri alındı). Ölçüm ortamı: Linux, Node 22, başsız Google Chrome (SVG görüntüsü).

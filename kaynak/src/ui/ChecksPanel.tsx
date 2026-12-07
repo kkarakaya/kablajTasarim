@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { planAutoConnect } from '../model/autowire';
-import { ProjectFinding, RULE_TEXT } from '../rules/check';
+import { ProjectFinding } from '../rules/check';
+import { packRules, ruleCode } from '../rules/pack';
 import { findingKey, splitResolved } from '../rules/resolved';
 import { Icon } from './icons';
 import { act, idx, projectChecks, S, Sel, select, set, useStore } from './store';
@@ -63,7 +64,7 @@ export function ChecksPanel() {
         {seg('block', 'Engel', blocks.length)}{seg('review', 'İncele', reviews.length)}{seg('all', 'Tümü', open.length)}{seg('resolved', 'Çözüldü', resolved.length)}
       </div>
       {byRule.size > 0 && <div class="actions checks-rules" role="group" aria-label="Kural süzgeci">
-        {[...byRule.entries()].map(([k, n]) => <button class={`chip ${rule === k ? 'on' : ''}`} aria-pressed={rule === k} title={RULE_TEXT[k] ?? ''} onClick={() => { setRule(rule === k ? null : k); setCur(null); }}>{k} {n}</button>)}
+        {[...byRule.entries()].map(([k, n]) => <button class={`chip ${rule === k ? 'on' : ''}`} aria-pressed={rule === k} title={packRules(p).find((r) => r.id === k)?.description ?? ''} onClick={() => { setRule(rule === k ? null : k); setCur(null); }}>{ruleCode(p, k)} {n}</button>)}
       </div>}
       <div class="actions checks-nav">
         <button class="btn sm" disabled={!list.length} onClick={() => step(-1)}>Önceki</button>
@@ -79,7 +80,7 @@ export function ChecksPanel() {
         return (<div class={`finding check-row ${x.verdict === 'block' ? 'block' : ''} ${key === cur ? 'cur' : ''} ${done ? 'done' : ''}`}>
           <input type="checkbox" checked={done} title={done ? 'Yeniden aç' : 'Çözüldü olarak işaretle'} aria-label={done ? 'Yeniden aç' : 'Çözüldü olarak işaretle'} onChange={(e) => toggle(x, (e.target as HTMLInputElement).checked)} />
           <div role="button" tabIndex={0} class="check-text" onClick={() => goTo(x)} onKeyDown={(e) => e.key === 'Enter' && goTo(x)}>
-            <span class="rid">{x.ruleId}</span>{x.message}{x.exception && <div class="small">{x.exception}</div>}
+            <span class="rid">{x.code ?? x.ruleId}</span>{x.message}{x.exception && <div class="small">{x.exception}</div>}
           </div>
         </div>);
       })}

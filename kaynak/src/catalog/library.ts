@@ -91,7 +91,7 @@ export function removeMate(part: CatalogPart, mateId: string, ix?: PartIndex): C
 }
 
 /**
- * Görünüm listesini ayarla. Yüz doğrulaması: görünüm dosyası ya da cavity yüz verisi varsa “yok” olamaz
+ * Görünüm listesini ayarla. Yüz doğrulaması: görünüm dosyası ya da pin yuvası yüz verisi varsa “yok” olamaz
  * (eklenince “doğrulanmadı” olur); ikisi de yoksa “yok” olur. Kurum onayı (“doğrulandı”) korunur.
  */
 export function withViews(part: CatalogPart, views: CatalogPart['views']): CatalogPart {

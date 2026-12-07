@@ -237,7 +237,7 @@ function EndEditor({ w, side }: { w: Wire; side: 'a' | 'b' }) {
     <button type="button" class="pickbtn" aria-haspopup="menu" onClick={(e) => openMenu(e.currentTarget as Element, conns.map((c) => ({
       label: ix.connectorPath(c.id), current: c.id === conn, peek: { type: 'connector', id: c.id }, run: () => { setConn(c.id); setPin(''); },
     })), 260)}><span>{conn ? ix.connectorPath(conn) : 'Seçin…'}</span><Icon n="down" /></button>
-    <span class="small muted">Pin (cavity)</span>
+    <span class="small muted">Pin yuvası</span>
     <button type="button" class="pickbtn" aria-haspopup="menu" disabled={!conn} onClick={(e) => openMenu(e.currentTarget as Element, pins.map((pid) => {
       const x = p.pins[pid]; const vv = verdictOf(pid); const used = ix.wiresOfPin(pid).filter((q) => q.id !== w.id);
       return { label: `${x.cavity}${x.signal ? ' · ' + x.signal : ''}`, hint: [used.length ? 'dolu · ' + used.map((q) => ix.wireCode(q)).join(', ') : '', vv.v === 'block' ? 'engel' : vv.v === 'review' ? 'incele' : ''].filter(Boolean).join(' · '),
@@ -284,7 +284,7 @@ function WireInspector({ id, close }: { id: Id; close: any }) {
       <Field id="w-ls" label="Boy kaynağı" value={w.lengthSource ?? ''} placeholder="belge, rev" onChange={(v) => upd({ lengthSource: v || undefined })} />
       <div class="small muted">AWG tek başına akım yeterliliği kanıtı değildir.</div>
     </div>
-    {f.length > 0 && <div class="insp-s"><h4>Kural bulguları</h4>{f.map((x) => <div class={`finding ${x.verdict === 'block' ? 'block' : ''}`}><span class="rid">{x.ruleId}</span>{x.message}{x.exception && <div class="small">{x.exception}</div>}</div>)}</div>}
+    {f.length > 0 && <div class="insp-s"><h4>Kural bulguları</h4>{f.map((x) => <div class={`finding ${x.verdict === 'block' ? 'block' : ''}`}><span class="rid">{x.code ?? x.ruleId}</span>{x.message}{x.exception && <div class="small">{x.exception}</div>}</div>)}</div>}
     <div class="insp-s actions">
       <button class="btn" onClick={() => traceWire(id)}><Icon n="trace" />Uçları izle</button>
       <button class="btn" onClick={() => set({ dialog: { kind: 'branch', wireId: id } })}>Branch ekle…</button>

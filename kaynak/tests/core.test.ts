@@ -196,7 +196,7 @@ test('BOM: dahil kontak iki kez sayılmaz, eksik boy sıfır yazılmaz', () => {
   const w2 = idx.harnesses.find((h) => h.code === 'W2')!;
   const bom = buildBom(p, { harnessId: w2.id });
   const contact = bom.find((r) => r.partNumber === 'YDX-ÖRNEK-C22');
-  assert.ok(contact); assert.equal(contact!.qty, 14); // iki uçta 7'şer kullanılan cavity
+  assert.ok(contact); assert.equal(contact!.qty, 14); // iki uçta 7'şer kullanılan pin yuvası
   const w3 = idx.harnesses.find((h) => h.code === 'W3')!;
   const bom3 = buildBom(p, { harnessId: w3.id });
   assert.ok(bom3.every((r) => r.partNumber !== 'M39029/56-348')); // 38999 kontakları dahil

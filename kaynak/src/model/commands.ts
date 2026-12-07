@@ -1,4 +1,5 @@
 import { checkPair, Finding } from '../rules/check';
+import { applyPack } from '../rules/pack';
 import { indexOf, natCmp } from './index';
 import { newId, suggestLetterTag, suggestNumbered, wireDefaultsFor } from './project';
 import { Writer } from './tx';
@@ -300,7 +301,7 @@ export function previewBranch(p: Project, wireId: Id, targetPinId: Id): BranchPr
   const findings: Finding[] = [];
   for (const pin of net.pins) findings.push(...checkPair(p, pin, targetPinId, { viaSplice: true }).findings.filter((f) => f.ruleId !== 'R-TERM'));
   const term = idx.wiresOfPin(targetPinId).length;
-  if (term >= p.rulePack.maxTerminationsPerCavity) findings.push({ ruleId: 'R-TERM', verdict: 'block', a: idx.pinPath(targetPinId), b: '', message: `${idx.pinPath(targetPinId)} zaten sonlandırılmış.`, inputs: {} });
+  if (term >= p.rulePack.maxTerminationsPerCavity) findings.push(...applyPack(p, [{ ruleId: 'R-TERM', verdict: 'block', a: idx.pinPath(targetPinId), b: '', message: `${idx.pinPath(targetPinId)} zaten sonlandırılmış.`, inputs: {} }]));
   const next = nextWireNumber(p, h.id);
   const code = idx.wireCode(wire);
   const verdict = findings.some((f) => f.verdict === 'block') ? 'block' : findings.some((f) => f.verdict === 'review') ? 'review' : 'ok';
@@ -343,7 +344,7 @@ export function addBranch(w: Writer, wireId: Id, targetPinId: Id): { splice: Spl
 
 // --- Umbilical ve test connector -----------------------------------------
 
-/** Umbilical (harici sistem arayüzü) veya test connector unit’i: boş cavity'lerle hazır. */
+/** Umbilical (harici sistem arayüzü) veya test connector unit’i: boş pin yuvalarıyla hazır. */
 export function addSpecialUnit(w: Writer, role: 'umbilical' | 'test', pos?: { x: number; y: number }): Unit {
   const used = Object.values(w.p.units).map((u) => u.tag);
   const base = role === 'umbilical' ? 'UMB' : 'TST';
@@ -357,7 +358,7 @@ export function addSpecialUnit(w: Writer, role: 'umbilical' | 'test', pos?: { x:
   return u;
 }
 
-/** Seçili wire’ın netini hedef unit’in ilk boş cavity'sine splice'lı dalla çıkarır. RS-422'de uç alıcı olur. */
+/** Seçili wire’ın netini hedef unit’in ilk boş pin yuvasına splice'lı dalla çıkarır. RS-422'de uç alıcı olur. */
 export function breakoutNet(w: Writer, wireId: Id, unitId: Id): { pinId: Id; splice: Splice } {
   const p = w.p;
   const idx = indexOf(p);
@@ -455,7 +456,7 @@ export function diffTemplate(p: Project, unitId: Id, t: UnitTemplate): TemplateD
   return d;
 }
 
-/** Unit’i yeni şablon revizyonuna açıkça geçir. Pin kimlikleri cavity eşleşmesiyle korunur. */
+/** Unit’i yeni şablon revizyonuna açıkça geçir. Pin kimlikleri pin yuvası eşleşmesiyle korunur. */
 export function migrateToTemplate(w: Writer, unitId: Id, t: UnitTemplate) {
   const idx = indexOf(w.p);
   const cur = new Map(idx.connectors(unitId).map((c) => [c.label, c]));
