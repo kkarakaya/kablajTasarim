@@ -206,6 +206,8 @@ export interface ViewLayout {
    * kaydı varsa portlar bu konumlarda durur (satır gerektiği kadar uzar); yoksa satır ortasına dizilir. Yalnız çizim katmanı.
    */
   portOff?: Record<string, number>;
+  /** Denetim panelinde “çözüldü” işaretlenen bulgular: anahtar `findingKey` → tarih. Sayılara girmez. */
+  resolved?: Record<string, string>;
   /**
    * Çizim bayrakları: snap = 16 px ızgaraya yapıştırma (ekran, dışa aktarım ve PDF aynı ızgarayı kullanır);
    * hideConnectors = kartlar yalnız ad gösterir; hideBranches = kablaj haritasında branch adları gizli;

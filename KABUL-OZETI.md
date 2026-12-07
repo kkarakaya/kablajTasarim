@@ -4,6 +4,25 @@ Tarih: 01.12.2026 (2.0 bölümü) · 27.11.2026 (önceki bölümler) · Donanım
 
 Tüm ölçümler **otomasyonla** alınmıştır. İnsan kullanıcı testi, fiziksel baskı ve Microsoft Edge üzerinde deneme **yapılmamıştır**.
 
+## Denetim paneli değişiklikleri (sürüm numarası merge sırasında verilir)
+
+Tarih: 07.12.2026 · Taban: main (2.5.0). Ölçüm ortamı: Linux, Node 22, başsız Google Chrome.
+
+- **Denetim sağ panelde.** “Denetim paneli” (dosya menüsü, komut kutusu, Publish) artık diyalog açmaz; panel en sağ sütunda açılır ve açık kalır. Bulguya tıklamak ilgili sayfayı panelin solunda açar (Inspector: wire, connector, pin, kablaj) ve nesneyi şemada / Units'te seçer. Hat dışı bulgularda (ör. mating part seçilmemiş) gerekçedeki connector yolu aranır. Çarpı (✕) paneli kapatır. Esc önce açılan sayfayı, sonra paneli kapatır.
+- **Önceki / Sonraki.** Süzülmüş listede sıradaki bulguya geçer ve hattı şemada gösterir (ör. “2 / 10”).
+- **Tek tık süzgeç.** Engel / İncele / Tümü / Çözüldü ve kural kodu (R-*) çipleri. Çipe ikinci tık süzgeci kaldırır.
+- **Çözüldü işareti.** Bulgunun başındaki kutu işaretlenince bulgu “Çözüldü” listesine geçer; Engel/İncele sayılarına ve üst gezinme / Publish rozetlerine girmez. Kutu kaldırılınca geri gelir. Ctrl+Z ile geri alınır; `layout.resolved` içinde proje dosyasıyla saklanır (anahtar: kural + hat id + gerekçe). Gerekçe metni değişirse bulgu yeniden açık sayılır.
+- Üretim onayı ve kablaj “açık madde” sayıları değişmedi: çözüldü işareti onları etkilemez (dürüstlük ilkesi; kalıcı muafiyet için kural paketindeki istisna kullanılır).
+
+### Ölçülen
+
+- `npm run typecheck`, `npm test` (72/72, yeni `tests/checks-panel.test.ts`), `npm run build` geçti.
+- Başsız Chrome ile İHA örneği: panel açıldı (11 incele), bulguya tıklama hattın sayfasını panelin solunda açtı (panel açık kaldı), Sonraki seçimi şemadaki hatta taşıdı, bir bulgu çözüldü işaretlendi (İncele 11 → 10, Çözüldü 1), Esc paneli kapattı; konsol hatası yok.
+
+### Doğrulanmayan
+
+- İnsan kullanıcı testi ve Windows / Edge üzerinde deneme yapılmadı. `Demet/Demet.html` paket kopyası bu PR'da güncellenmedi (eşzamanlı PR'larla çakışmasın diye); merge sonrası `npm run build` ile yenilenmeli.
+
 ## 2.5.0'da değişenler — Teknik resim seti
 
 Tarih: 07.12.2026 · Ölçüm ortamı: Linux, Node 22.23 (testler, örnek çıktılar, ölçek ölçümü), pdftoppm ile PDF görsel denetimi.
