@@ -1,9 +1,42 @@
-# Demet 2.4.0 — Kabul özeti
+# Demet 2.5.0 — Kabul özeti
 
 Tarih: 01.12.2026 (2.0 bölümü) · 27.11.2026 (önceki bölümler) · Donanım: 12th Gen Intel Core i5-1235U, 12 iş parçacığı, 15,7 GB RAM, Windows 11 Enterprise · Tarayıcı: Claude masaüstü uygulamasının gömülü Chromium motoru, 1024×768 ve 1366×768 görüntü alanı · Node 22.11.0 (yalnız derleme ve çekirdek ölçümü).
 
 Tüm ölçümler **otomasyonla** alınmıştır. İnsan kullanıcı testi, fiziksel baskı ve Microsoft Edge üzerinde deneme **yapılmamıştır**.
 
+## 2.5.0'da değişenler — Teknik resim seti
+
+Tarih: 07.12.2026 · Ölçüm ortamı: Linux, Node 22.23 (testler, örnek çıktılar, ölçek ölçümü), pdftoppm ile PDF görsel denetimi.
+
+Kablaj drawing artık kurum teknik resim düzeninde, **çok sayfalı bir set** olarak üretilir. Her şey tek sayfaya sıkıştırılmaz; içerik yoğunsa sayfa bölünür.
+
+- **Standart çerçeve (her sayfa):** A3/A4 bölge ızgarası (sütunlar sağdan 1–8 / 1–6, satırlar A–D), sağ altta title block (onay satırları HAZIRLAYAN … KONFİG. YÖN., genel birim/tolerans kutusu, üst takım/proje, logo alanı, boyut, CAGE, rev, doküman no, parça no, durum, ölçek, yayın tarihi, sayfa n/N), sağ üstte revizyon geçmişi ve sayfa rev durumu tablosu, sol üstte döndürülmüş DWG NO / SF kutusu, sol kenarda telif metni. Logo yüklenmemişse “LOGO” yer tutucusu çizilir. Başlıklar TR/EN iki dilli.
+- **Sayfa sırası:** 1 Bağlantı şeması (ŞEKİL 1) → Kablaj görünümü (ŞEKİL 2) → Kesitler ve detaylar (sığmazsa ayrı sayfa) → Connector önden görünümleri → Notlar ve BOM (sayfa 1'e sığmazsa) → Wire list.
+- **Bağlantı şeması:** uç kutuları solda ve sağda, kullanılan cavity ve sinyal satırlarıyla; hatlar düz ve 90° dönüşlü; splice ortada çubuk olarak. Hat etiketi: not bayrağı + wire no + gauge + boy (ör. “[1] W2-1 · 24 AWG · 1.250 mm”). Mating part ve kontak için BOM balonu. Sığmazsa hatlar uç çiftlerine göre gruplanır ve “ŞEKİL 1 (n. kısım)” sayfalarına bölünür.
+- **Sayfa 1'de notlar ve BOM (sığarsa):** kutulu numaralı NOTLAR ve İŞLEMLER; çizimdeki bayraklar aynı numaraya bağlanır. Notlar ilgili sayfayı numarasıyla gösterir (ör. “wire listesindeki (Sayfa 4)”). Kullanıcının kablaj notları (`Harness.notes`) numaralı not olarak eklenir. İşlem referans doküman numarası modelde yok: “girilmedi” yazılır. BOM title block'un üstünde, başlık altta, kalem 1 başlığın hemen üstünde (SIRA NO, MİKTAR, TANIM, PARÇA NO, REV, KAYNAK, REF, NOT).
+- **Kablaj görünümü:** iki uçlu kablaj düz demet; dallı kablaj ana güzergâh ve uç bacakları. Connector sembolü (backshell, gövde, kuplaj), uç etiketi kılıfı (P1, P2 …; etiket tekil değilse branch kodu), etiket bloğu (uç, connector yolu, mating part no), BOM balonları ve lider çizgileri, kablaj kimlik etiketi, boy ölçüleri (branch boyu yoksa turuncu “boy AÇIK”). Görünüm **ölçeksizdir**; ölçüler kaynaklı branch değerleridir.
+- **Kesitler:** her uç bacağı ve ana güzergâh için kesit işareti (A-A, B-B …) ve kesit görünümü: demet içindeki wire'lar numaralarıyla dairesel dizilir (61 hattan fazlasında yalnız sayı).
+- **Detay görünümleri:** her splice için (splice gövdesi, yalıtım kılıfı, giren wire'lar, BOM balonu) ve ilk uç için backshell detayı. Kablaj görünümünde detay dairesi ve harfi.
+- **Connector önden görünümleri:** uç başına kart: doğrulanmış parça yüzü varsa gerçek yüz (anahtar, kullanılan cavity dolu); yoksa turuncu “ŞEMATİK DİZİLİM: gerçek cavity konumu değil” uyarısıyla dairesel dizilim. Altında Cavity / Wire / Sinyal / Karşı uç tablosu. Uzun tablo “(devam)” kartına bölünür.
+- **Döndürülmüş metin:** çizim listesine `rot: 90` eklendi; SVG önizleme ve PDF aynı geometriyi kullanır.
+- **Kod:** `src/drawing/sheet.ts` (set), yeni `sheetFrame.ts` (çerçeve), `sheetKit.ts` (balon, kutulu not numarası, ölçü çizgisi, tablo). Şema görünümüne (`route/`, `SchemaView`) dokunulmadı. Model ve proje dosya biçimi değişmedi.
+
+**Ölçülen (Node):**
+
+| Örnek | A3 sayfa | A4 sayfa |
+|---|---|---|
+| İki uçlu W2 (7 hat) | 4 | 5 |
+| Dallı W1 (4 uç, 4 splice, 23 hat) | 6 | 9 |
+| Yoğun fan-out W10 (14 uç, 32 hat) | 8 | 15 |
+| Örnek İHA W7 (3 uç, 3 splice) | 5 | 8 |
+
+- Tüm örnek kablajlarda (6 örnek proje, A3 ve A4) sayfa uyarısı 0; en küçük yazı 7 pt (yalnız gri alt başlıklar), çizim ve tablo 8 pt.
+- Ölçek ölçümü (300 unit sentetik proje): sheet oluşturma medyan 298 ms (indeks kurulumu dahil), 1 kablaj PDF 1,5 s / 143 KB.
+- Testler: **71/71** (main ile birleştirme sonrası) (yeni: çerçeve öğeleri her sayfada, sayfa 1 notlar + BOM ve sayfa bağlantıları, BOM balonları, dallı kablajda kesit ve detay sayısı, yoğun kablajda şema ve önden görünüm bölünmesi ve sayfa sırası, döndürülmüş metin SVG/PDF).
+
+**Dürüst notlar:** Kablaj görünümü ölçeksizdir; modelde ana güzergâh segment boyları yok, yalnız branch boyu var. Backshell, ısıl daralan ve etiket parçaları modelde olmadığı için bunlara BOM balonu çizilmez; yalnız BOM'da olan kalemler (mating part, kontak, wire, splice) balonlanır. Onay satırlarına yalnız ONAYLAYAN (onay kaydı) yazılır; diğer roller elle doldurulur. CAGE kodu modelde yok (“—”).
+
+**2.5'te doğrulanmayanlar:** arayüz önizlemesi tarayıcıda denenmedi (yalnız tip denetimi ve SVG üretim testi); fiziksel baskı yapılmadı; insan kullanıcı testi yapılmadı; `ciktilar/ornek-iha-dokuman-paketi.zip` yeniden üretilmedi (kablaj PDF'leri yenilendi).
 ## 2.4.0'da değişenler — Az dönüşlü şema, nokta düğüm, kart boyutu
 
 Tarih: 07.12.2026 · Taban: 2.2.0 (2.3.0 geri alındı). Ölçüm ortamı: Linux, Node 22, başsız Google Chrome (SVG görüntüsü).

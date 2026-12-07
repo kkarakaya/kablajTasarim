@@ -1,5 +1,5 @@
 import fontkit from '@pdf-lib/fontkit';
-import { LineCapStyle, PDFDocument, PDFFont, PDFPage, rgb, RGB } from 'pdf-lib';
+import { degrees, LineCapStyle, PDFDocument, PDFFont, PDFPage, rgb, RGB } from 'pdf-lib';
 import { Page } from '../drawing/display';
 import { FONT_BOLD, FONT_REGULAR } from './fonts';
 
@@ -51,8 +51,9 @@ async function drawPrim(doc: PDFDocument, page: PDFPage, p: Page['prims'][number
       const font = p.bold ? fb : fr;
       const size = p.pt;
       const w = font.widthOfTextAtSize(p.s, size);
-      const x = p.anchor === 'middle' ? X(p.x) - w / 2 : p.anchor === 'end' ? X(p.x) - w : X(p.x);
-      page.drawText(p.s, { x, y: Y(p.y), size, font, color: color(p.c) });
+      const off = p.anchor === 'middle' ? w / 2 : p.anchor === 'end' ? w : 0;
+      if (p.rot) page.drawText(p.s, { x: X(p.x), y: Y(p.y) - off, size, font, color: color(p.c), rotate: degrees(90) });
+      else page.drawText(p.s, { x: X(p.x) - off, y: Y(p.y), size, font, color: color(p.c) });
       break;
     }
     case 'poly': {
