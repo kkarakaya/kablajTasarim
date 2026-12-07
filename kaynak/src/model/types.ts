@@ -121,6 +121,21 @@ export interface Wire {
 
 export interface FaceCavity { cavity: string; x: number; y: number }
 
+/** Katalog parçasına gömülü dosya (datasheet, görünüm). Parçayla birlikte kütüphanede ve proje anlık görüntüsünde taşınır. */
+export interface CatalogFile {
+  name: string;
+  mime: string;
+  size: number;
+  /** base64 */
+  data: string;
+  addedAt: string;
+  /** Görsel ya da PDF ilk sayfa boyutu (yalnız en-boy oranı için) */
+  w?: number;
+  h?: number;
+}
+/** Connector görünüm dosyası: ön yüz (eşleşme yüzü) ya da arka yüz (kablo girişi). PDF, PNG veya JPEG. */
+export interface CatalogView extends CatalogFile { side: 'front' | 'rear' }
+
 export interface CatalogPart {
   id: Id;
   partNumber: string;
@@ -144,9 +159,14 @@ export interface CatalogPart {
   awgMax?: number;
   manufacturer?: string;
   datasheetId?: Id;
+  /** Gömülü datasheet (PDF ya da görsel) */
+  datasheet?: CatalogFile;
+  /** Ön / arka görünüm dosyaları. Teknik resimde connector önden görünümünde kullanılır. */
+  views?: CatalogView[];
   kind: 'connector' | 'contact' | 'wire' | 'splice' | 'backshell' | 'device';
   contactsIncluded?: boolean;
   contactPartId?: Id;
+  /** Eş parçalar (birden çok alternatif). Ters yön de geçerlidir: B, A'yı listeliyorsa A–B eştir. */
   matingPartIds?: Id[];
   face?: { view: 'mating' | 'rear'; cavities: FaceCavity[] };
   verification: {

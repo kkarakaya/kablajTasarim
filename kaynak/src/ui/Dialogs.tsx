@@ -5,7 +5,7 @@ import { addBranch, connectPairs, createHarness, diffTemplate, importUnits, migr
 import { newId, parseDecimal } from '../model/project';
 import { indexOf } from '../model/index';
 import { CatalogDialog, CatalogEdit } from './CatalogDialog';
-import { b64, downloadFile, fileBlob, MAX_ATTACH, mimeOf } from './files';
+import { downloadFile, fileBlob, MAX_ATTACH, mimeOf, toBase64 } from './files';
 import { useEffect } from 'preact/hooks';
 import { applyAutoConnect, planAutoConnect } from '../model/autowire';
 import { DEFAULT_WIRES } from '../model/project';
@@ -365,7 +365,7 @@ async function readDoc(): Promise<Attachment | null> {
   const f = await pickFile('.pdf,.png,.jpg,.jpeg,.svg,.txt,application/pdf,image/*');
   if (!f) return null;
   if (f.bytes.length > MAX_ATTACH) { toast(`Dosya ${(f.bytes.length / 1e6).toFixed(1)} MB; sınır ${MAX_ATTACH / 1e6} MB.`, 'warn'); return null; }
-  return { id: newId('file'), name: f.name, mime: mimeOf(f.name, f.bytes), size: f.bytes.length, data: b64(f.bytes), addedAt: new Date().toISOString() };
+  return { id: newId('file'), name: f.name, mime: mimeOf(f.name, f.bytes), size: f.bytes.length, data: toBase64(f.bytes), addedAt: new Date().toISOString() };
 }
 /** Dosya başka bir yerde (unit, connector, referans) kullanılıyor mu. */
 function fileInUse(p: Project, fileId: Id) {

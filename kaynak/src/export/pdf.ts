@@ -73,5 +73,17 @@ async function drawPrim(doc: PDFDocument, page: PDFPage, p: Page['prims'][number
       page.drawImage(img, { x: X(p.x) + (p.w * MM - img.width * s) / 2, y: Y(p.y + p.h) + (p.h * MM - img.height * s) / 2, width: img.width * s, height: img.height * s });
       break;
     }
+    case 'pdf': {
+      // PDF görünüm dosyasının ilk sayfası vektör olarak gömülür; okunamazsa yer tutucu çerçeve çizilir.
+      let pg = images.get('pdf:' + p.data);
+      if (pg === undefined) {
+        try { const bytes = Uint8Array.from(atob(p.data), (c) => c.charCodeAt(0)); [pg] = await doc.embedPdf(bytes, [0]); } catch { pg = null; }
+        images.set('pdf:' + p.data, pg);
+      }
+      if (!pg) { page.drawRectangle({ x: X(p.x), y: Y(p.y + p.h), width: p.w * MM, height: p.h * MM, borderColor: color('#555555'), borderWidth: 0.25 * MM, borderDashArray: [1.5 * MM, MM] }); break; }
+      const s = Math.min((p.w * MM) / pg.width, (p.h * MM) / pg.height);
+      page.drawPage(pg, { x: X(p.x) + (p.w * MM - pg.width * s) / 2, y: Y(p.y + p.h) + (p.h * MM - pg.height * s) / 2, width: pg.width * s, height: pg.height * s });
+      break;
+    }
   }
 }

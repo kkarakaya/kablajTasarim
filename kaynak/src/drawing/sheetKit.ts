@@ -36,6 +36,8 @@ export class B {
   line(x1: number, y1: number, x2: number, y2: number, w = 0.25, dash?: number[], c?: string) { this.prims.push({ t: 'line', x1, y1, x2, y2, w, dash, c }); }
   rect(x: number, y: number, w: number, h: number, o: { lw?: number; fill?: string; stroke?: string; dash?: number[] } = {}) { this.prims.push({ t: 'rect', x, y, w, h, ...o }); }
   circle(cx: number, cy: number, r: number, o: { lw?: number; fill?: string; stroke?: string } = {}) { this.prims.push({ t: 'circle', cx, cy, r, ...o }); }
+  image(x: number, y: number, w: number, h: number, dataUrl: string) { this.prims.push({ t: 'image', x, y, w, h, dataUrl }); }
+  pdf(x: number, y: number, w: number, h: number, data: string, name: string) { this.prims.push({ t: 'pdf', x, y, w, h, data, name }); }
   poly(pts: [number, number][], o: { lw?: number; fill?: string; closed?: boolean } = {}) { this.prims.push({ t: 'poly', pts, lw: o.lw ?? 0.25, fill: o.fill, closed: o.closed }); }
   wrap(s: string, pt: number, w: number, bold = false): string[] {
     const words = s.split(/(\s+|(?<=,))/).filter((x) => x !== '');

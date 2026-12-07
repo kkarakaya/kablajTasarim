@@ -1,12 +1,12 @@
-# Demet 2.6.0 — Kabul özeti
+# Demet 2.7.0 — Kabul özeti
 
 Tarih: 01.12.2026 (2.0 bölümü) · 27.11.2026 (önceki bölümler) · Donanım: 12th Gen Intel Core i5-1235U, 12 iş parçacığı, 15,7 GB RAM, Windows 11 Enterprise · Tarayıcı: Claude masaüstü uygulamasının gömülü Chromium motoru, 1024×768 ve 1366×768 görüntü alanı · Node 22.11.0 (yalnız derleme ve çekirdek ölçümü).
 
 Tüm ölçümler **otomasyonla** alınmıştır. İnsan kullanıcı testi, fiziksel baskı ve Microsoft Edge üzerinde deneme **yapılmamıştır**.
 
-## 2.6.0'da değişenler — Düzenlenebilir kural paketi, pin yuvası
+## 2.7.0'da değişenler — Düzenlenebilir kural paketi, pin yuvası
 
-Tarih: 07.12.2026 · Taban: 2.5.0. Ölçüm ortamı: Linux, Node 22, başsız Google Chrome.
+Tarih: 07.12.2026 · Taban: 2.6.0. Ölçüm ortamı: Linux, Node 22, başsız Google Chrome.
 
 - **Kural listesi tamamen düzenlenebilir** (Ayarlar → Kural paketi…). Her kural aynı sütunları taşır, sütunlar aynı hizadadır: Kod, Ad, Açıklama, Uç A, Uç B, Protokol, Düzey. Yeni kural satırı tablonun son satırıdır ve aynı sütunları kullanır. Kural iç kimliği (`id`) sabit kalır; bulgular, istisnalar ve çıktılar yeni kodu gösterir.
 - **Düzey her kural için seçilir:** İncele ya da Engel. Yerleşik kuralda “Kurala göre” kuralın kendi düzeyini korur (ör. R-DIR haberleşmede engel, diğerlerinde incele). İstisnalı bulgu düzey ayarıyla yeniden engele dönmez.
@@ -17,7 +17,7 @@ Tarih: 07.12.2026 · Taban: 2.5.0. Ölçüm ortamı: Linux, Node 22, başsız Go
 - **“Cavity” yerine “Pin yuvası”** (kaan kararı): arayüz, kural metni, teknik resim (tablo başlığı, notlar, önden görünüm açıklaması), BOM notu ve test procedure. Pin tablosu içe aktarımında “pin yuvası” ve “yuva” başlıkları tanınır. Kodda `cavity` alan adı değişmez.
 - Kayıt: `rulePack.rules`, `references[].fileId`, `ampacity[].maxLengthM` (hepsi isteğe bağlı). Eski dosyalar değişmeden açılır. Biçim sürümü değişmedi.
 
-Testler: `npm run typecheck` temiz, `npm test` 79/79 (yeni: `tests/rulepack.test.ts`, 7 test). `ciktilar/` içindeki PDF, CSV, XLSX ve SVG örnekleri `npm run outputs` ile yenilendi (ZIP ve ölçüm JSON'ları yenilenmedi).
+Testler: `npm run typecheck` temiz, `npm test` 86/86 (yeni: `tests/rulepack.test.ts`, 7 test). `ciktilar/` içindeki PDF, CSV, XLSX ve SVG örnekleri `npm run outputs` ile yenilendi (ZIP ve ölçüm JSON'ları yenilenmedi).
 
 Başsız Chrome otomasyonu (örnek İHA projesi): kod değiştirme, çift kodun reddi, kural ekleme, silme, “Geri ekle”, referansa PDF ekleme, PDF'i açma ve görüntüleyiciden Kural paketine dönüş çalıştı.
 
@@ -28,6 +28,24 @@ Başsız Chrome otomasyonu (örnek İHA projesi): kod değiştirme, çift kodun 
 - Ampasite uzunluk sınırı wire segmentinin `lengthMm` değerini kullanır; branch boyundan uzunluk türetilmez.
 - `ciktilar/ornek-iha-dokuman-paketi.zip` yeniden üretilmedi; içinde eski “cavity” metni kalır.
 
+## 2.6.0'da değişenler — Katalog: eşler, datasheet, görünüm dosyaları
+
+Tarih: 07.12.2026 · Ölçüm ortamı: Linux, Node 22.23 (testler), Chrome 1366×900 (Playwright ile arayüz denemesi).
+
+- **Mating part (eşler):** parça düzenleyicide eş listesi. Birden çok alternatif eklenir; her eş PN, pin/socket, plug/receptacle ve pin sayısıyla görünür ve × ile kaldırılır. Eş ekleme: arama kutusu (Enter ilk sonucu ekler) ve “Uyumlu öneri” (aile, shell, insert aynı; cinsiyet ve gövde zıt). Karşı parçada tanımlı eş “karşı kayıtta” olarak görünür (iki yön). Kullanıcının eklediği eş “Mating doğrulama: Doğrulanmadı” durumunda başlar; yeni alan ile onaylanır.
+- **Datasheet:** parçaya PDF ya da resim eklenir, açılır, değiştirilir, kaldırılır.
+- **Görünüm dosyaları:** ön yüz (eşleşme yüzü) ya da arka yüz (kablo girişi) seçilip PDF, PNG ya da JPEG eklenir. Birden çok dosya eklenebilir; yüz sonradan değiştirilebilir. Dosyalar parçaya gömülür ve proje anlık görüntüsüyle taşınır.
+- **Teknik resim:** connector önden görünümü kartında kablaj tarafı parçanın görünüm dosyası çizilir (ön yüz tercih, yoksa arka yüz). PDF dosyasının ilk sayfası PDF çıktısına vektör olarak gömülür; ekrandaki önizlemede kesikli yer tutucu çizilir. Görsel varken “ŞEMATİK DİZİLİM” çizilmez; doğrulanmış yüz verisi varsa görselin altında kalır. Parça doğrulanmamışsa turuncu “Parça doğrulanmadı” notu yazılır.
+- **Arama:** sonuç satırında “Mates with: …” bağlantıları; arama yapılınca ilk sonuçların eşleri öneri şeridinde görünür. Tıklanınca eş aramaya alınır. Mating part seçerken cihaz parçasının eşleri (iki yön) üstte sıralanır.
+- **Düzenle:** parça düzenleyici katalog penceresinin içinde açılır. Kaydet ya da Vazgeç sonrası katalog, arama, filtre ve seçim hedefi (connector) korunur.
+- **Kütüphane deposu:** kurum kütüphanesi IndexedDB'ye taşındı (dosyalar localStorage sınırını aşar). Eski localStorage kaydı ilk açılışta taşınır. Kaydetme hatası bildirilir. Kütüphaneye kaydedilen parça, projede aynı PN ve rev ile duran anlık görüntüyü de günceller (geri alınabilir).
+- **Doğrulama alanları:** düzenleyicide “Yüz doğrulama” ve “Kontak sınırı doğrulama” seçimleri eklendi. Görünüm dosyası eklenince yüz “yok” durumundan “doğrulanmadı” durumuna geçer; kurum onayı seçilince “doğrulandı” olur; tüm görünümler kalkınca “yok” olur. Teknik resimde parça doğrulanmış ama görünüm doğrulanmamışsa “Görünüm doğrulanmadı” notu yazılır.
+- **Kimlik çözümü:** standart parça kütüphaneye kopyalanınca (yeni kimlik) eski kimliğe bağlı eşler kopyaya çözülür.
+- **Kod:** `src/catalog/library.ts` (depo, `partIndex`, `matesOf`, `suggestMates`, `addMate`, `removeMate`), yeni `src/ui/catalogFiles.ts`, `src/ui/CatalogDialog.tsx`, `src/drawing/sheet.ts` (`catalogView`), yeni çizim öğesi `pdf` (`display.ts`, `export/pdf.ts`). Proje dosya biçimi geriye uyumlu: yeni alanlar (`CatalogPart.views`, `CatalogPart.datasheet`) isteğe bağlıdır.
+
+**Ölçülen:** testler **78/78** (yeni 7: yüz doğrulama geçişi, görünüm doğrulanmadı notu, çoklu eş ve iki yön, kopya parçada kimlik çözümü, eş önerisi, önden görünümde görsel, PDF görünümün PDF'e gömülmesi). Chrome'da: Düzenle sonrası katalog açık kalır ve arama metni korunur; eş arama ve görünüm ekleme çalışır; kütüphane sayfa yenilemesinden sonra kalır.
+
+**2.6'da doğrulanmayanlar:** büyük (> 5 MB) datasheet ile IndexedDB kotası denenmedi; Edge'de denenmedi; insan kullanıcı testi yapılmadı; `ciktilar/` yenilenmedi (örnek projelerde görünüm dosyası yok, çıktı değişmez).
 ## 2.6.0'da değişenler — Denetim paneli
 
 Tarih: 07.12.2026 · Taban: main (2.5.0). Ölçüm ortamı: Linux, Node 22, başsız Google Chrome.
