@@ -63,7 +63,7 @@ test('elle güzergâh: kaydedilir, sahnede aynen kullanılır, undo/redo ve dosy
   const e1 = s1.edges.find((x) => x.id === e.id)!;
   assert.equal(e1.manual, true);
   assert.deepEqual(e1.points, pts);
-  assert.equal(overlapReport(s1.edges.filter((x) => x.ok).map((x) => ({ id: x.id, points: x.points }))).total, 0, 'diğer hatlar elle güzergâhla çakışmaz');
+  assert.equal(overlapReport(s1.edges.filter((x) => x.ok).map((x) => ({ id: x.id, points: x.points, family: x.from.spliceId ?? x.to.spliceId }))).total, 0, 'diğer hatlar elle güzergâhla çakışmaz');
   const q = parseProjectText(serialize(p)).project;
   assert.deepEqual(buildScene(q, 'physical').edges.find((x) => x.id === e.id)!.points, pts, 'kaydet/aç sonrası aynı');
   h.undo();

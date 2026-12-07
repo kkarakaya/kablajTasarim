@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { sceneToSvg } from '../drawing/sceneSvg';
 import { Id, KIND_LABEL } from '../model/types';
 import { natCmp } from '../model/index';
-import { buildScene, Card, CARD_W, moveSegment, nodeName, routeKey, Scene, SceneScope, stubPx, VIEW_LABEL, ViewKind } from '../route/schematic';
+import { buildScene, Card, CARD_MIN_W, CARD_W, moveSegment, nodeName, routeKey, Scene, SceneScope, stubPx, VIEW_LABEL, ViewKind } from '../route/schematic';
 import { Pt, segmentHitsRect } from '../route/router';
 import { bendScore, freeOffset, overlaps, Quality, qualityScore, reduceBends, reduceCrossings, sceneQuality } from '../route/optimize';
 import { ConnectorCompat, connectorCompat } from '../rules/suggest';
@@ -55,7 +55,18 @@ type Drag =
   | { kind: 'node'; sx: number; sy: number; nodeId: string; ox: number; oy: number; moved?: boolean }
   | { kind: 'seg'; sx: number; sy: number; edgeId: string; i: number; pts: Pt[]; horiz: boolean; preview?: Pt[]; bad?: boolean; moved?: boolean }
   | { kind: 'label'; sx: number; sy: number; edgeId: string; moved?: boolean }
-  | { kind: 'box'; sx: number; sy: number; x0: number; y0: number; x1: number; y1: number; add: boolean; moved?: boolean };
+  | { kind: 'box'; sx: number; sy: number; x0: number; y0: number; x1: number; y1: number; add: boolean; moved?: boolean }
+  | { kind: 'resize'; sx: number; sy: number; unitId: Id; edge: string; orig: { x: number; y: number; w: number; h: number }; moved?: boolean };
+
+/** Kart kenarı yakınında mı: l/r/t/b harflerinden oluşan kenar kodu (köşede iki harf), değilse '' */
+export function cardEdgeAt(c: { x: number; y: number; w: number; h: number }, w: Pt, tol: number): string {
+  if (w.x < c.x - tol || w.x > c.x + c.w + tol || w.y < c.y - tol || w.y > c.y + c.h + tol) return '';
+  let e = '';
+  if (Math.abs(w.y - c.y) <= tol) e += 't'; else if (Math.abs(w.y - (c.y + c.h)) <= tol) e += 'b';
+  if (Math.abs(w.x - c.x) <= tol) e += 'l'; else if (Math.abs(w.x - (c.x + c.w)) <= tol) e += 'r';
+  return e;
+}
+const EDGE_CURSOR: Record<string, string> = { l: 'ew-resize', r: 'ew-resize', t: 'ns-resize', b: 'ns-resize', tl: 'nwse-resize', br: 'nwse-resize', bl: 'nesw-resize', tr: 'nesw-resize' };
 
 const IGNORE = '.canvas-tools,.canvas-top,.emptystate,.minimap,.legend,.multi-bar,.tip';
 /** Bu süreden hızlı kurulan sahnelerde sürükleme sırasında hatlar canlı yeniden rotalanır */
@@ -68,6 +79,7 @@ function SchemaCanvas() {
   const gRef = useRef<SVGGElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [ghost, setGhost] = useState<Record<Id, Pt> | null>(null);
+  const [sizeGhost, setSizeGhost] = useState<{ unitId: Id; x: number; y: number; w: number; h?: number } | null>(null);
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
   const [compat, setCompat] = useState<Map<Id, ConnectorCompat> | null>(null);
   const [busy, setBusy] = useState(false);
@@ -78,9 +90,11 @@ function SchemaCanvas() {
   const G = schemaGrid();
   const scope: SceneScope = { subsystemId: s.schemaScope.subsystemId, harnessId: s.schemaScope.harnessId };
   const layoutKey = JSON.stringify(p.layout);
-  const ghostKey = ghost ? JSON.stringify(ghost) : '';
+  const ghostKey = (ghost ? JSON.stringify(ghost) : '') + (sizeGhost ? JSON.stringify(sizeGhost) : '');
   const t0 = performance.now();
-  const scene: Scene = useMemo(() => buildScene(p, s.schemaView, scope, measure, ghost ? { override: { units: ghost }, improve: false } : {}),
+  const scene: Scene = useMemo(() => buildScene(p, s.schemaView, scope, measure,
+    sizeGhost ? { override: { units: { [sizeGhost.unitId]: { x: sizeGhost.x, y: sizeGhost.y } } }, sizes: { [sizeGhost.unitId]: { w: sizeGhost.w, h: sizeGhost.h } }, improve: false }
+      : ghost ? { override: { units: ghost }, improve: false } : {}),
     [p.modelRev, layoutKey, s.schemaView, s.schemaScope.subsystemId, s.schemaScope.harnessId, ghostKey]);
   const buildMs = performance.now() - t0;
   if (buildMs > 1) lastMs.current = buildMs;
@@ -248,6 +262,15 @@ function SchemaCanvas() {
     if (e.button !== 0) { setDrag({ kind: 'pan', sx: e.clientX, sy: e.clientY, cam: { ...cam } }); return; }
     // Shift/Ctrl + sürükleme boş alanda ya da hat üzerinde: kutu seçimi
     if ((e.shiftKey || e.ctrlKey || e.metaKey) && !unitEl) { setDrag({ kind: 'box', sx: e.clientX, sy: e.clientY, x0: w.x, y0: w.y, x1: w.x, y1: w.y, add: true }); return; }
+    // kart kenarı: tutup sürükleyerek yeniden boyutlandır
+    {
+      const tol = 6 / cam.k;
+      const hit = [...scene.cards].reverse().map((c) => ({ c, edge: cardEdgeAt(c, w, tol) })).find((x) => x.edge);
+      if (hit) {
+        setDrag({ kind: 'resize', sx: e.clientX, sy: e.clientY, unitId: hit.c.unitId, edge: hit.edge, orig: { x: hit.c.x, y: hit.c.y, w: hit.c.w, h: hit.c.h } });
+        return;
+      }
+    }
     const nodeEl = t.closest('[data-node]');
     if (nodeEl) {
       const nid = nodeEl.getAttribute('data-node')!;
@@ -290,6 +313,12 @@ function SchemaCanvas() {
 
   const onMove = (e: PointerEvent) => {
     if (!drag) {
+      // kart kenarında yeniden boyutlandırma imleci
+      const wpt = toWorld(e.clientX, e.clientY);
+      const tol = 6 / cam.k;
+      const tgt = e.target as Element;
+      const edgeHit = tgt.closest?.(IGNORE) || tgt.closest?.('[data-handle]') ? '' : scene.cards.map((c) => cardEdgeAt(c, wpt, tol)).find(Boolean) ?? '';
+      if (host.current) host.current.style.cursor = edgeHit ? EDGE_CURSOR[edgeHit] : '';
       // hover ipucu (sürükleme yokken)
       const t = e.target as Element;
       const ed = t.closest?.('[data-edge]')?.getAttribute('data-edge');
@@ -303,6 +332,13 @@ function SchemaCanvas() {
     const moved = drag.moved || Math.abs(dx) + Math.abs(dy) > 4;
     if (drag.kind === 'pan') { set({ camera: { ...drag.cam, x: drag.cam.x + dx, y: drag.cam.y + dy } }); if (moved !== drag.moved) setDrag({ ...drag, moved }); return; }
     if (!moved) return;
+    if (drag.kind === 'resize') {
+      const r = resizeRect(drag, e);
+      cancelAnimationFrame(raf.current);
+      raf.current = requestAnimationFrame(() => setSizeGhost({ unitId: drag.unitId, ...r }));
+      if (!drag.moved) setDrag({ ...drag, moved });
+      return;
+    }
     if (drag.kind === 'node') {
       const g = gRef.current!.querySelector(`[data-node="${CSS.escape(drag.nodeId)}"]`) as SVGGElement;
       g?.setAttribute('transform', `translate(${dx / cam.k},${dy / cam.k})`);
@@ -343,6 +379,18 @@ function SchemaCanvas() {
     if (moved !== drag.moved) setDrag({ ...drag, moved });
   };
 
+  /** Yeniden boyutlandırmada yeni kart dikdörtgeni (ızgaraya oturur; en küçük genişlik CARD_MIN_W) */
+  const resizeRect = (d: Extract<Drag, { kind: 'resize' }>, e: PointerEvent) => {
+    const dx = (e.clientX - d.sx) / cam.k, dy = (e.clientY - d.sy) / cam.k;
+    let { x, y, w } = d.orig;
+    let hh: number | undefined;
+    if (d.edge.includes('r')) w = Math.max(CARD_MIN_W, snapG(d.orig.w + dx));
+    if (d.edge.includes('l')) { const nx = Math.min(snapG(d.orig.x + dx), d.orig.x + d.orig.w - CARD_MIN_W); w = d.orig.x + d.orig.w - nx; x = nx; }
+    if (d.edge.includes('b')) hh = Math.max(24, snapG(d.orig.h + dy));
+    if (d.edge.includes('t')) { const ny = Math.min(snapG(d.orig.y + dy), d.orig.y + d.orig.h - 24); hh = d.orig.y + d.orig.h - ny; y = ny; }
+    return { x, y, w, h: hh ?? p.layout.units[d.unitId]?.h };
+  };
+
   const resetDom = () => {
     gRef.current?.querySelectorAll('g.edge,g.label').forEach((el) => (el as SVGElement).style.opacity = '');
     gRef.current?.querySelectorAll('[transform]').forEach((el) => el.removeAttribute('transform'));
@@ -354,6 +402,16 @@ function SchemaCanvas() {
     if (!d) return;
     const t = (document.elementFromPoint(e.clientX, e.clientY) ?? e.target) as Element;
     if (d.kind === 'link') setCompat(null);
+    if (d.kind === 'resize') {
+      setSizeGhost(null);
+      if (!d.moved) { clickAt(t, e); return; }
+      const r = resizeRect(d, e);
+      countOp('drag', 'kart boyutu');
+      const cur = p.layout.units[d.unitId] ?? { x: d.orig.x, y: d.orig.y };
+      layoutAct('Kart boyutu', (w) => w.layout(d.unitId, { ...cur, x: r.x, y: r.y, w: r.w === CARD_W ? undefined : r.w, h: r.h }),
+        'Kart yeniden boyutlandırıldı. Kart içeriğinden kısa olamaz. Sağ tık → Kart boyu ve portlar varsayılan ile eski boyuta döner; Ctrl+Z da geri alır.');
+      return;
+    }
     if (d.kind === 'node') {
       resetDom();
       if (d.moved) {
@@ -573,13 +631,13 @@ function SchemaCanvas() {
         const v = S.schemaView;
         const r = reduceBends(p, v, scope, {}, 2500);
         const nPos = Object.keys(r.positions).length, nGap = Object.keys(r.rowGap).length, nOff = Object.keys(r.portOff).length;
-        const flagChange = r.alignSplices !== !!p.layout.flags?.alignSplices;
-        if (!r.improved || bendScore(r.after) >= bendScore(r.before) || (!nPos && !nGap && !nOff && !flagChange)) { toast(`Daha az dönüşlü bir yerleşim bulunamadı (dönüş ${r.before.bends}, kesişim ${r.before.crossings}). Sabitlenen kartlar yerinde kalır.`, 'warn'); return; }
+        if (!r.improved || bendScore(r.after) >= bendScore(r.before) || (!nPos && !nGap && !nOff && !(p.layout.flags?.alignSplices))) { toast(`Daha az dönüşlü bir yerleşim bulunamadı (dönüş ${r.before.bends}, kesişim ${r.before.crossings}). Sabitlenen kartlar yerinde kalır.`, 'warn'); return; }
         layoutAct('Dönüşleri azalt', (w) => {
           for (const [u, q] of Object.entries(r.positions)) w.layout(u, { ...(p.layout.units[u] ?? { x: 0, y: 0 }), ...q });
           for (const [k, q] of Object.entries(r.rowGap)) w.view('rowGap', k, q);
           for (const [k, q] of Object.entries(r.portOff)) w.view('portOff', k, q);
-          if (flagChange) w.view('flags', 'alignSplices', r.alignSplices || undefined);
+          // 2.4: splice/hub tek nokta; eski hizalama bayrağı temizlenir
+          if (p.layout.flags?.alignSplices) w.view('flags', 'alignSplices', undefined);
         }, `Dönüş ${r.before.bends} → ${r.after.bends}, düz hat ${r.straightBefore} → ${r.straightAfter}, kesişim ${r.before.crossings} → ${r.after.crossings}. ${nPos} kart taşındı${nGap ? `, ${nGap} connector satırı uzatıldı` : ''}. Geri almak için Ctrl+Z.`);
       } finally { setBusy(false); }
     }, 30);
@@ -672,7 +730,7 @@ function SchemaCanvas() {
         <button class="btn ghost sm" disabled={!s.sel} onClick={() => S.sel && set({ focusRequest: { id: S.sel.id, n: (S.focusRequest?.n ?? 0) + 1 } })} title="Seçilene odaklan"><Icon n="focus" /><span class="lbl">Seçilen</span></button>
         <button class="btn ghost sm" disabled={!s.prevCamera} onClick={() => s.prevCamera && set({ camera: s.prevCamera, prevCamera: S.camera })} title="Önceki konum"><Icon n="back" /><span class="lbl">Önceki</span></button>
         <button class="btn ghost sm" aria-pressed={s.minimap} onClick={() => set({ minimap: !s.minimap })} title="Mini harita"><Icon n="map" /><span class="lbl">Harita</span></button>
-        <button class="btn ghost sm" onClick={() => runAutoLayout()} title="Otomatik düzenle: katmanlı, connector hizalı (geri alınabilir; sabitlenen kartlar yerinde kalır)"><Icon n="layout" /><span class="lbl">Düzenle</span></button>
+        <button class="btn ghost sm" onClick={() => runAutoLayout()} title="Otomatik düzenle: katmanlı yerleşim ve bu görünümde dönüş azaltma (kart kaydır, satır uzat, port kaydır). Az dönüşlü sonuç uygulanır; tek adımda geri alınır; sabitlenen kartlar yerinde kalır"><Icon n="layout" /><span class="lbl">Düzenle</span></button>
         <span class="small muted ms" style="align-self:center" title="Sahne hesaplama süresi">{buildMs.toFixed(0)} ms</span>
       </div>
     </div>

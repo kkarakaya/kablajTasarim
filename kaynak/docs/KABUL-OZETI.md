@@ -1,10 +1,10 @@
-# Demet 2.3.0 — Kabul özeti
+# Demet 2.5.0 — Kabul özeti
 
 Tarih: 01.12.2026 (2.0 bölümü) · 27.11.2026 (önceki bölümler) · Donanım: 12th Gen Intel Core i5-1235U, 12 iş parçacığı, 15,7 GB RAM, Windows 11 Enterprise · Tarayıcı: Claude masaüstü uygulamasının gömülü Chromium motoru, 1024×768 ve 1366×768 görüntü alanı · Node 22.11.0 (yalnız derleme ve çekirdek ölçümü).
 
 Tüm ölçümler **otomasyonla** alınmıştır. İnsan kullanıcı testi, fiziksel baskı ve Microsoft Edge üzerinde deneme **yapılmamıştır**.
 
-## 2.3.0'da değişenler — Teknik resim seti
+## 2.5.0'da değişenler — Teknik resim seti
 
 Tarih: 07.12.2026 · Ölçüm ortamı: Linux, Node 22.23 (testler, örnek çıktılar, ölçek ölçümü), pdftoppm ile PDF görsel denetimi.
 
@@ -32,11 +32,43 @@ Kablaj drawing artık kurum teknik resim düzeninde, **çok sayfalı bir set** o
 
 - Tüm örnek kablajlarda (6 örnek proje, A3 ve A4) sayfa uyarısı 0; en küçük yazı 7 pt (yalnız gri alt başlıklar), çizim ve tablo 8 pt.
 - Ölçek ölçümü (300 unit sentetik proje): sheet oluşturma medyan 298 ms (indeks kurulumu dahil), 1 kablaj PDF 1,5 s / 143 KB.
-- Testler: **64/64** (yeni: çerçeve öğeleri her sayfada, sayfa 1 notlar + BOM ve sayfa bağlantıları, BOM balonları, dallı kablajda kesit ve detay sayısı, yoğun kablajda şema ve önden görünüm bölünmesi ve sayfa sırası, döndürülmüş metin SVG/PDF).
+- Testler: **71/71** (main ile birleştirme sonrası) (yeni: çerçeve öğeleri her sayfada, sayfa 1 notlar + BOM ve sayfa bağlantıları, BOM balonları, dallı kablajda kesit ve detay sayısı, yoğun kablajda şema ve önden görünüm bölünmesi ve sayfa sırası, döndürülmüş metin SVG/PDF).
 
 **Dürüst notlar:** Kablaj görünümü ölçeksizdir; modelde ana güzergâh segment boyları yok, yalnız branch boyu var. Backshell, ısıl daralan ve etiket parçaları modelde olmadığı için bunlara BOM balonu çizilmez; yalnız BOM'da olan kalemler (mating part, kontak, wire, splice) balonlanır. Onay satırlarına yalnız ONAYLAYAN (onay kaydı) yazılır; diğer roller elle doldurulur. CAGE kodu modelde yok (“—”).
 
-**2.3'te doğrulanmayanlar:** arayüz önizlemesi tarayıcıda denenmedi (yalnız tip denetimi ve SVG üretim testi); fiziksel baskı yapılmadı; insan kullanıcı testi yapılmadı; `ciktilar/ornek-iha-dokuman-paketi.zip` yeniden üretilmedi (kablaj PDF'leri yenilendi).
+**2.5'te doğrulanmayanlar:** arayüz önizlemesi tarayıcıda denenmedi (yalnız tip denetimi ve SVG üretim testi); fiziksel baskı yapılmadı; insan kullanıcı testi yapılmadı; `ciktilar/ornek-iha-dokuman-paketi.zip` yeniden üretilmedi (kablaj PDF'leri yenilendi).
+## 2.4.0'da değişenler — Az dönüşlü şema, nokta düğüm, kart boyutu
+
+Tarih: 07.12.2026 · Taban: 2.2.0 (2.3.0 geri alındı). Ölçüm ortamı: Linux, Node 22, başsız Google Chrome (SVG görüntüsü).
+
+- **Splice ve hub tek kalın nokta.** Splice/hub artık çubuk ve halka değil; hattın üstünde tek dolu noktadır. Bu düğüme bağlı tüm hatlar aynı noktada biter. Rotalayıcı düğüm ucuna dört yönden girer (sol, sağ, üst, alt). Aynı düğümün hatları ortak bir gövde (trunk) paylaşabilir; gövdeden ayrılma noktasında aynı kalın nokta çizilir. Nokta yarıçapı bağlı en kalın hattan biraz büyüktür. Ekran, SVG ve PDF aynı çizimi kullanır.
+- **Düğüm bir karşı portun hizasında.** Konumu elle verilmemiş splice/hub, bağlı connector portlarından birinin yüksekliğine oturur (en çok dalın aynı hizada olduğu yükseklik seçilir). Böylece en az bir dal düz girer.
+- **Portlar karşı uca hizalanır.** Konumu elle verilmemiş portlar satır içinde karşı ucun yüksekliğine kayar. Satırlar örtüşüyorsa hat dönüşsüz gider. Port sırası karşı uca göre korunur.
+- **Dönüş cezası arttı** (`turn` 64 → 128 px eşdeğeri): rotalayıcı daha az dönüşlü, uzun düz parçaları seçer.
+- **Otomatik düzenle (Düzenle) geliştirildi.** İki aday ölçülür, az dönüşlü olan uygulanır: (A) katmanlı yerleşim + bu görünümde “Dönüşleri azalt” araması (kart kaydır, satır uzat, port kaydır), (B) mevcut yerleşim + aynı arama. Tek adımda geri alınır; sabitlenen kartlar yerinde kalır. Süre sınırı 7 s.
+- **Connector gizliyken unit adı kartın ortasında** (yatay ve dikey; ekran, SVG, PDF).
+- **Kartı kenarından boyutlandırma.** Kartın sol/sağ kenarı genişliği, üst/alt kenarı yüksekliği, köşesi ikisini birden değiştirir. Kayıt `layout.units[u].w/h` (yalnız çizim katmanı). Kart içeriğinden kısa ve 120 px'ten dar olamaz. Unit sağ tık → “Kart boyu ve portlar varsayılan” eski boyuta döner.
+- `layout.flags.alignSplices` artık kullanılmaz (düğüm tek nokta). Eski dosyalarda bayrak zararsızdır; “Dönüşleri azalt” ve “Düzenle” bayrağı siler.
+
+### Ölçülen (örnek projeler, kayıtlı yerleşim, yalnız rotalama değişikliği)
+
+| Örnek / görünüm | Dönüş 2.2 → 2.4 | Düz hat 2.2 → 2.4 | Kesişim 2.2 → 2.4 | Rotasız 2.2 → 2.4 |
+|---|---|---|---|---|
+| İHA Physical | 198 → 127 | 0 → 7 | 188 → 193 | 0 → 0 |
+| İHA Kablaj map | 146 → 110 | 0 → 6 | 110 → 100 | 0 → 0 |
+| İHA Avionics | 62 → 60 | 0 → 0 | 35 → 35 | 0 → 0 |
+| Dallı W1 Physical | 38 → 21 | 0 → 4 | 15 → 14 | 0 → 0 |
+| Yoğun fan-out Kablaj map | 42 → 24 | 0 → 2 | 15 → 0 | 2 → 0 |
+
+“Düzenle” sonrası (İHA, 7 s sınır): Kablaj map dönüş 110 → 83, düz 6 → 16; Avionics dönüş 60 → 42, düz 0 → 7 (kesişim 35 → 52). Physical'da iyileşme az (127 → ~125); süre sınırı büyük görünümde aramayı kısıtlıyor.
+
+Testler: `npm run typecheck` temiz, `npm test` 66/66 (yeni: `tests/schematic-trunk.test.ts`, 7 test).
+
+### Doğrulanmadı
+
+- İnsan kullanıcı testi, Edge/Windows.
+- Kenardan boyutlandırma ve imleç değişimi arayüzde elle denenmedi (arayüz otomasyonu yok); çekirdek geometri test ile doğrulandı.
+- Gövdeden ayrılma noktası olan düğümde birden çok nokta görünür; bu noktaların hepsi aynı splice/hub'dır.
 
 ## 2.2.0'da değişenler — Sade şema ve düz hatlar
 
