@@ -166,8 +166,6 @@ export interface BendResult {
   rowGap: Record<string, number | undefined>;
   /** Bu görünümün değişen port konumları (anahtar `görünüm:kenar|connectorId`); undefined = kayıt silinir */
   portOff: Record<string, number | undefined>;
-  /** Splice/hub portlarının hizalanması (proje bayrağı) */
-  alignSplices: boolean;
   before: Quality; after: Quality; improved: boolean;
   /** İki noktalı (dönüşsüz) hat sayısı */
   straightBefore: number; straightAfter: number;
@@ -186,7 +184,7 @@ interface VRow { conn: Id; gap: number; L: VSide; R: VSide; nMax: number }
  *  1. sabitlenmemiş kartları dikeyde kaydırır (karşı connector'la aynı yüksekliğe),
  *  2. kartı uzatır: connector satırının üstüne boşluk ekler ya da var olan boşluğu azaltır,
  *  3. bağlantı noktalarını (port) kart kenarı boyunca kaydırır; satır gerektiği kadar uzar,
- *  4. splice/hub portlarını karşı connector portuyla aynı yüksekliğe alır.
+ * Splice/hub tek noktadır; sahne kurulurken bir karşı portun hizasına oturur.
  * Arama sanal modelde yapılır (buildScene ile aynı satır/port geometrisi), adaylar gerçek rotalamayla doğrulanır.
  * Başlangıç adayları: mevcut yerleşim ve katmanlı otomatik yerleşim. Yalnız gerçek ölçü iyileşirse öneri döner.
  * Deterministik; süre sınırlıdır.
@@ -213,7 +211,7 @@ export function reduceBends(p: Project, view: ViewKind, scope: SceneScope = {}, 
   type Cand = { positions: Record<Id, Pt>; rowGap: Record<string, number>; portOff: Record<string, number> };
   const search = (start: Map<Id, Pt>, gap0: Record<string, number>, off0: Record<string, number>, until: number): Cand => {
     const units = Object.fromEntries(start);
-    const sc = buildScene(p, view, scope, undefined, { ...opts, override: { ...opts.override, units }, rowGap: { ...otherGap, ...gap0 }, portOff: { ...otherOff, ...off0 }, align: false, improve: false });
+    const sc = buildScene(p, view, scope, undefined, { ...opts, override: { ...opts.override, units }, rowGap: { ...otherGap, ...gap0 }, portOff: { ...otherOff, ...off0 }, improve: false });
     // sanal model: kart → satırlar → taraf portları (konumlar satır üstünden uzaklık)
     const rows = new Map<Id, VRow[]>();
     const where = new Map<string, { u: Id; r: number; side: 'L' | 'R'; i: number; x: number }>();
@@ -340,32 +338,29 @@ export function reduceBends(p: Project, view: ViewKind, scope: SceneScope = {}, 
     return { positions, rowGap, portOff };
   };
 
-  const evalOf = (c: Cand, align: boolean, improve: boolean) => {
-    const s = buildScene(p, view, scope, undefined, { ...opts, override: { ...opts.override, units: c.positions }, rowGap: { ...otherGap, ...c.rowGap }, portOff: { ...otherOff, ...c.portOff }, align, improve });
+  const evalOf = (c: Cand, improve: boolean) => {
+    const s = buildScene(p, view, scope, undefined, { ...opts, override: { ...opts.override, units: c.positions }, rowGap: { ...otherGap, ...c.rowGap }, portOff: { ...otherOff, ...c.portOff }, improve });
     return { q: sceneQuality(s), straight: straightCount(s) };
   };
   const cands: Cand[] = [];
   cands.push(search(startCur, curGap, curOff, t0 + budgetMs * 0.3));
   if (!out(budgetMs * 0.45)) cands.push(search(startAuto, {}, {}, t0 + budgetMs * 0.6));
-  const curAlign = !!p.layout.flags?.alignSplices;
   // kesişim belirgin artmasın: en çok %25 (+2)
   const okCross = (q: Quality) => q.crossings <= Math.ceil(before.crossings * 1.25) + 2;
   // eleme: hızlı rotalama (sök-yeniden-çiz yok); en iyi iki aday tam rotalamayla doğrulanır
-  const screened: { c: Cand; align: boolean; sc: number }[] = [];
-  const screen = (c: Cand, align: boolean) => {
-    const ev = evalOf(c, align, false);
-    if (okCross(ev.q) && ev.q.unrouted <= before.unrouted) screened.push({ c, align, sc: bendScore(ev.q) });
+  const screened: { c: Cand; sc: number }[] = [];
+  const screen = (c: Cand) => {
+    const ev = evalOf(c, false);
+    if (okCross(ev.q) && ev.q.unrouted <= before.unrouted) screened.push({ c, sc: bendScore(ev.q) });
   };
-  for (const c of cands) if (!screened.length || !out(budgetMs)) screen(c, false);
+  for (const c of cands) if (!screened.length || !out(budgetMs)) screen(c);
   screened.sort((a, b) => a.sc - b.sc);
-  // splice hizalaması yalnız en iyi adayda denenir (pahalı)
-  if (base.splices.length && screened.length && !out(budgetMs)) { screen(screened[0].c, true); screened.sort((a, b) => a.sc - b.sc); }
-  let best = { q: before, straight: straightCount(base), c: null as Cand | null, align: curAlign };
+  let best = { q: before, straight: straightCount(base), c: null as Cand | null };
   const straightBefore = best.straight;
   for (const x of screened.slice(0, 2)) {
     if (best.c && out(budgetMs * 1.5)) break;
-    const ev = evalOf(x.c, x.align, true);
-    if (okCross(ev.q) && bendScore(ev.q) < bendScore(best.q) - 1e-6) best = { ...ev, c: x.c, align: x.align };
+    const ev = evalOf(x.c, true);
+    if (okCross(ev.q) && bendScore(ev.q) < bendScore(best.q) - 1e-6) best = { ...ev, c: x.c };
   }
   const positions: Record<Id, Pt> = {};
   const rowGap: Record<string, number | undefined> = {}, portOff: Record<string, number | undefined> = {};
@@ -374,5 +369,37 @@ export function reduceBends(p: Project, view: ViewKind, scope: SceneScope = {}, 
     for (const k of new Set([...Object.keys(curGap), ...Object.keys(best.c.rowGap)])) { const nv = best.c.rowGap[k] || undefined; if (nv !== curGap[k]) rowGap[k] = nv; }
     for (const k of new Set([...Object.keys(curOff), ...Object.keys(best.c.portOff)])) { const nv = best.c.portOff[k]; if (nv !== curOff[k]) portOff[k] = nv; }
   }
-  return { positions, rowGap, portOff, alignSplices: best.align, before, after: best.q, improved: !!best.c, straightBefore, straightAfter: best.straight };
+  return { positions, rowGap, portOff, before, after: best.q, improved: !!best.c, straightBefore, straightAfter: best.straight };
+}
+
+export interface ArrangeResult {
+  positions: Record<Id, Pt>;
+  rowGap: Record<string, number | undefined>;
+  portOff: Record<string, number | undefined>;
+  before: Quality; after: Quality;
+  straightBefore: number; straightAfter: number;
+}
+
+/**
+ * Otomatik düzenle (2.4): iki aday ölçülür, az dönüşlü olan uygulanır:
+ *  A. katmanlı yerleşim (sütunlar, connector satırı hizası) + “Dönüşleri azalt” araması,
+ *  B. mevcut yerleşim + aynı arama.
+ * Arama kart kaydırır, satır uzatır, port kaydırır. Sıralama bendScore (rotasız, dönüş, kesişim, uzunluk).
+ * Sabitlenen kartlar yerinde kalır. Deterministik; süre sınırlıdır.
+ */
+export function arrangeLayout(p: Project, view: ViewKind, scope: SceneScope = {}, budgetMs = 7000): ArrangeResult {
+  const base = buildScene(p, view, scope);
+  const before = sceneQuality(base), straightBefore = straightCount(base);
+  const mine = (k: string) => k.startsWith(view + ':');
+  const auto = autoLayoutPositions(p);
+  const ra = reduceBends(p, view, scope, { override: { units: auto }, rowGap: Object.fromEntries(Object.entries(p.layout.rowGap ?? {}).filter(([k]) => !mine(k))), portOff: Object.fromEntries(Object.entries(p.layout.portOff ?? {}).filter(([k]) => !mine(k))) }, budgetMs / 2);
+  // A: katmanlı yerleşim; bu görünümün eski satır/port kayıtları yeni yerleşime uymaz, silinir
+  const posA: Record<Id, Pt> = { ...auto, ...ra.positions };
+  const gapA: Record<string, number | undefined> = Object.fromEntries(Object.keys(p.layout.rowGap ?? {}).filter(mine).map((k) => [k, undefined]));
+  const offA: Record<string, number | undefined> = Object.fromEntries(Object.keys(p.layout.portOff ?? {}).filter(mine).map((k) => [k, undefined]));
+  if (ra.improved) { Object.assign(gapA, ra.rowGap); Object.assign(offA, ra.portOff); }
+  const a = { positions: posA, rowGap: gapA, portOff: offA, before, after: ra.improved ? ra.after : ra.before, straightBefore, straightAfter: ra.improved ? ra.straightAfter : ra.straightBefore };
+  const rb = reduceBends(p, view, scope, {}, budgetMs / 2);
+  if (!rb.improved || bendScore(a.after) <= bendScore(rb.after)) return a;
+  return { positions: rb.positions, rowGap: rb.rowGap, portOff: rb.portOff, before, after: rb.after, straightBefore, straightAfter: rb.straightAfter };
 }

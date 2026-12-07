@@ -186,7 +186,8 @@ export interface UnitTemplate {
   documents: string[];
 }
 
-export interface UnitLayout { x: number; y: number; pinned?: boolean }
+/** Kart konumu; w/h = kullanıcının kenardan tutarak verdiği kart genişliği / en az yüksekliği (px, yalnız çizim katmanı) */
+export interface UnitLayout { x: number; y: number; pinned?: boolean; w?: number; h?: number }
 /** Elle verilen hat güzergâhı (görünüm:kenar anahtarı → dik açılı nokta listesi, port uçları dahil) */
 export type ManualRoute = { x: number; y: number }[];
 /** Yalnız çizim katmanı: elle güzergâh, etiket kayması, connector tarafı. Model anlamını değiştirmez. */

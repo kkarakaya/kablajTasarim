@@ -3,7 +3,14 @@
 
 export interface Rect { x: number; y: number; w: number; h: number }
 export interface Pt { x: number; y: number }
-export interface RouteRequest { id: string; from: Pt; fromDir: 1 | -1; to: Pt; toDir: 1 | -1; /** Aynı demete ait hatlar yan yana toplanır (harness / tür) */ group?: string }
+export interface RouteRequest {
+  id: string; from: Pt; fromDir: 1 | -1; to: Pt; toDir: 1 | -1;
+  /** Aynı demete ait hatlar yan yana toplanır (harness / tür) */ group?: string;
+  /** Uç bir düğüm noktası (splice/hub): port çıkışı yok, hat noktaya dört yönden de girebilir */
+  fromAny?: boolean; toAny?: boolean;
+  /** Aynı düğüme bağlı hatlar (splice/hub kimliği): aynı hücreyi paylaşabilir, gövde (trunk) oluşur */
+  family?: string;
+}
 export interface RouteResult { id: string; points: Pt[]; ok: boolean; attempts: number }
 
 /** Varsayılan ızgara adımı (px). Snap açıkken sahne 16 px ızgarayla kurulur. */
@@ -19,7 +26,7 @@ export const BUNDLE_PITCH = 16;
  *  bundle: aynı demetten hattın yanında yürürken adım indirimi (0..1)
  */
 export interface RouteCost { turn: number; cross: number; near: number; bundle: number }
-export const DEFAULT_COST: RouteCost = { turn: 64, cross: 160, near: 4, bundle: 0.25 };
+export const DEFAULT_COST: RouteCost = { turn: 128, cross: 160, near: 4, bundle: 0.25 };
 
 class Heap {
   private k: number[] = []; private v: number[] = [];
@@ -48,6 +55,8 @@ export class Router {
   routeNo = new Map<string, number>();
   /** güzergâh numarası → demet grubu */
   private groups: (string | undefined)[] = [undefined];
+  /** güzergâh numarası → düğüm ailesi */
+  private fams: (string | undefined)[] = [undefined];
   private gBuf?: Float64Array; private pBuf?: Int32Array; private sBuf?: Uint32Array; private stamp = 0;
 
   constructor(bounds: Rect, obstacles: Rect[], readonly margin = 8, readonly grid = GRID, readonly cost: RouteCost = DEFAULT_COST) {
@@ -65,14 +74,16 @@ export class Router {
     const y0 = Math.max(0, Math.floor((r.y - m - this.oy) / G)), y1 = Math.min(this.rows - 1, Math.ceil((r.y + r.h + m - this.oy) / G));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.blocked[y * this.cols + x] = 1;
   }
-  private no(id: string, group?: string) {
+  private no(id: string, group?: string, family?: string) {
     let n = this.routeNo.get(id);
     if (!n) { n = this.routeNo.size + 1; this.routeNo.set(id, n); }
     this.groups[n] = group;
+    if (family !== undefined) this.fams[n] = family;
     return n;
   }
   private reserveStubs(r: RouteRequest, no: number, stub: number) {
-    for (const [pt, dir] of [[r.from, r.fromDir], [r.to, r.toDir]] as const) {
+    for (const [pt, dir, any] of [[r.from, r.fromDir, r.fromAny], [r.to, r.toDir, r.toAny]] as const) {
+      if (any) continue;
       const [cx, cy] = this.cell(pt.x, pt.y);
       // stub hücresi iki doğrultuda da sahibine ayrılır: başka hat port çıkışının üzerinden dikey geçemez
       for (let k = 1; k <= stub; k++) { const x = cx + dir * k; if (x >= 0 && x < this.cols && cy >= 0 && cy < this.rows) { const i = cy * this.cols + x; if (!this.occH[i]) this.occH[i] = no; if (!this.occV[i]) this.occV[i] = no; } }
@@ -82,7 +93,7 @@ export class Router {
   /** İstek sırasıyla rotala. Başarısız olanlar `ok:false` ve düz ön izleme noktalarıyla döner. */
   route(reqs: RouteRequest[], stub = 3): RouteResult[] {
     const out: RouteResult[] = [];
-    for (const r of reqs) this.no(r.id, r.group);
+    for (const r of reqs) this.no(r.id, r.group, r.family);
     // Port çıkışlarını (stub) baştan sahibine ayır: sonradan gelen hat başka bir portun çıkışını kapatamaz
     for (const r of reqs) this.reserveStubs(r, this.routeNo.get(r.id)!, stub);
     for (const r of reqs) {
@@ -143,11 +154,16 @@ export class Router {
   }
 
   /** Önceden bulunmuş bir rotayı doluluğa işle (yeniden rotalamadan). */
-  reserve(id: string, pts: Pt[], group?: string) {
-    this.occupy(pts, this.no(id, group));
+  reserve(id: string, pts: Pt[], group?: string, family?: string) {
+    this.occupy(pts, this.no(id, group, family));
+  }
+  /** Tek hücreyi kapat (düğüm noktası): yalnız o noktada biten hat girebilir */
+  blockPoint(pt: Pt) {
+    const [x, y] = this.cell(pt.x, pt.y);
+    if (x >= 0 && y >= 0 && x < this.cols && y < this.rows) this.blocked[y * this.cols + x] = 1;
   }
   private release(pts: Pt[], no: number) { this.walk(pts, (i, horiz) => { const a = horiz ? this.occH : this.occV; if (a[i] === no) a[i] = 0; }); }
-  private occupy(pts: Pt[], no: number) { this.walk(pts, (i, horiz) => { (horiz ? this.occH : this.occV)[i] = no; }); }
+  private occupy(pts: Pt[], no: number) { this.walk(pts, (i, horiz) => { const a = horiz ? this.occH : this.occV; if (!a[i] || !this.fams[no] || this.fams[a[i]] !== this.fams[no]) a[i] = no; }); }
   private walk(pts: Pt[], f: (i: number, horiz: boolean) => void) {
     const C = this.cols, N = C * this.rows;
     for (let i = 1; i < pts.length; i++) {
@@ -161,14 +177,15 @@ export class Router {
     const C = this.cols, R = this.rows, G = this.grid;
     const [fx0, fy] = this.cell(r.from.x, r.from.y), [tx0, ty] = this.cell(r.to.x, r.to.y);
     // Port çıkış kısa yolu (stub) kart dışına doğru
-    const sx = fx0 + r.fromDir * stub, ex = tx0 + r.toDir * stub;
+    // düğüm ucu (any): çıkış parçası yok, hat doğrudan noktadan başlar / noktada biter
+    const fs = r.fromAny ? 0 : stub, ts = r.toAny ? 0 : stub;
+    const sx = fx0 + r.fromDir * fs, ex = tx0 + r.toDir * ts;
     if (sx < 0 || sx >= C || ex < 0 || ex >= C) return null;
     const blocked = this.blocked, NC = C * R;
+    const target = ty * C + ex;
     // stub hücreleri doluysa başka hat aynı port çıkışını kullanıyor demektir
-    for (let k = 1; k <= stub; k++) {
-      const a = this.occH[fy * C + fx0 + r.fromDir * k], b = this.occH[ty * C + tx0 + r.toDir * k];
-      if ((a && a !== no) || (b && b !== no)) return null;
-    }
+    for (let k = 1; k <= fs; k++) { const a = this.occH[fy * C + fx0 + r.fromDir * k]; if (a && a !== no) return null; }
+    for (let k = 1; k <= ts; k++) { const b = this.occH[ty * C + tx0 + r.toDir * k]; if (b && b !== no) return null; }
     // durum = hücre*4 + yön (0:+x 1:-x 2:+y 3:-y)
     const N = C * R * 4;
     // dizileri her aramada doldurmak yerine damga: g[s] yalnız stamp[s] === cur iken geçerli
@@ -177,14 +194,17 @@ export class Router {
     const cur = ++this.stamp;
     const G_ = (k: number) => (st[k] === cur ? g[k] : Infinity);
     const heap = new Heap();
-    const startDir = r.fromDir === 1 ? 0 : 1;
-    const s0 = (fy * C + sx) * 4 + startDir;
-    g[s0] = 0; prev[s0] = -1; st[s0] = cur; heap.push(0, s0);
+    const startDirs = r.fromAny ? [0, 1, 2, 3] : [r.fromDir === 1 ? 0 : 1];
+    for (const d0 of startDirs) { const s0 = (fy * C + sx) * 4 + d0; g[s0] = 0; prev[s0] = -1; st[s0] = cur; heap.push(0, s0); }
     const DX = [1, -1, 0, 0], DY = [0, 0, 1, -1];
     // maliyetler hücre biriminde
     const turn = this.cost.turn / G, cross = relaxed ? 1 : this.cost.cross / G, near = relaxed ? 0 : this.cost.near / G;
     const disc = relaxed ? 0 : this.cost.bundle;
     const myGroup = this.groups[no];
+    const myFam = this.fams[no];
+    const fams = this.fams;
+    /** başka hat mı (aynı düğüm ailesinden olan paylaşılabilir) */
+    const foreign = (o: number) => o !== 0 && o !== no && (myFam === undefined || fams[o] !== myFam);
     const pitch = Math.max(1, Math.round(BUNDLE_PITCH / G));
     const hk = 1 - disc;
     const h = (x: number, y: number) => (Math.abs(x - ex) + Math.abs(y - ty)) * hk;
@@ -201,16 +221,17 @@ export class Router {
         const nx = x + DX[nd], ny = y + DY[nd];
         if (nx < 0 || ny < 0 || nx >= C || ny >= R) continue;
         const ni = ny * C + nx;
-        if (blocked[ni]) continue;
+        if (blocked[ni] && ni !== target) continue;
         const horiz = nd < 2;
         const occ = horiz ? this.occH : this.occV;
         // aynı doğrultuda başka hat → yasak (çakışma)
         const occSame = occ[ni];
-        if (occSame && occSame !== no) continue;
+        // düğüm noktasının kendisi paylaşılır (dallar orada birleşir); bitişik hücreler paylaşılmaz
+        if (foreign(occSame) && ni !== target) continue;
         // dönüş hücresi her iki doğrultuyu da kullanır
-        if (nd !== d) {
+        if (nd !== d && !(r.fromAny && cellIdx === fy * C + sx)) {
           const curOther = horiz ? this.occH[cellIdx] : this.occV[cellIdx];
-          if (curOther && curOther !== no) continue;
+          if (foreign(curOther)) continue;
         }
         let step = 1;
         // demetleme: bir demet aralığı ötede aynı gruptan paralel hat varsa adım ucuzlar; başka gruptan bitişik hat hafif ceza
@@ -230,7 +251,7 @@ export class Router {
         }
         let c = step + (nd !== d ? turn : 0);
         const occOther = horiz ? this.occV[ni] : this.occH[ni];
-        if (occOther && occOther !== no) c += cross;
+        if (foreign(occOther) && ni !== target) c += cross;
         const ns = ni * 4 + nd;
         const ng = gs + c;
         if (ng < G_(ns)) { g[ns] = ng; prev[ns] = s; st[ns] = cur; heap.push(ng + h(nx, ny), ns); }
@@ -268,13 +289,17 @@ export function segments(routes: { id: string; points: Pt[] }[]): Segment[] {
 }
 
 /** Farklı güzergâhların aynı doğrultuda pozitif uzunlukta çakışma toplamı (px). */
-export function overlapReport(routes: { id: string; points: Pt[] }[]): { total: number; pairs: { a: string; b: string; length: number }[] } {
+export function overlapReport(routes: { id: string; points: Pt[]; family?: string }[]): { total: number; pairs: { a: string; b: string; length: number }[] } {
   const segs = segments(routes);
+  // aynı düğüme bağlı hatların ortak gövdesi çakışma sayılmaz
+  const fam = new Map(routes.map((r) => [r.id, r.family]));
   const pairs: { a: string; b: string; length: number }[] = [];
   let total = 0;
   for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) {
     const s = segs[i], t = segs[j];
     if (s.routeId === t.routeId) continue;
+    const fs = fam.get(s.routeId);
+    if (fs !== undefined && fs === fam.get(t.routeId)) continue;
     let len = 0;
     if (s.a.y === s.b.y && t.a.y === t.b.y && s.a.y === t.a.y) len = ov(s.a.x, s.b.x, t.a.x, t.b.x);
     else if (s.a.x === s.b.x && t.a.x === t.b.x && s.a.x === t.a.x) len = ov(s.a.y, s.b.y, t.a.y, t.b.y);
