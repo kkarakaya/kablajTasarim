@@ -4,7 +4,7 @@ export type Prim =
   | { t: 'line'; x1: number; y1: number; x2: number; y2: number; w: number; dash?: number[]; c?: string }
   | { t: 'rect'; x: number; y: number; w: number; h: number; lw?: number; stroke?: string; fill?: string; dash?: number[] }
   | { t: 'circle'; cx: number; cy: number; r: number; lw?: number; stroke?: string; fill?: string }
-  | { t: 'text'; x: number; y: number; s: string; pt: number; bold?: boolean; anchor?: 'start' | 'middle' | 'end'; c?: string; ref?: string }
+  | { t: 'text'; x: number; y: number; s: string; pt: number; bold?: boolean; anchor?: 'start' | 'middle' | 'end'; c?: string; ref?: string; /** 90: metin aşağıdan yukarı okunur (saat yönü tersine döndürülmüş) */ rot?: 90 }
   | { t: 'poly'; pts: [number, number][]; lw: number; stroke?: string; fill?: string; closed?: boolean; dash?: number[] }
   | { t: 'image'; x: number; y: number; w: number; h: number; dataUrl: string };
 
@@ -32,7 +32,7 @@ export function pageToSvg(pg: Page, opts: { fontFace?: string; highlight?: strin
       case 'line': out.push(`<line x1="${f(p.x1)}" y1="${f(p.y1)}" x2="${f(p.x2)}" y2="${f(p.y2)}" stroke="${p.c ?? '#000'}" stroke-width="${p.w}"${p.dash ? ` stroke-dasharray="${p.dash.join(' ')}"` : ''}/>`); break;
       case 'rect': out.push(`<rect x="${f(p.x)}" y="${f(p.y)}" width="${f(p.w)}" height="${f(p.h)}" fill="${p.fill ?? 'none'}" stroke="${p.stroke ?? (p.fill ? 'none' : '#000')}" stroke-width="${p.lw ?? 0.25}"${p.dash ? ` stroke-dasharray="${p.dash.join(' ')}"` : ''}/>`); break;
       case 'circle': out.push(`<circle cx="${f(p.cx)}" cy="${f(p.cy)}" r="${f(p.r)}" fill="${p.fill ?? 'none'}" stroke="${p.stroke ?? (p.fill && !(p.lw ?? 0) ? 'none' : '#000')}" stroke-width="${p.lw ?? 0.25}"/>`); break;
-      case 'text': out.push(`<text x="${f(p.x)}" y="${f(p.y)}" font-size="${f(p.pt * PT_TO_MM)}" ${p.bold ? 'font-weight="700" ' : ''}text-anchor="${p.anchor === 'middle' ? 'middle' : p.anchor === 'end' ? 'end' : 'start'}" fill="${p.c ?? '#000'}"${p.ref ? ` data-ref="${esc(p.ref)}"` : ''}>${esc(p.s)}</text>`); break;
+      case 'text': out.push(`<text x="${f(p.x)}" y="${f(p.y)}" font-size="${f(p.pt * PT_TO_MM)}" ${p.bold ? 'font-weight="700" ' : ''}text-anchor="${p.anchor === 'middle' ? 'middle' : p.anchor === 'end' ? 'end' : 'start'}"${p.rot ? ` transform="rotate(-90 ${f(p.x)} ${f(p.y)})"` : ''} fill="${p.c ?? '#000'}"${p.ref ? ` data-ref="${esc(p.ref)}"` : ''}>${esc(p.s)}</text>`); break;
       case 'poly': out.push(`<${p.closed ? 'polygon' : 'polyline'} points="${p.pts.map(([x, y]) => f(x) + ',' + f(y)).join(' ')}" fill="${p.fill ?? 'none'}" stroke="${p.stroke ?? '#000'}" stroke-width="${p.lw}"${p.dash ? ` stroke-dasharray="${p.dash.join(' ')}"` : ''}/>`); break;
       case 'image': out.push(`<image x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" href="${p.dataUrl}" preserveAspectRatio="xMidYMid meet"/>`); break;
     }

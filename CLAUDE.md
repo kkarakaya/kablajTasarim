@@ -29,6 +29,7 @@ Demet, çevrimdışı çalışan bir aviyonik architecture ve harness (kablaj) t
 - Durum rozetleri: yeşil uyumlu, sarı eksik, kırmızı uyumsuz/engel.
 - Şemada hatlar daima düz (kesiksiz) çizgidir; hat türü yalnız renk ve kalınlıkla ayrışır, açıklaması gizlenebilir lejanttadır. Kablaj adı kutu değil, hattın üstünde etikettir.
 - Inspector içinde tıklanarak gidilen sayfada **Geri** düğmesi bulunur. Açılır listede üzerinde durulan nesne şemada vurgulanır.
+- Kablaj teknik resmi (2.3.0, kaan kararı) kurum teknik resim düzenindedir ve çok sayfalı settir: bölge ızgaralı çerçeve, sağ altta title block, sağ üstte revizyon geçmişi ve sayfa rev durumu; sayfalar bağlantı şeması → kablaj görünümü (balon, ölçü, kesit, detay) → connector önden görünümleri → notlar ve BOM → wire list. Her şey tek sayfaya sıkıştırılmaz; yoğunsa bölünür. Not bayrakları kutulu numara, BOM balonları daire içinde kalem numarasıdır. Kurum logosu kopyalanmaz; logo alanı proje logosu ya da yer tutucudur.
 - Yazı tipi gömülü Noto Sans alt kümesi. Sheet metinlerinde ok ve geometrik simge glifleri kullanılmaz.
 - Çevrimdışı: CDN, uzak font ve telemetri kullanılmaz. CSP `connect-src 'none'` korunur.
 
