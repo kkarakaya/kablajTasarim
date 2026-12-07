@@ -8,6 +8,8 @@ import { sampleAvionics } from '../sampleAvionics';
 import { icdXlsx } from '../export/icd';
 import { addUnitQuick, deleteTarget, runAutoLayout } from './actions';
 import { Dialogs } from './Dialogs';
+import { idbGet, idbPut } from './idb';
+import { initLibrary } from '../catalog/library';
 import { HarnessView } from './HarnessView';
 import { Icon, Logo } from './icons';
 import { Inspector } from './Inspector';
@@ -395,6 +397,12 @@ window.addEventListener('drop', async (e) => {
   if (!f || !/\.json$/i.test(f.name)) return;
   e.preventDefault();
   loadText(await f.text(), f.name);
+});
+
+// Kurum kütüphanesi IndexedDB'de (datasheet ve görünüm dosyaları localStorage sınırını aşar).
+void initLibrary({
+  load: async () => ((await idbGet('kv', 'catalogLib')) as { v?: unknown } | undefined)?.v as any,
+  save: async (list) => { await idbPut('kv', { k: 'catalogLib', v: list }); },
 });
 
 render(<App />, document.getElementById('app')!);
