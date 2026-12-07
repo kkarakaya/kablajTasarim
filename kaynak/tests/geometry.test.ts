@@ -96,7 +96,7 @@ test('B: gerçek splice — fiziksel görünümde splice düğümü ve tüm kena
 });
 
 test('architecture görünümler: haberleşme, güç, toprak ayrışır', () => {
-  const p = sampleBranched(); p.layout.flags = { ...p.layout.flags, ortho: true }; // 2.2 dik açılı rotalama davranışı
+  const p = sampleBranched();
   const comm = buildScene(p, 'comm'), pw = buildScene(p, 'power'), gr = buildScene(p, 'ground');
   assert.ok(comm.edges.every((e) => e.kind === 'comm'));
   assert.ok(pw.edges.every((e) => e.kind === 'power'));

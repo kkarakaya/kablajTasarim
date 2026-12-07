@@ -186,8 +186,7 @@ export interface UnitTemplate {
   documents: string[];
 }
 
-/** Kart konumu; w/h = kullanıcının kenardan tutarak verdiği kart genişliği / en az yüksekliği (px, yalnız çizim katmanı) */
-export interface UnitLayout { x: number; y: number; pinned?: boolean; w?: number; h?: number }
+export interface UnitLayout { x: number; y: number; pinned?: boolean }
 /** Elle verilen hat güzergâhı (görünüm:kenar anahtarı → dik açılı nokta listesi, port uçları dahil) */
 export type ManualRoute = { x: number; y: number }[];
 /** Yalnız çizim katmanı: elle güzergâh, etiket kayması, connector tarafı. Model anlamını değiştirmez. */
@@ -209,10 +208,9 @@ export interface ViewLayout {
   /**
    * Çizim bayrakları: snap = 16 px ızgaraya yapıştırma (ekran, dışa aktarım ve PDF aynı ızgarayı kullanır);
    * hideConnectors = kartlar yalnız ad gösterir; hideBranches = kablaj haritasında branch adları gizli;
-   * alignSplices = splice/hub portları karşı connector portuyla aynı yükseklikte (“Dönüşleri azalt” açar);
-   * ortho = hatlar dik açılı rotalanır (2.2 davranışı). Yoksa (varsayılan, 2.3) her hat iki uç arasında tek düz çizgidir.
+   * alignSplices = splice/hub portları karşı connector portuyla aynı yükseklikte (“Dönüşleri azalt” açar).
    */
-  flags?: { snap?: boolean; hideConnectors?: boolean; hideBranches?: boolean; alignSplices?: boolean; ortho?: boolean };
+  flags?: { snap?: boolean; hideConnectors?: boolean; hideBranches?: boolean; alignSplices?: boolean };
 }
 export type ViewLayoutKind = keyof ViewLayout;
 

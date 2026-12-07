@@ -1,41 +1,8 @@
-# Demet 2.3.0 — Kabul özeti
+# Demet 2.2.0 — Kabul özeti
 
 Tarih: 01.12.2026 (2.0 bölümü) · 27.11.2026 (önceki bölümler) · Donanım: 12th Gen Intel Core i5-1235U, 12 iş parçacığı, 15,7 GB RAM, Windows 11 Enterprise · Tarayıcı: Claude masaüstü uygulamasının gömülü Chromium motoru, 1024×768 ve 1366×768 görüntü alanı · Node 22.11.0 (yalnız derleme ve çekirdek ölçümü).
 
 Tüm ölçümler **otomasyonla** alınmıştır. İnsan kullanıcı testi, fiziksel baskı ve Microsoft Edge üzerinde deneme **yapılmamıştır**.
-
-## 2.3.0'da değişenler — Dümdüz hatlar (çip yerleşimi gibi)
-
-Tarih: 06.12.2026 · Ölçüm ortamı: Linux, Node 22.23 (ölçüm ve testler), başsız Google Chrome + puppeteer-core (arayüz duman testi), 1600×1000 görüntü alanı.
-
-- **Düz çizim (varsayılan).** Şemada her hat iki ucu arasında **tek düz çizgidir**; dönüş yoktur. Hatlar gerekirse birbirinin üstünden geçer. Karşı uç aynı yükseklikte değilse hat eğik gider. Üst çubukta **“Hat: düz / dik açılı”** ile 2.2'deki dik açılı rotalamaya dönülür (`layout.flags.ortho`). Düz çizimde hat parçası sürüklenmez.
-- **Düğüm noktası tek nokta.** Düz çizimde splice ve kablaj ayrılma noktası (hub) kısa bir çubuk değil, **tek noktadır**; tüm dallar bu noktada birleşir.
-- **Hatları düzle (üst çubuk, düz çizimde “Dönüşleri azalt” yerine).** Karşılıklı connector'ları aynı yüksekliğe getirir: bağlı kartları ayrı sütunlara alır (aynı sütundaki iki kart arasında yatay hat olamaz), kartları taşır, gerekirse kartı uzatır ve bağlantı noktalarını kaydırır, splice/hub noktasını hatla aynı hizaya koyar. Yöntem: kısıt grafı (satır sırası, port aralığı, sütunda üst üste binmeme, yatay hattın aradaki kartın üstünden ya da altından geçmesi, x aralığı çakışan iki yatay hattın ayrı yükseklikte olması); hatlar sırayla eklenir, çelişen hat eğik kalır. Mevcut yerleşim ve katmanlı yerleşim denenir, daha iyisi seçilir. Deterministik; tek adımda geri alınır; sabitlenen kartlar yerinde kalır.
-- **Kalite çipi (düz çizim):** “Eğik hat N · K kart içinden · Kesişim M”.
-- **Connector gizliyken unit adı kartın ortasında** (yatay ve dikey); ekran, SVG ve PDF aynı.
-- **Kartı kenarından boyutlandır.** Kartın sol/sağ kenarı genişliği, üst/alt kenarı yüksekliği değiştirir (köşeden ikisi birden). Kart içeriğinden kısa ve 120 px'ten dar olamaz. Kayıt `layout.units[unit].w / h` (yalnız çizim katmanı, tüm görünümlerde aynı). Unit sağ tık → “Kart boyu ve portlar varsayılan” boyutu da sıfırlar.
-
-**Ölçülen (Node, `scripts/straight-bench.ts`, “Hatları düzle” önce → sonra):**
-
-| Örnek / görünüm | Hat | Yatay hat | Kart içinden geçen | Kesişim | Süre |
-|---|---|---|---|---|---|
-| İHA Kablaj map | 55 | 0 → 24 | 10 → 14 | 120 → 76 | 0,15 s |
-| İHA Physical | 63 | 0 → 16 | 14 → 11 | 210 → 217 | 0,13 s |
-| İHA Avionics | 27 | 0 → 20 | 4 → 2 | 41 → 16 | 0,07 s |
-| İHA Comm | 21 | 0 → 12 | 3 → 3 | 28 → 23 | 0,06 s |
-| İHA Power | 13 | 0 → 10 | 3 → 0 | 7 → 4 | 0,05 s |
-| İHA Ground/Return | 30 | 0 → 14 | 7 → 5 | 49 → 66 | 0,06 s |
-| Dallı W1 Physical / Avionics / Comm | 16 / 5 / 4 | 0 → 10 / 5 / 4 | 0 → 0 | 18 → 11 / 1 → 0 / 0 → 0 | ≤ 0,02 s |
-| Yoğun fan-out Physical (tüm uç kartlar sabit) | 8 | 0 → 4 | 0 → 0 | 0 → 0 | 0,01 s |
-| İki uçlu W2 (tüm görünümler) | 1–3 | tümü yatay | 0 → 0 | 0 → 0 | < 0,01 s |
-
-**Dürüst notlar:** Büyük örnek İHA projesinde hatların hepsi yatay olmuyor (Comm 12/21, Kablaj map 24/55). Nedenleri: connector satırlarının sırası kartta sabit; bir connector birçok birime gidiyor; aynı splice/hub noktasına aynı yandan gelen ikinci hat birinciyle üst üste binmesin diye eğik kalıyor. Eğik hatların bazıları bir kartın içinden geçiyor (Kablaj map'te 14). Yatay hat çok olan kartlar uzun olur (çip bloğu gibi). Connector gizle/göster kart geometrisini değiştirir; değiştirdikten sonra “Hatları düzle” yeniden çalıştırılmalıdır. Dik açılı çizimde (ortho) splice/hub 2.2'deki gibi çubuktur.
-
-**Arayüzde otomasyonla denenen (başsız Chrome, örnek İHA, konsol hatası 0):** Comm görünümünde Hatları düzle (yatay hat 0 → 12 / 21), Connector gizle (ad ortada), kartı sağ kenarından sürükleyerek genişletme, Hat: düz → dik açılı.
-
-**2.3'te doğrulanmayanlar:** insan kullanıcı testi yapılmadı; Microsoft Edge ve Windows'ta denenmedi; kartın üst/sol kenarından ve köşeden boyutlandırma arayüz otomasyonuyla denenmedi (yalnız sağ kenar); PDF çıktısı gözle kontrol edilmedi; `ciktilar/` örnek çıktıları yeniden üretilmedi.
-
-- Testler: **65/65** (yeni `tests/schematic-straight.test.ts`: düz çizim ve tek nokta düğüm, eğik kesişim sayımı, Hatları düzle (yatay hat artar, uygulanınca aynı ölçü, deterministik, geri alma, kart çakışması yok, sabit kart yerinde), kart boyutu (en küçük boyut, dosya gidiş-dönüşü), connector gizliyken ortalanmış ad. Dik açılı rotalamaya ait eski testler `ortho` bayrağıyla çalışır).
 
 ## 2.2.0'da değişenler — Sade şema ve düz hatlar
 
