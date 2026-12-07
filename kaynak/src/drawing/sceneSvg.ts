@@ -1,5 +1,5 @@
 import { SignalKind } from '../model/types';
-import { approxMeasure, Scene, VIEW_LABEL } from '../route/schematic';
+import { approxMeasure, Scene, SplicePoint, VIEW_LABEL } from '../route/schematic';
 import { Page, PAPER, PaperSize, Prim } from './display';
 
 /** Hat türü renk kodları. Hatlar daima düz (kesiksiz) çizilir; tür yalnız renk ve kalınlıkla ayrışır (lejant). */
@@ -12,6 +12,13 @@ export const KIND_STYLE: Record<SignalKind, { c: string; w: number; tag: string 
   analog: { c: '#0E7490', w: 2, tag: 'AN' },
   unknown: { c: '#9D174D', w: 1.6, tag: '?' },
 };
+
+/** Düğüm noktası yarıçapı: bağlı en kalın hattan belirgin biçimde kalın, küçük nokta */
+export function nodeDotR(s: Scene, sp: SplicePoint): number {
+  let w = 0;
+  for (const e of s.edges) if (e.from.spliceId === sp.spliceId || e.to.spliceId === sp.spliceId) w = Math.max(w, e.width ?? KIND_STYLE[e.kind].w);
+  return Math.round((Math.max(w, 2) / 2 + 2.5) * 2) / 2;
+}
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -56,11 +63,14 @@ export function sceneToSvg(s: Scene, o: SvgOpts = {}): string {
     out.push(`<g class="card" data-unit="${c.unitId}">`);
     out.push(`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="10" fill="#FFFFFF" stroke="#B9C6D6" stroke-width="1.2" class="card-bg"/>`);
     if (s.compact) {
-      // Connector'lar gizli: yalnız ad; portlar kart kenarında kalır
+      // Connector'lar gizli: etiket ve ad kartın ortasında (yatay ve dikey); portlar kart kenarında kalır
       const tagW = approxMeasure(c.tag, 16, true) + 8;
-      const nameChars = Math.max(4, Math.floor((c.w - 28 - tagW) / 7.4));
-      out.push(`<text x="${c.x + 14}" y="${c.y + 26}" font-size="16" font-weight="700" fill="#182230">${esc(c.tag)}</text>`);
-      out.push(`<text x="${c.x + 14 + tagW}" y="${c.y + 26}" font-size="14" fill="#182230">${esc(trunc(c.name, nameChars))}</text>`);
+      const nameChars = Math.max(0, Math.floor((c.w - 24 - tagW) / 7.4));
+      const name = nameChars >= 4 ? trunc(c.name, nameChars) : '';
+      const totalW = tagW + (name ? approxMeasure(name, 14) : -8);
+      const x0 = c.x + Math.max(10, (c.w - totalW) / 2), ty = c.y + c.h / 2 + 6;
+      out.push(`<text x="${x0}" y="${ty}" font-size="16" font-weight="700" fill="#182230">${esc(c.tag)}</text>`);
+      if (name) out.push(`<text x="${x0 + tagW}" y="${ty}" font-size="14" fill="#182230">${esc(name)}</text>`);
       for (const r of c.rows) for (const pt of r.ports) out.push(`<rect x="${pt.x - 3}" y="${pt.y - 3}" width="6" height="6" fill="#182230" data-port="${esc(pt.edgeId)}"/>`);
       out.push('</g>');
       continue;
@@ -82,16 +92,19 @@ export function sceneToSvg(s: Scene, o: SvgOpts = {}): string {
     }
     out.push('</g>');
   }
-  // Splice'lar: belirgin düğüm
+  // Splice / hub: hattın üstünde tek kalın nokta (çubuk ve halka yok). Ortak gövdeden ayrılan dallarda aynı nokta.
   for (const sp of s.splices) {
-    const span = sp.span ?? 0;
+    const r = nodeDotR(s, sp);
+    const fill = sp.kind === 'hub' ? sp.color ?? '#182230' : '#182230';
+    const dots = [{ x: sp.x, y: sp.y }, ...(sp.dots ?? [])].map((q) => `<circle cx="${q.x}" cy="${q.y}" r="${r}" fill="${fill}"/>`).join('');
+    const hit = o.forExport ? '' : `<circle cx="${sp.x}" cy="${sp.y}" r="${r + 6}" fill="transparent" class="hit"/>`;
+    const halo = o.forExport ? '#FFFFFF' : 'var(--canvas,#FBFCFE)';
     if (sp.kind === 'hub') {
-      // Kablaj ayrılma noktası: küçük düğüm; kablaj adı kutu değil, düğümün üstünde etiket
-      const r = 7;
-      out.push(`<g class="hub" data-hub="${sp.harnessId}" data-node="${esc(sp.spliceId)}"><rect x="${sp.x - r}" y="${sp.y - span - r}" width="${r * 2}" height="${span * 2 + r * 2}" rx="${r}" fill="${sp.color}" stroke="#FFFFFF" stroke-width="2"/><text x="${sp.x}" y="${sp.y - span - 14}" text-anchor="middle" font-size="13" font-weight="700" fill="${sp.color}" stroke="${o.forExport ? '#FFFFFF' : 'var(--canvas,#FBFCFE)'}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(sp.code)}</text><title>${esc(`${sp.code} · ${sp.label ?? ''} · ${sp.wires ?? 0} hat`)}</title></g>`);
+      // Kablaj ayrılma noktası; kablaj adı kutu değil, noktanın üstünde etiket
+      out.push(`<g class="hub" data-hub="${sp.harnessId}" data-node="${esc(sp.spliceId)}">${hit}${dots}<text x="${sp.x}" y="${sp.y - r - 8}" text-anchor="middle" font-size="13" font-weight="700" fill="${sp.color}" stroke="${halo}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(sp.code)}</text><title>${esc(`${sp.code} · ${sp.label ?? ''} · ${sp.wires ?? 0} hat`)}</title></g>`);
       continue;
     }
-    out.push(`<g class="splice" data-splice="${sp.spliceId}" data-node="${sp.spliceId}"><rect x="${sp.x - 4}" y="${sp.y - span - 4}" width="8" height="${span * 2 + 8}" rx="3" fill="#182230"/><circle cx="${sp.x}" cy="${sp.y}" r="6" fill="#FFFFFF" stroke="#182230" stroke-width="2"/><circle cx="${sp.x}" cy="${sp.y}" r="2.6" fill="#182230"/><text x="${sp.x}" y="${sp.y - span - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="#182230">${esc(sp.code)}</text></g>`);
+    out.push(`<g class="splice" data-splice="${sp.spliceId}" data-node="${sp.spliceId}">${hit}${dots}<text x="${sp.x}" y="${sp.y - r - 7}" text-anchor="middle" font-size="12" font-weight="700" fill="#182230" stroke="${halo}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(sp.code)}</text></g>`);
   }
   // Etiketler
   for (const l of s.labels) {
@@ -147,17 +160,18 @@ export function sceneToPage(s: Scene, paper: PaperSize, title: string, info: str
   const ptOf = (px: number) => (px * sc) / (25.4 / 72);
   for (const c of s.cards) {
     pr.push({ t: 'rect', x: X(c.x), y: Y(c.y), w: c.w * sc, h: c.h * sc, lw: lw(1.2), stroke: '#8899AA', fill: '#FFFFFF' });
+    if (s.compact) { pr.push({ t: 'text', x: X(c.x + c.w / 2), y: Y(c.y + c.h / 2 + 5), s: `${c.tag}  ${c.name}`, pt: Math.max(6, ptOf(15)), bold: true, anchor: 'middle' }); continue; }
     pr.push({ t: 'text', x: X(c.x + 14), y: Y(c.y + 24), s: `${c.tag}  ${c.name}`, pt: Math.max(6, ptOf(15)), bold: true });
-    if (s.compact) continue;
     for (const r of c.rows) {
       pr.push({ t: 'rect', x: X(c.x + 6), y: Y(r.y + 2), w: (c.w - 12) * sc, h: (r.h - 4) * sc, lw: lw(1), stroke: '#D8E0E9', fill: '#F3F6FA' });
       pr.push({ t: 'text', x: X(c.x + 16), y: Y(r.y + r.h / 2 + 5), s: r.label + (r.part ? '  ' + r.part : ''), pt: Math.max(6, ptOf(13)) });
     }
   }
   for (const sp of s.splices) {
-    pr.push({ t: 'circle', cx: X(sp.x), cy: Y(sp.y), r: Math.max(0.8, 6 * sc), fill: '#FFFFFF', stroke: '#182230', lw: lw(2) });
-    pr.push({ t: 'circle', cx: X(sp.x), cy: Y(sp.y), r: Math.max(0.4, 2.6 * sc), fill: '#182230' });
-    pr.push({ t: 'text', x: X(sp.x), y: Y(sp.y - (sp.span ?? 0) - 10), s: sp.code, pt: Math.max(6, ptOf(12)), anchor: 'middle', bold: true });
+    const r = nodeDotR(s, sp);
+    const fill = sp.kind === 'hub' ? sp.color ?? '#182230' : '#182230';
+    for (const q of [{ x: sp.x, y: sp.y }, ...(sp.dots ?? [])]) pr.push({ t: 'circle', cx: X(q.x), cy: Y(q.y), r: Math.max(0.5, r * sc), fill });
+    pr.push({ t: 'text', x: X(sp.x), y: Y(sp.y - r - 7), s: sp.code, pt: Math.max(6, ptOf(12)), anchor: 'middle', bold: true });
   }
   for (const l of s.labels) {
     if (l.marker) pr.push({ t: 'rect', x: X(l.x), y: Y(l.y), w: l.w * sc, h: l.h * sc, fill: '#FFFFFF', stroke: '#777777', lw: 0.15 });

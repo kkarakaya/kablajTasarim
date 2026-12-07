@@ -1,6 +1,6 @@
 import { addConnector, addUnit, deleteBranch, deleteConnector, deleteHarness, deletePin, deleteSplice, deleteUnit, deleteWire, unitToTemplate } from '../model/commands';
 import { Id } from '../model/types';
-import { autoLayoutPositions } from '../route/autolayout';
+import { arrangeLayout } from '../route/optimize';
 import { act, idx, libraryTemplates, MenuItem, S, saveLibraryTemplate, sceneRef, select, Sel, set, toast, undo } from './store';
 import { routeKey } from '../route/schematic';
 
@@ -131,11 +131,27 @@ export function addUnitQuick(pos?: { x: number; y: number }) {
   return u;
 }
 
+let arranging = false;
+/** Otomatik düzenle: katmanlı yerleşim + bu görünümde dönüş azaltma (kart kaydır, satır uzat, port kaydır); tek adımda geri alınır */
 export function runAutoLayout() {
-  const pos = autoLayoutPositions(S.project!);
-  act('Otomatik düzenle', (w) => { for (const [id, v] of Object.entries(pos)) w.layout(id, { ...S.project!.layout.units[id], ...v }); }, 'layout');
-  set({ fitRequest: S.fitRequest + 1 });
-  toast('Otomatik düzenlendi: katmanlı yerleşim, connector hizalı. Geri almak için Ctrl+Z.', 'ok', { label: 'Geri al', run: undo });
+  if (arranging || !S.project) return;
+  arranging = true;
+  toast('Az dönüşlü yerleşim aranıyor…');
+  setTimeout(() => {
+    try {
+      const p = S.project!;
+      const view = S.view === 'schema' ? S.schemaView : 'physical';
+      const r = arrangeLayout(p, view, S.view === 'schema' ? S.schemaScope : {});
+      act('Otomatik düzenle', (w) => {
+        for (const [id, v] of Object.entries(r.positions)) w.layout(id, { ...p.layout.units[id], ...v });
+        for (const [k, q] of Object.entries(r.rowGap)) w.view('rowGap', k, q);
+        for (const [k, q] of Object.entries(r.portOff)) w.view('portOff', k, q);
+        if (p.layout.flags?.alignSplices) w.view('flags', 'alignSplices', undefined);
+      }, 'layout');
+      set({ fitRequest: S.fitRequest + 1 });
+      toast(`Otomatik düzenlendi. Dönüş ${r.before.bends} → ${r.after.bends}, düz hat ${r.straightBefore} → ${r.straightAfter}, kesişim ${r.before.crossings} → ${r.after.crossings}. Geri almak için Ctrl+Z.`, 'ok', { label: 'Geri al', run: undo });
+    } finally { arranging = false; }
+  }, 30);
 }
 
 /** Schematic bağlam menüsü (sağ tık): hedefe göre işlemler. */
@@ -176,10 +192,10 @@ export function contextItems(t: { unit?: Id; conn?: Id; edge?: string; node?: st
       { label: 'Connector ekle', run: () => { const c = act('Connector ekle', (w) => addConnector(w, u.id)); if (c) { (window as any).__pendingFocus = 'con-' + c.id; set({ view: 'units' }); select({ type: 'connector', id: c.id }); } } },
       { label: 'Datasheet ekle…', run: () => attachFile('unit', u.id) },
       { label: 'Şablon olarak kaydet', run: () => saveAsTemplate(u.id) },
-      { label: l?.pinned ? 'Konumu serbest bırak' : 'Konumu sabitle', hint: 'otomatik düzende', run: () => act(l?.pinned ? 'Konum serbest' : 'Konum sabit', (w) => w.layout(u.id, { x: l?.x ?? 0, y: l?.y ?? 0, pinned: !l?.pinned }), 'layout') },
+      { label: l?.pinned ? 'Konumu serbest bırak' : 'Konumu sabitle', hint: 'otomatik düzende', run: () => act(l?.pinned ? 'Konum serbest' : 'Konum sabit', (w) => w.layout(u.id, { ...l, x: l?.x ?? 0, y: l?.y ?? 0, pinned: !l?.pinned || undefined }), 'layout') },
       { label: 'Yatay çevir', hint: 'port tarafları', run: () => flipUnit(u.id) },
       { label: 'Port tarafları otomatik', disabled: !ix.connectors(u.id).some((c) => p.layout.sides?.[c.id]), run: () => setConnectorSide(ix.connectors(u.id).map((c) => c.id), undefined) },
-      { label: 'Kart boyu ve portlar varsayılan', hint: 'bu görünüm', disabled: !shapeKeys(u.id).length, run: () => { const ks = shapeKeys(u.id); layoutAct('Kart boyu varsayılan', (w) => { for (const [kind, k] of ks) w.view(kind, k, undefined); }); } },
+      { label: 'Kart boyu ve portlar varsayılan', hint: 'bu görünüm', disabled: !shapeKeys(u.id).length && !l?.w && !l?.h, run: () => { const ks = shapeKeys(u.id); layoutAct('Kart boyu varsayılan', (w) => { for (const [kind, k] of ks) w.view(kind, k, undefined); if (l?.w || l?.h) w.layout(u.id, { ...l, w: undefined, h: undefined }); }); } },
       { sep: true },
       { label: 'Unit sil', danger: true, hint: 'Del', run: () => deleteTarget({ type: 'unit', id: u.id }) },
     ];

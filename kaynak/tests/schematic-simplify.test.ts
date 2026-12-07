@@ -113,7 +113,6 @@ test('Dönüşleri azalt: dönüş azalır, düz hat artar; rotasız ve kesişim
         for (const [u, q] of Object.entries(r.positions)) w.layout(u, { ...p.layout.units[u], ...q });
         for (const [k, q] of Object.entries(r.rowGap)) w.view('rowGap', k, q);
         for (const [k, q] of Object.entries(r.portOff)) w.view('portOff', k, q);
-        w.view('flags', 'alignSplices', r.alignSplices || undefined);
       }, 'layout');
       assert.deepEqual(sceneQuality(buildScene(p, v)), r.after);
       const p2 = mk(); const again = reduceBends(p2, v, {}, {}, 3000);

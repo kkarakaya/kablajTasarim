@@ -32,7 +32,7 @@ function assertClean(s: Scene, expectEdges: number) {
   assert.equal(s.edges.length, expectEdges, 'her beklenen fiziksel kenar sahnede');
   const ok = s.edges.filter((e) => e.ok);
   assert.equal(ok.length + s.unrouted.length, expectEdges, 'rotalanan + açık uyarılı = beklenen (sessiz kayıp 0)');
-  assert.equal(overlapReport(ok.map((e) => ({ id: e.id, points: e.points }))).total, 0, 'pozitif uzunlukta çakışma 0 px');
+  assert.equal(overlapReport(ok.map((e) => ({ id: e.id, points: e.points, family: e.from.spliceId ?? e.to.spliceId }))).total, 0, 'pozitif uzunlukta çakışma 0 px (aynı splice gövdesi hariç)');
   // rotalar kartların içinden geçmez (port çıkışı hariç ilk/son segment)
   for (const e of ok) for (let i = 2; i < e.points.length - 1; i++) for (const c of s.cards) assert.ok(!segmentHitsRect(e.points[i - 1], e.points[i], { x: c.x + 1, y: c.y + 1, w: c.w - 2, h: c.h - 2 }), `${e.id} kart ${c.tag} içinden geçiyor`);
   // port başına tek kenar (aynı porttan iki hat çıkmaz)
