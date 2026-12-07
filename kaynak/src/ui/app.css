@@ -484,3 +484,16 @@ button.pinst{background:var(--ok-bg);font:inherit;font-size:12px;text-align:left
 .stage g.edge.peek .line{stroke-width:5}
 .stage.peeking g.edge:not(.peek){opacity:.35}
 .stage g.hub.peek rect,.stage g.splice.peek rect{stroke:var(--primary);stroke-width:3}
+/* Denetim paneli (sağ sütun) */
+.checks-panel .checks-seg{margin-top:10px;display:flex;flex-wrap:wrap;max-width:100%}
+.checks-panel .checks-seg button{flex:1 1 auto}
+.checks-panel .checks-seg button{padding:0 10px;height:30px}
+.checks-panel .checks-rules{margin-top:8px;gap:4px}
+.checks-panel .checks-rules .chip{cursor:pointer;font:inherit;font-size:13px}
+.checks-panel .checks-rules .chip.on{background:var(--sel);color:var(--primary);border-color:var(--primary);font-weight:600}
+.checks-panel .checks-nav{margin-top:8px;align-items:center}
+.check-row{display:flex;gap:8px;align-items:flex-start}
+.check-row input{margin:2px 0 0;flex:none;width:16px;height:16px;cursor:pointer}
+.check-row .check-text{flex:1;min-width:0;cursor:pointer}
+.check-row.cur{outline:2px solid var(--primary);outline-offset:1px}
+.check-row.done .check-text{color:var(--text2)}

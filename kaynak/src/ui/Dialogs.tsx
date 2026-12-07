@@ -16,7 +16,7 @@ import { builtinRules, isBuiltin, packRules, validateRules } from '../rules/pack
 import { connectorCompat, evaluateRow, MappingRow, suggestMapping } from '../rules/suggest';
 import { previewCatalogImport, parseDelimited } from '../io/table';
 import { readXlsx } from '../export/xlsx';
-import { act, Dialog, idx, openProject, pickFile, projectChecks, S, select, set, toast, useStore } from './store';
+import { act, Dialog, idx, openProject, pickFile, S, select, set, toast, useStore } from './store';
 import { PasteMapping } from './UnitsView';
 import { VerChips } from './Inspector';
 
@@ -51,7 +51,6 @@ export function Dialogs() {
     case 'rules': return wrap('Kural paketi', <RulesDialog />, false, 'wide');
     case 'help': return wrap('Kısayollar ve yardım', <Help />, true);
     case 'autoConnect': return wrap('Otomatik bağla', <AutoConnect />);
-    case 'checks': return wrap('Denetim', <Checks />);
     case 'confirm': return wrap(d.title, <ConfirmDialog d={d} />, true);
     default: return null;
   }
@@ -517,36 +516,6 @@ function RuleList() {
     {missing.length > 0 && <div class="actions"><span class="small muted">Silinen kural: {missing.map((m) => m.code).join(', ')}</span>
       <button class="btn sm ghost" onClick={() => save([...rules, ...missing], 'Silinen kuralları geri ekle')}>Geri ekle</button></div>}
   </>);
-}
-
-function Checks() {
-  const p = S.project!; const ix = idx();
-  const f = projectChecks();
-  const [show, setShow] = useState<'all' | 'block' | 'review'>('block');
-  const blocks = f.filter((x) => x.verdict === 'block'), reviews = f.filter((x) => x.verdict === 'review');
-  const list = show === 'block' ? blocks : show === 'review' ? reviews : f;
-  const byRule = new Map<string, number>(); for (const x of f) byRule.set(x.code ?? x.ruleId, (byRule.get(x.code ?? x.ruleId) ?? 0) + 1);
-  const pending = planAutoConnect(p);
-  const unusedSig = Object.values(p.pins).filter((x) => x.signal && !ix.wiresOfPin(x.id).length && x.state === 'open').length;
-  return (<div class="dlg-b">
-    <div class="actions" style="margin-bottom:10px">
-      <div class="seg" role="group" aria-label="Süzgeç">
-        <button aria-pressed={show === 'block'} onClick={() => setShow('block')}>Engel ({blocks.length})</button>
-        <button aria-pressed={show === 'review'} onClick={() => setShow('review')}>İncele ({reviews.length})</button>
-        <button aria-pressed={show === 'all'} onClick={() => setShow('all')}>Tümü ({f.length})</button>
-      </div>
-      {[...byRule.entries()].map(([k, n]) => <span class="chip" title={packRules(p).find((r) => r.code === k)?.description ?? ''}>{k} {n}</span>)}
-    </div>
-    <div class="small muted" style="margin-bottom:8px">Bağlantı ve çıktı denetimi aynı kuralları kullanır. {pending.groups.length > 0 ? `${pending.groups.length} net henüz bağlanmamış (Otomatik bağla).` : 'Bağlanmayı bekleyen net yok.'} Bağlanmamış adlandırılmış pin: {unusedSig}.</div>
-    {list.length === 0 && <div class="finding" style="border-color:var(--ok);background:var(--ok-bg)">Bu süzgeçte bulgu yok.</div>}
-    {list.slice(0, 300).map((x) => (
-      <div class={`finding ${x.verdict === 'block' ? 'block' : ''}`} role={x.refs[0] ? 'button' : undefined} tabIndex={x.refs[0] ? 0 : undefined} style={x.refs[0] ? 'cursor:pointer' : ''}
-        onClick={() => { if (x.refs[0] && p.wires[x.refs[0]]) { set({ dialog: null, view: 'schema', schemaView: 'physical' }); select({ type: 'wire', id: x.refs[0] }, { focus: true }); } }}>
-        <span class="rid">{x.code ?? x.ruleId}</span>{x.message}{x.exception && <div class="small">{x.exception}</div>}
-      </div>
-    ))}
-    {list.length > 300 && <div class="small muted">… {list.length - 300} bulgu daha</div>}
-  </div>);
 }
 
 function AutoConnect() {

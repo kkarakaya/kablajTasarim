@@ -8,6 +8,7 @@ import { parseProjectText, serialize, suggestFileName } from '../io/projectFile'
 import { Scene, ViewKind } from '../route/schematic';
 import { idbDel, idbGetAll, idbPut } from './idb';
 import { checkProject, ProjectFinding } from '../rules/check';
+import { splitResolved } from '../rules/resolved';
 
 export type SelType = 'unit' | 'connector' | 'pin' | 'wire' | 'harness' | 'splice' | 'branch' | 'edge' | 'net' | 'part';
 export interface Sel { type: SelType; id: Id; ids?: Id[] }
@@ -24,7 +25,6 @@ export type Dialog =
   | { kind: 'pickConnector'; sourceId: Id }
   | { kind: 'projectInfo' }
   | { kind: 'autoConnect' }
-  | { kind: 'checks' }
   | { kind: 'viewer'; fileId: Id; /** Kapatınca dönülecek diyalog (ör. Kural paketi) */ back?: Dialog }
   | { kind: 'catalogEdit'; partId?: Id }
   | { kind: 'rules' }
@@ -78,6 +78,8 @@ export interface State {
   focusKind: string | null;
   /** Schematic: mini harita açık mı */
   minimap: boolean;
+  /** Denetim paneli sağ sütunda açık mı (Inspector yerine) */
+  checksPanel: boolean;
 }
 
 /** Son çizilen şema sahnesi (bağlam menüsü komutları geometriye bakabilsin diye) */
@@ -97,7 +99,7 @@ export const S: State = {
   sideW: Number(lsGet('demet.sideW')) || 248, inspW: Number(lsGet('demet.inspW')) || 340,
   camera: { x: 0, y: 0, k: 1 }, prevCamera: null,
   paper: (lsGet(PAPER_KEY) as 'A3' | 'A4') || 'A3', fitRequest: 0, focusRequest: null,
-  multi: [], focusKind: null, minimap: lsGet('demet.minimap') !== '0',
+  multi: [], focusKind: null, minimap: lsGet('demet.minimap') !== '0', checksPanel: false,
 };
 
 const subs = new Set<() => void>();
@@ -353,6 +355,9 @@ export function projectChecks(): ProjectFinding[] {
   if (checkCache.p !== p || checkCache.rev !== p.modelRev) checkCache = { p, rev: p.modelRev, f: checkProject(p) };
   return checkCache.f;
 }
+/** Açık bulgular: “çözüldü” işaretlenenler sayılmaz. */
+export function openChecks(): ProjectFinding[] { return splitResolved(S.project!, projectChecks()).open; }
+export function openChecksPanel() { set({ checksPanel: true, dialog: null }); }
 (globalThis as any).__demet = S;
 
 /** Ölçüm kancası (kabul senaryosu E): gerçek arayüz durum değişiklikleri ve iki çizim karesi sonrası süre. */
