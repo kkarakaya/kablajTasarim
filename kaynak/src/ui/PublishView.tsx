@@ -5,7 +5,7 @@ import { modelHash } from '../model/project';
 import { effectiveStatus, openItems } from '../rules/production';
 import { buildScene, HARNESS_COLORS, VIEW_LABEL, ViewKind } from '../route/schematic';
 import { downloadDocPackage, downloadHarnessPackage, exportBom } from './Preview';
-import { downloadBlob, idx, projectChecks, select, set, toast, useStore } from './store';
+import { downloadBlob, idx, openChecks, openChecksPanel, projectChecks, select, set, toast, useStore } from './store';
 
 const VIEWS: ViewKind[] = ['general', 'harness', 'comm', 'power', 'ground', 'physical'];
 
@@ -15,7 +15,8 @@ export function PublishView() {
   const p = s.project!;
   const ix = idx();
   const checks = Object.keys(p.wires).length ? projectChecks() : [];
-  const blocks = checks.filter((x) => x.verdict === 'block').length, reviews = checks.filter((x) => x.verdict === 'review').length;
+  const open = checks.length ? openChecks() : [];
+  const blocks = open.filter((x) => x.verdict === 'block').length, reviews = open.filter((x) => x.verdict === 'review').length;
   const thumbs = useMemo(() => VIEWS.map((v) => ({ v, svg: sceneToSvg(buildScene(p, v), { forExport: true }) })), [p.modelRev, JSON.stringify(p.layout)]);
   return (
     <div class="uview publish">
@@ -24,7 +25,7 @@ export function PublishView() {
           <h2 class="h2">Doküman paketi</h2>
           <p class="muted">Aynı kaynak modelden ({modelHash(p)}): {VIEWS.length} mimari görünüm (SVG + A3 PDF), {ix.harnesses.length} kablaj için drawing PDF, wire list, BOM ve test procedure, proje BOM’u, ICD tablosu ve MANIFEST.</p>
           <div class="actions"><button class="btn primary big" onClick={() => downloadDocPackage()}>Doküman paketini indir (ZIP)</button>
-            <button class="btn" onClick={() => set({ dialog: { kind: 'checks' } })}>Denetim {blocks ? <span class="chip err">{blocks} engel</span> : <span class="chip ok">engel yok</span>}{reviews > 0 && <span class="chip warn">{reviews} incele</span>}</button></div>
+            <button class="btn" onClick={() => openChecksPanel()}>Denetim {blocks ? <span class="chip err">{blocks} engel</span> : <span class="chip ok">engel yok</span>}{reviews > 0 && <span class="chip warn">{reviews} incele</span>}</button></div>
         </div>
       </section>
       <h3 class="h3">Mimari görseller <span class="muted small">— tıklayın: SVG / PNG / PDF veya dokümana kopyala</span></h3>

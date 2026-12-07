@@ -13,12 +13,13 @@ import { initLibrary } from '../catalog/library';
 import { HarnessView } from './HarnessView';
 import { Icon, Logo } from './icons';
 import { Inspector } from './Inspector';
+import { ChecksPanel } from './ChecksPanel';
 import { downloadDocPackage, Preview } from './Preview';
 import { PublishView } from './PublishView';
 import { SchemaView } from './SchemaView';
 import {
   act, closeProject, countOp, downloadBlob, forgetRecent, idx, libraryTemplates, listRecents, loadText, MenuItem, newProject, openFromFile, openMenu, openProject, openRecent,
-  peek, projectChecks, RecentEntry, redo, S, saveProject, select, Sel, set, setPanelW, toast, undo, useStore, View,
+  openChecks, openChecksPanel, peek, projectChecks, RecentEntry, redo, S, saveProject, select, Sel, set, setPanelW, toast, undo, useStore, View,
 } from './store';
 import { UnitsView } from './UnitsView';
 
@@ -134,10 +135,12 @@ function Workspace() {
   const s = useStore();
   // Harness adımında açık harness'ın drawing'i kendi bilgi panelini taşır; Inspector'ı tekrar göstermeyiz (tuval daralmasın).
   const insp = !!s.sel && !(s.view === 'harness' && s.sel.type === 'harness') && !(s.view === 'units' && s.sel.type === 'unit');
+  // Denetim paneli en sağda açık kalır; seçilen bulgunun sayfası (Inspector) onun solunda açılır.
+  const chk = s.checksPanel;
   return (
     <div class="ws2">
       <TopNav />
-      <div class="body2" style={`grid-template-columns:${s.sidebarOpen ? s.sideW + 'px 6px' : '0 0'} minmax(0,1fr) ${insp ? '6px ' + s.inspW + 'px' : '0 0'}`}>
+      <div class="body2" style={`grid-template-columns:${s.sidebarOpen ? s.sideW + 'px 6px' : '0 0'} minmax(0,1fr) ${insp ? '6px ' + s.inspW + 'px' : '0 0'} ${chk ? CHECKS_W + 'px' : '0'}`}>
         <Sidebar />
         {s.sidebarOpen ? <Resizer k="sideW" dir={1} /> : <span />}
         <div class="center">
@@ -145,10 +148,12 @@ function Workspace() {
         </div>
         {insp ? <Resizer k="inspW" dir={-1} /> : <span />}
         {insp ? <Inspector key={s.sel!.type + s.sel!.id} /> : <span />}
+        {chk ? <ChecksPanel /> : <span />}
       </div>
     </div>
   );
 }
+const CHECKS_W = 340;
 
 /** Panel genişliği tutamacı: sürükle veya ok tuşları; çift tık varsayılana döndürür. */
 function Resizer({ k, dir }: { k: 'sideW' | 'inspW'; dir: 1 | -1 }) {
@@ -170,7 +175,7 @@ function TopNav() {
   const p = s.project!;
   const ix = idx();
   const checks = Object.keys(p.wires).length ? projectChecks() : [];
-  const blocks = checks.filter((x) => x.verdict === 'block').length;
+  const blocks = checks.length ? openChecks().filter((x) => x.verdict === 'block').length : 0;
   const badge: Record<View, string> = {
     units: `${ix.units.length}`, schema: `${Object.keys(p.wires).length} hat`, harness: `${ix.harnesses.length}`, publish: blocks ? `${blocks} engel` : checks.length ? '✓' : '',
   };
@@ -180,7 +185,7 @@ function TopNav() {
     { label: 'Proje aç…', run: openFromFile }, { label: 'Proje bilgileri…', run: () => set({ dialog: { kind: 'projectInfo' } }) },
     { sep: true },
     { label: 'Otomatik bağla…', run: () => set({ dialog: { kind: 'autoConnect' } }) }, { label: 'Otomatik düzenle', run: runAutoLayout },
-    { label: 'Denetim…', run: () => set({ dialog: { kind: 'checks' } }) },
+    { label: 'Denetim paneli', run: () => openChecksPanel() },
     { label: 'Katalog…', run: () => set({ dialog: { kind: 'catalog' } }) }, { label: 'Kural paketi…', run: () => set({ dialog: { kind: 'rules' } }) },
     { label: 'Unit içe al (başka projeden)…', run: importUnitsFlow },
     { sep: true },
@@ -224,7 +229,7 @@ interface Cmd { label: string; run: () => void; hint?: string }
 const COMMANDS = (): Cmd[] => [
   { label: 'Unit ekle', run: () => addUnitQuick() }, { label: 'Otomatik bağla', run: () => set({ dialog: { kind: 'autoConnect' } }) },
   { label: 'Otomatik düzenle', run: runAutoLayout }, { label: 'Doküman paketi indir', run: () => downloadDocPackage() },
-  { label: 'Denetim', run: () => set({ dialog: { kind: 'checks' } }) }, { label: 'Katalog', run: () => set({ dialog: { kind: 'catalog' } }) },
+  { label: 'Denetim paneli', run: () => openChecksPanel() }, { label: 'Katalog', run: () => set({ dialog: { kind: 'catalog' } }) },
   { label: 'Kablaj map', run: () => set({ view: 'schema', schemaView: 'harness' }) }, { label: 'Mimari dışa aktar', run: () => set({ preview: { kind: 'arch' } }) },
   { label: 'Kaydet', hint: 'Ctrl+S', run: () => saveProject() },
 ];
@@ -335,7 +340,7 @@ function useGlobalKeys() {
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+      const typing = t && ((t.tagName === 'INPUT' && (t as HTMLInputElement).type !== 'checkbox') || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
       const mod = e.ctrlKey || e.metaKey;
       if (!S.project) return;
       if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); countOp('key', 'Ctrl+S'); saveProject(e.shiftKey); return; }
@@ -347,6 +352,7 @@ function useGlobalKeys() {
         if (S.connectFrom) { set({ connectFrom: null }); return; }
         if (S.multi.length) { set({ multi: [] }); return; }
         if (!typing && S.sel) { select(null); return; }
+        if (!typing && S.checksPanel) { set({ checksPanel: false }); return; }
       }
       if (typing) return;
       if (!mod && !e.altKey && e.key >= '1' && e.key <= '4' && !S.dialog && !S.preview) { set({ view: STEPS[+e.key - 1].v }); return; }
