@@ -484,3 +484,27 @@ button.pinst{background:var(--ok-bg);font:inherit;font-size:12px;text-align:left
 .stage g.edge.peek .line{stroke-width:5}
 .stage.peeking g.edge:not(.peek){opacity:.35}
 .stage g.hub.peek rect,.stage g.splice.peek rect{stroke:var(--primary);stroke-width:3}
+
+/* 2.6.0 katalog: eşler, datasheet, görünüm dosyaları */
+.mate-hints{display:flex;flex-direction:column;gap:4px;padding:6px 8px;margin-bottom:6px;border:1px solid var(--border);border-radius:8px;background:var(--ok-bg)}
+.mate-hints .chip{cursor:pointer;margin:0 2px}
+.mlink{border:0;background:transparent;padding:0;color:var(--primary);cursor:pointer;font:inherit;text-decoration:underline}
+.cat-section{border-top:1px solid var(--border);padding-top:10px;margin-top:6px;position:relative}
+.cat-section h4{margin:0 0 6px;font-size:14px}
+.mate-list{display:flex;flex-wrap:wrap;gap:6px}
+.mate-chip{gap:6px}
+.mate-chip .x{border:0;background:transparent;cursor:pointer;color:var(--text2);font-size:15px;line-height:1;padding:0 2px}
+.mate-chip .x:hover{color:var(--err)}
+.mate-search{position:relative;margin-top:8px;max-width:420px}
+.mate-search input{width:100%;height:32px;border:1px solid var(--border);border-radius:6px;padding:0 8px}
+.mate-results{position:absolute;left:0;right:0;top:34px;z-index:5;background:#fff;border:1px solid var(--border);border-radius:8px;max-height:240px;overflow:auto;box-shadow:var(--sh)}
+.mate-results .result{width:100%;border:0;background:transparent;text-align:left}
+.view-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.view-item{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:6px}
+.view-item select{height:28px;border:1px solid var(--border);border-radius:6px;margin-top:2px}
+.view-thumb{width:56px;height:56px;flex:none;display:grid;place-items:center;border:1px solid var(--border);border-radius:6px;background:#fff;overflow:hidden}
+.view-thumb img{max-width:100%;max-height:100%}
+.cat-viewer{margin-top:8px;border:1px solid var(--border);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:6px}
+.cat-viewer .viewer{min-height:50vh}
+.cat-edit{padding:0}
+.cat-edit .dlg-b{flex:1;min-height:0;overflow:auto}

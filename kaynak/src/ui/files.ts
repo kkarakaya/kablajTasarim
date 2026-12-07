@@ -4,8 +4,8 @@ import { act, downloadBlob, pickFile, S, set, toast } from './store';
 
 export const MAX_ATTACH = 15 * 1024 * 1024;
 
-function b64(u8: Uint8Array) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); }
-function mimeOf(name: string, u8: Uint8Array) {
+export function toBase64(u8: Uint8Array) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); }
+export function mimeOf(name: string, u8: Uint8Array) {
   if (u8[0] === 0x25 && u8[1] === 0x50) return 'application/pdf';
   if (u8[0] === 0x89 && u8[1] === 0x50) return 'image/png';
   if (u8[0] === 0xff && u8[1] === 0xd8) return 'image/jpeg';
@@ -19,7 +19,7 @@ export async function attachFile(kind: 'unit' | 'connector', id: Id) {
   const f = await pickFile('.pdf,.png,.jpg,.jpeg,.svg,.txt,.csv,application/pdf,image/*');
   if (!f) return;
   if (f.bytes.length > MAX_ATTACH) { toast(`Dosya ${(f.bytes.length / 1e6).toFixed(1)} MB; sınır ${MAX_ATTACH / 1e6} MB.`, 'warn'); return; }
-  const a: Attachment = { id: newId('file'), name: f.name, mime: mimeOf(f.name, f.bytes), size: f.bytes.length, data: b64(f.bytes), addedAt: new Date().toISOString() };
+  const a: Attachment = { id: newId('file'), name: f.name, mime: mimeOf(f.name, f.bytes), size: f.bytes.length, data: toBase64(f.bytes), addedAt: new Date().toISOString() };
   act(`Dosya ekle: ${f.name}`, (w) => {
     w.put('files', a);
     const coll = kind === 'unit' ? 'units' : 'connectors';

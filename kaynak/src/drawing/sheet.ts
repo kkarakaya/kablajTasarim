@@ -542,6 +542,11 @@ function flow(b: B, rects: Rect[], items: Placed[], gap = 6): Placed[] {
 }
 
 // ================= Connector önden görünümü =================
+/** Kablaj tarafı parçanın görünüm dosyası: ön yüz tercih edilir. Yalnız PDF, PNG ve JPEG çizilir. */
+export function catalogView(part?: CatalogPart) {
+  const ok = (part?.views ?? []).filter((v) => /^(application\/pdf|image\/png|image\/jpeg)$/.test(v.mime) && v.data);
+  return ok.find((v) => v.side === 'front') ?? ok.find((v) => v.side === 'rear');
+}
 function faceCard(c: Ctx, e: HarnessEnd, w: number, rows: ReturnType<typeof endPins>, cont: boolean): Placed {
   const mate = mateOf(c, e);
   const verified = !!(mate?.face && mate.verification.face === 'verified' && mate.verification.partNumber === 'verified');
@@ -553,7 +558,27 @@ function faceCard(c: Ctx, e: HarnessEnd, w: number, rows: ReturnType<typeof endP
   const faceSz = Math.min(46, w * 0.5);
   let faceH = 0;
   let drawFace: (b: B, x: number, y: number) => void = () => {};
-  if (!cont) {
+  // katalog görünüm dosyası (ön yüz tercih edilir; yoksa arka yüz)
+  const view = cont ? undefined : catalogView(mate);
+  let viewH = 0;
+  let drawView: (b: B, x: number, y: number) => void = () => {};
+  if (view && mate) {
+    const vw = Math.min(60, w * 0.5);
+    const ratio = view.w && view.h ? view.h / view.w : 1;
+    viewH = Math.max(20, Math.min(60, vw * ratio));
+    drawView = (b, x, y) => {
+      b.rect(x, y, vw, viewH, { lw: 0.25 });
+      if (view.mime === 'application/pdf') b.pdf(x + 0.5, y + 0.5, vw - 1, viewH - 1, view.data, view.name);
+      else b.image(x + 0.5, y + 0.5, vw - 1, viewH - 1, `data:${view.mime};base64,${view.data}`);
+      const tx = x + vw + 2, tw = w - vw - 4;
+      let ty = y + 4;
+      b.text(tx, ty, view.side === 'front' ? 'Ön yüz görünümü (eşleşme yüzü)' : 'Arka yüz görünümü (kablo girişi)', BODY, { bold: true, maxW: tw }); ty += lh(BODY);
+      b.text(tx, ty, `${mate.partNumber} rev ${mate.revision}`, BODY, { c: GRAY, maxW: tw }); ty += lh(BODY);
+      b.text(tx, ty, `Katalog dosyası: ${view.name}`, BODY, { c: GRAY, maxW: tw }); ty += lh(BODY);
+      if (mate.verification.partNumber !== 'verified') b.wrap('Parça doğrulanmadı. Görseli datasheet ile kontrol edin.', BODY, tw).forEach((ln, i) => b.text(tx, ty + i * lh(BODY), ln, BODY, { c: WARN }));
+    };
+  }
+  if (!cont && (verified || !view)) {
     if (verified) {
       const face = mate!.face!;
       const xs = face.cavities.map((q) => q.x), ys = face.cavities.map((q) => q.y);
@@ -597,7 +622,7 @@ function faceCard(c: Ctx, e: HarnessEnd, w: number, rows: ReturnType<typeof endP
     }
   }
   const headH = 11;
-  const h = headH + (faceH ? faceH + 3 : 0) + tH + 1;
+  const h = headH + (viewH ? viewH + 3 : 0) + (faceH ? faceH + 3 : 0) + tH + 1;
   return {
     w, h, draw: (b, x, y) => {
       b.rect(x, y, w, 0.9, { fill: '#000000', lw: 0 });
@@ -605,6 +630,7 @@ function faceCard(c: Ctx, e: HarnessEnd, w: number, rows: ReturnType<typeof endP
       if (c.note.pins && !cont) b.flag(x + w - 5, y + 5, c.note.pins);
       b.text(x + 1, y + 5 + lh(BODY) + 0.6, `Kablaj side: ${mate ? `${mate.partNumber} rev ${mate.revision}` : 'MATING PART SEÇİLMEDİ'}`, BODY, { maxW: w - 2, c: mate ? GRAY : ERR, bold: !mate });
       let yy = y + headH;
+      if (viewH) { drawView(b, x, yy); yy += viewH + 3; }
       if (faceH) { drawFace(b, x, yy); yy += faceH + 3; }
       table(b, x, yy, cols, data, 1e9);
     },
@@ -830,7 +856,7 @@ export function buildHarnessSheet(p: Project, harnessId: Id, m: MeasureMm, opts:
     // çok satırlı uç: tablo parçalara bölünür
     let s = 0, first = true;
     const rowH = lh(BODY) + 0.8;
-    const firstCap = Math.max(4, Math.floor((main.h - 70) / rowH)), nextCap = Math.max(4, Math.floor((main.h - 20) / rowH));
+    const firstCap = Math.max(4, Math.floor((main.h - 70 - (catalogView(mateOf(c, e)) ? 63 : 0)) / rowH)), nextCap = Math.max(4, Math.floor((main.h - 20) / rowH));
     do {
       const cap = first ? firstCap : nextCap;
       cards.push(faceCard(c, e, cw, rows.slice(s, s + cap), !first));
