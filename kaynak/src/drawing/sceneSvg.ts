@@ -57,14 +57,10 @@ export function sceneToSvg(s: Scene, o: SvgOpts = {}): string {
     out.push(`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="10" fill="#FFFFFF" stroke="#B9C6D6" stroke-width="1.2" class="card-bg"/>`);
     if (s.compact) {
       // Connector'lar gizli: yalnız ad; portlar kart kenarında kalır
-      // Connector'lar gizli: etiket ve ad kartın ortasında (yatay ve dikey)
       const tagW = approxMeasure(c.tag, 16, true) + 8;
-      const nameChars = Math.max(0, Math.floor((c.w - 24 - tagW) / 7.4));
-      const name = nameChars >= 4 ? trunc(c.name, nameChars) : '';
-      const totalW = tagW + (name ? approxMeasure(name, 14) : -8);
-      const x0 = c.x + Math.max(10, (c.w - totalW) / 2), ty = c.y + c.h / 2 + 6;
-      out.push(`<text x="${x0}" y="${ty}" font-size="16" font-weight="700" fill="#182230">${esc(c.tag)}</text>`);
-      if (name) out.push(`<text x="${x0 + tagW}" y="${ty}" font-size="14" fill="#182230">${esc(name)}</text>`);
+      const nameChars = Math.max(4, Math.floor((c.w - 28 - tagW) / 7.4));
+      out.push(`<text x="${c.x + 14}" y="${c.y + 26}" font-size="16" font-weight="700" fill="#182230">${esc(c.tag)}</text>`);
+      out.push(`<text x="${c.x + 14 + tagW}" y="${c.y + 26}" font-size="14" fill="#182230">${esc(trunc(c.name, nameChars))}</text>`);
       for (const r of c.rows) for (const pt of r.ports) out.push(`<rect x="${pt.x - 3}" y="${pt.y - 3}" width="6" height="6" fill="#182230" data-port="${esc(pt.edgeId)}"/>`);
       out.push('</g>');
       continue;
@@ -95,8 +91,7 @@ export function sceneToSvg(s: Scene, o: SvgOpts = {}): string {
       out.push(`<g class="hub" data-hub="${sp.harnessId}" data-node="${esc(sp.spliceId)}"><rect x="${sp.x - r}" y="${sp.y - span - r}" width="${r * 2}" height="${span * 2 + r * 2}" rx="${r}" fill="${sp.color}" stroke="#FFFFFF" stroke-width="2"/><text x="${sp.x}" y="${sp.y - span - 14}" text-anchor="middle" font-size="13" font-weight="700" fill="${sp.color}" stroke="${o.forExport ? '#FFFFFF' : 'var(--canvas,#FBFCFE)'}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(sp.code)}</text><title>${esc(`${sp.code} · ${sp.label ?? ''} · ${sp.wires ?? 0} hat`)}</title></g>`);
       continue;
     }
-    // span 0 (düz çizim): yalnız tek nokta; dallar bu noktada birleşir
-    out.push(`<g class="splice" data-splice="${sp.spliceId}" data-node="${sp.spliceId}">${span ? `<rect x="${sp.x - 4}" y="${sp.y - span - 4}" width="8" height="${span * 2 + 8}" rx="3" fill="#182230"/>` : ''}<circle cx="${sp.x}" cy="${sp.y}" r="6" fill="#FFFFFF" stroke="#182230" stroke-width="2"/><circle cx="${sp.x}" cy="${sp.y}" r="2.6" fill="#182230"/><text x="${sp.x}" y="${sp.y - span - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="#182230">${esc(sp.code)}</text></g>`);
+    out.push(`<g class="splice" data-splice="${sp.spliceId}" data-node="${sp.spliceId}"><rect x="${sp.x - 4}" y="${sp.y - span - 4}" width="8" height="${span * 2 + 8}" rx="3" fill="#182230"/><circle cx="${sp.x}" cy="${sp.y}" r="6" fill="#FFFFFF" stroke="#182230" stroke-width="2"/><circle cx="${sp.x}" cy="${sp.y}" r="2.6" fill="#182230"/><text x="${sp.x}" y="${sp.y - span - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="#182230">${esc(sp.code)}</text></g>`);
   }
   // Etiketler
   for (const l of s.labels) {
@@ -152,8 +147,8 @@ export function sceneToPage(s: Scene, paper: PaperSize, title: string, info: str
   const ptOf = (px: number) => (px * sc) / (25.4 / 72);
   for (const c of s.cards) {
     pr.push({ t: 'rect', x: X(c.x), y: Y(c.y), w: c.w * sc, h: c.h * sc, lw: lw(1.2), stroke: '#8899AA', fill: '#FFFFFF' });
-    if (s.compact) { pr.push({ t: 'text', x: X(c.x + c.w / 2), y: Y(c.y + c.h / 2 + 5), s: `${c.tag}  ${c.name}`, pt: Math.max(6, ptOf(15)), bold: true, anchor: 'middle' }); continue; }
     pr.push({ t: 'text', x: X(c.x + 14), y: Y(c.y + 24), s: `${c.tag}  ${c.name}`, pt: Math.max(6, ptOf(15)), bold: true });
+    if (s.compact) continue;
     for (const r of c.rows) {
       pr.push({ t: 'rect', x: X(c.x + 6), y: Y(r.y + 2), w: (c.w - 12) * sc, h: (r.h - 4) * sc, lw: lw(1), stroke: '#D8E0E9', fill: '#F3F6FA' });
       pr.push({ t: 'text', x: X(c.x + 16), y: Y(r.y + r.h / 2 + 5), s: r.label + (r.part ? '  ' + r.part : ''), pt: Math.max(6, ptOf(13)) });

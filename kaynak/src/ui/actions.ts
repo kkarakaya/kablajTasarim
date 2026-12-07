@@ -100,11 +100,6 @@ export function toggleConnectors() {
   const on = !S.project!.layout.flags?.hideConnectors;
   layoutAct(on ? 'Connector’ları gizle' : 'Connector’ları göster', (w) => w.view('flags', 'hideConnectors', on || undefined), on ? 'Connector’lar gizlendi; kartlar yalnız ad gösteriyor. Geri almak için Ctrl+Z.' : 'Connector’lar gösteriliyor.');
 }
-/** Hat çizimi: düz (varsayılan; her hat iki uç arasında tek çizgi, dönüş yok) ya da dik açılı (rotalı) */
-export function toggleOrtho() {
-  const on = !S.project!.layout.flags?.ortho;
-  layoutAct(on ? 'Hatlar dik açılı' : 'Hatlar düz', (w) => w.view('flags', 'ortho', on || undefined), on ? 'Hatlar dik açılı rotalanıyor. Geri almak için Ctrl+Z.' : 'Hatlar düz: her hat iki uç arasında tek çizgi. “Hatları düzle” ile karşılıklı connector’lar aynı hizaya gelir. Geri almak için Ctrl+Z.');
-}
 /** Branch adlarını gizle/göster: gizliyken kablaj haritasında yalnız kablaj adları kalır */
 export function toggleBranches() {
   const on = !S.project!.layout.flags?.hideBranches;
@@ -181,10 +176,10 @@ export function contextItems(t: { unit?: Id; conn?: Id; edge?: string; node?: st
       { label: 'Connector ekle', run: () => { const c = act('Connector ekle', (w) => addConnector(w, u.id)); if (c) { (window as any).__pendingFocus = 'con-' + c.id; set({ view: 'units' }); select({ type: 'connector', id: c.id }); } } },
       { label: 'Datasheet ekle…', run: () => attachFile('unit', u.id) },
       { label: 'Şablon olarak kaydet', run: () => saveAsTemplate(u.id) },
-      { label: l?.pinned ? 'Konumu serbest bırak' : 'Konumu sabitle', hint: 'otomatik düzende', run: () => act(l?.pinned ? 'Konum serbest' : 'Konum sabit', (w) => w.layout(u.id, { ...l, x: l?.x ?? 0, y: l?.y ?? 0, pinned: !l?.pinned || undefined }), 'layout') },
+      { label: l?.pinned ? 'Konumu serbest bırak' : 'Konumu sabitle', hint: 'otomatik düzende', run: () => act(l?.pinned ? 'Konum serbest' : 'Konum sabit', (w) => w.layout(u.id, { x: l?.x ?? 0, y: l?.y ?? 0, pinned: !l?.pinned }), 'layout') },
       { label: 'Yatay çevir', hint: 'port tarafları', run: () => flipUnit(u.id) },
       { label: 'Port tarafları otomatik', disabled: !ix.connectors(u.id).some((c) => p.layout.sides?.[c.id]), run: () => setConnectorSide(ix.connectors(u.id).map((c) => c.id), undefined) },
-      { label: 'Kart boyu ve portlar varsayılan', hint: 'bu görünüm', disabled: !shapeKeys(u.id).length && !l?.w && !l?.h, run: () => { const ks = shapeKeys(u.id); layoutAct('Kart boyu varsayılan', (w) => { for (const [kind, k] of ks) w.view(kind, k, undefined); if (l?.w || l?.h) w.layout(u.id, { ...l, w: undefined, h: undefined }); }); } },
+      { label: 'Kart boyu ve portlar varsayılan', hint: 'bu görünüm', disabled: !shapeKeys(u.id).length, run: () => { const ks = shapeKeys(u.id); layoutAct('Kart boyu varsayılan', (w) => { for (const [kind, k] of ks) w.view(kind, k, undefined); }); } },
       { sep: true },
       { label: 'Unit sil', danger: true, hint: 'Del', run: () => deleteTarget({ type: 'unit', id: u.id }) },
     ];
