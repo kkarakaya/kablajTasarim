@@ -19,7 +19,7 @@ Testler: `npm run typecheck` temiz, `npm test` 71/71 (yeni: `tests/rulepack.test
 ### Doğrulanmadı
 
 - İnsan kullanıcı testi, Edge/Windows.
-- Kural paketi diyaloğu arayüzde elle denenmedi; çekirdek davranış test ile doğrulandı.
+- Kural paketi diyaloğu insan eliyle denenmedi. Başsız Chrome ile otomasyon yapıldı: örnek projede kod değiştirme, çift kodun reddi, kural ekleme, silme ve “Geri ekle” düğmesi çalıştı.
 - Kullanıcı kuralı yalnız hat türü ve protokol koşulu destekler; başka koşul (yön, polarite, akım) yoktur.
 
 ## 2.4.0'da değişenler — Az dönüşlü şema, nokta düğüm, kart boyutu
